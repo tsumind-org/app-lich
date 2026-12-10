@@ -1,0 +1,56 @@
+# KẾ HOẠCH TsuLich
+
+Mỗi Phase là **một phiên agent**: mở phiên → đọc `logs/STATE.md` + phiếu bàn giao mới nhất trong
+`logs/handover/` → làm → cập nhật STATE + viết phiếu → đóng phiên. Chia như vậy để một phiên không
+phải nạp lại ngữ cảnh của phase khác.
+
+Thứ tự bám ADR-0009: **website trước Android**. Không đảo.
+
+## Bảng phase
+
+| Phase | Việc | Phụ thuộc | Nghiệm thu |
+| --- | --- | --- | --- |
+| **P0** ✅ | Chốt định danh, khởi tạo khung repo, `ARCHITECTURE.md`, `PLAN.md`, `THREAT_MODEL.md`, đồng bộ `.standards/` | — | Xong 11/12/2026 |
+| **P1** | Lõi Rust `tsulich-core`: âm↔dương, tháng nhuận, Đông chí. **Bộ dữ liệu đối chiếu 1900–2100** | P0 | `cargo test` xanh; 100 % ngày Tết 1900–2100 khớp nguồn độc lập; `clippy -D warnings` sạch |
+| **P2** | Can chi, tiết khí, ngày lễ VN, giờ hoàng đạo. API FFI đặt tên không trùng từ khoá Dart | P1 | Test đủ nhánh; không tên nào trong danh sách từ khoá Dart |
+| **P3** | Repo GitHub `tsumind-org/app-lich` + CI + cổng kiểm + bảo mật repo | P0 | PR đầu **chỉ** `.standards/` (SYNC 3.2); CI xanh; Secret Scanning + Dependabot bật |
+| **P4** | Website `lich.tsumind.com`: Astro + lõi WASM, xem lịch ngay trang chủ, có hình/video giới thiệu | P2, P3 | LCP ≤ 2,5 s; JS ≤ 170 KB gzip; CLS ≤ 0,1; bố cục không trùng sản phẩm khác |
+| **P5** | App Flutter: khung, `tsumind_ui`, i18n một locale `vi`, điều hướng, màn lịch tháng | P2 | `flutter analyze --fatal-infos` sạch; chạy được trên giả lập |
+| **P6** | App: màn ngày/tuần/năm, widget màn hình chính, nhắc việc tại chỗ, cài đặt | P5 | Mọi màn đạt WCAG 2.1 AA; không chồng lấn ở 5 cỡ màn hình |
+| **P7** | Tài sản nhận diện: logo, favicon, icon maskable, ảnh chụp cửa hàng | P5 | Đủ bộ `BRAND_ASSETS.md` mục 12; cổng `check-logo-nen.py` xanh |
+| **P8** | **Kiểm trên thiết bị Android thật qua adb** + rà manifest đã gộp | P6 | `LANGUAGE_SELECTION.md` 5.4 điểm 2 và 4; không quyền thừa |
+| **P9** | Ký, đóng gói, bản kê phiên bản, cập nhật một chạm, cổng egress | P8 | `APP_INTEGRITY.md` 8.1; `check-network-egress.sh` xanh |
+| **P10** | Hồ sơ pháp lý `/privacy`, `/terms`; nộp Google Play Console | P9 | Biểu mẫu đủ; hồ sơ `docs/certification/` |
+| **P11** | Sổ tay ghi chú đầy đủ (chủ dự án chốt làm sau lõi lịch) | P10 | Ghi chú D2 mã hoá bằng kho khoá hệ điều hành |
+
+Ngân sách bắt buộc của mọi phase có mã app: khởi động nguội ≤ 1,5 giây, APK ≤ 25 MB mỗi ABI.
+
+## Điểm chặn đang mở — cần chủ dự án quyết trước P3
+
+ADR-0011 bắt buộc **1 người duyệt** trên nhánh mặc định của **mọi** repo, 0 bypass, và **người duyệt
+phải khác người push cuối**. Trên máy này hiện chỉ có **một** tài khoản hoạt động
+(`nguyentrangtinhsu`); `tsumind-tsudev` chưa đăng nhập. Với một tài khoản, PR không thể gộp vào
+`main` — không token nào vượt được, vì đây là ràng buộc của chính GitHub ruleset.
+
+Ba hướng, chủ dự án chọn một:
+
+1. **Cấp token `tsumind-tsudev`** (đẩy/PR) và giữ `nguyentrangtinhsu` làm người duyệt — đúng ADR-0032
+   và ADR-0011. Đây là hướng bộ quy ước thiết kế sẵn.
+2. **Chủ dự án tự duyệt tay** PR đầu trên web, agent làm phần còn lại.
+3. **Chưa bật ruleset** cho repo mới tới khi có tài khoản thứ hai — trái ADR-0011, cần chủ dự án
+   duyệt ngoại lệ ghi vào ADR.
+
+P1, P2 và P5 **không** phụ thuộc điểm chặn này; làm được ngay.
+
+## Kế hoạch huy hiệu (ADR-0012)
+
+| Huy hiệu / chứng nhận | Khi nào đủ điều kiện | Phase |
+| --- | --- | --- |
+| OpenSSF Best Practices (passing) | Sau P3: có CI, test, `SECURITY.md`, giấy phép | P3 |
+| OpenSSF Scorecard | Sau P3: repo public có workflow | P3 |
+| Google Play — Data safety | P10: khai "không thu thập dữ liệu" (đúng thật, ADR-0008) | P10 |
+| Play — Teacher Approved / hạng tuổi | P10: app không quảng cáo, không mua bán | P10 |
+| Bản quyền tác giả phần mềm (Cục Bản quyền) | Sau khi phát hành bản đầu | Sau P10 |
+
+Hồ sơ bằng chứng đặt tại `docs/certification/`. Trả lời biểu mẫu **trung thực, có bằng chứng** —
+không khai "có" cho điều chưa làm.

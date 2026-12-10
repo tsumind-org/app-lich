@@ -1,0 +1,20 @@
+{
+  "$schema": "../.standards/templates/projects/project.schema.json",
+  "v": 1,
+  "id": "PRJ-0101",
+  "org": "tsumind",
+  "kind": "app",
+  "slug": "lich",
+  "name": "TsuLich",
+  "description": "Lịch Việt âm dương xem được khi không có mạng, dữ liệu chỉ ở thiết bị.",
+  "lifecycle": "active",
+  "repo": { "remote": "tsumind-org/app-lich", "default_branch": "main" },
+  "aliases": ["tsulich", "Tsu LICH", "com.tsumind.tsulich"],
+  "website": ["lich.tsumind.com"],
+  "stack": ["rust", "dart", "typescript"],
+  "license": "MIT",
+  "data": { "personal_data": false },
+  "depends_on": [],
+  "transfer_ready": false,
+  "tags": ["lich", "am-duong", "offline-first"]
+}
