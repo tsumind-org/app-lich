@@ -1,0 +1,39 @@
+# Dependabot - bắt buộc cho mọi hệ quản lý gói đang dùng
+# (`SECURITY_BASELINE.md` mục 4.4), cập nhật hằng tuần.
+#
+# PR của Dependabot KHÔNG tự gộp thẳng (ADR-0011 mục 2.2 điểm 3): bản vá và minor
+# được gom vào MỘT PR của máy bằng `git cherry-pick -x`, chạy một vòng CI rồi đi
+# luồng duyệt thường; MAJOR đi PR nâng cấp riêng.
+version: 2
+updates:
+  # Lõi Rust hiện không phụ thuộc crate ngoài nào, nên mục này chỉ theo dõi
+  # `Cargo.lock` của workspace. Giữ sẵn để lần đầu thêm một crate là đã có người
+  # canh phiên bản.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+    labels:
+      - phu-thuoc
+
+  # Action trong workflow cũng là phụ thuộc, và là loại chạy với quyền trên repo.
+  # Mọi action đang dùng đều ghim theo SHA, nên Dependabot là cách duy nhất biết
+  # SHA đó đã cũ.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(ci)'
+    labels:
+      - phu-thuoc

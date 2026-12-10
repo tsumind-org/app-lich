@@ -1,0 +1,80 @@
+name: CI
+
+# `push` cố ý chỉ nghe `main`. Thêm `feat/**` vào đây thì mỗi lần đẩy một nhánh
+# đang có PR sẽ sinh hai lượt chạy y hệt nhau, một cho `push` và một cho
+# `pull_request` - đốt hạn mức Actions mà không thêm một bằng chứng nào.
+#
+# `workflow_dispatch` là bắt buộc (`GIT_WORKFLOW.md` mục 4.6): lúc Actions hoặc
+# Webhooks của GitHub sự cố, sự kiện `pull_request` không sinh run và ruleset
+# chặn gộp hàng giờ; `gh workflow run` đi qua API vẫn tạo được run gắn đúng SHA.
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+# Mặc định của GitHub là `write` cho nhiều phạm vi. Hạ xuống chỉ đọc theo
+# `SECURITY_BASELINE.md` mục 4.3 và tiêu chí Token-Permissions của Scorecard.
+permissions:
+  contents: read
+
+# Đẩy tiếp lên cùng một nhánh thì huỷ lượt đang chạy dở, không ai đọc kết quả của
+# nó nữa. Không áp cho `main`: ở đó mỗi commit là một trạng thái đã phát hành,
+# huỷ lượt kiểm của nó là mất bằng chứng.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  rust:
+    name: Rust - định dạng, lint, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # `rust-toolchain.toml` ghim phiên bản và đích; `rustup show` cài đúng bộ đó
+      # nên không cần thêm một action của bên thứ ba vào chuỗi cung ứng.
+      - name: Bộ công cụ Rust (ghim trong rust-toolchain.toml)
+        run: |
+          rustup show
+          cargo --version
+          cargo clippy --version
+          cargo fmt --version
+
+      - name: Định dạng mã
+        run: cargo fmt --all --check
+
+      - name: Lint (cảnh báo là lỗi)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      # Hai lượt test là có chủ đích. Bản debug bắt tràn số nguyên (Rust chỉ kiểm
+      # tràn ở bản debug); bản release bắt chênh lệch do tối ưu dấu phẩy động, thứ
+      # quyết định ranh giới ngày của lịch âm.
+      - name: Test (debug)
+        run: cargo test --workspace
+
+      - name: Test (release)
+        run: cargo test --release --workspace
+
+      # `cargo test` KHÔNG phát hiện bẫy `panic = "abort"` vì Cargo bỏ qua thiết
+      # lập `panic` khi dựng test (`TESTING_QUALITY.md` mục 5, phiếu KN-0021).
+      # Example này là chỗ duy nhất chứng minh lớp chặn panic ở biên API còn sống.
+      - name: Lớp chặn panic ở biên API
+        run: cargo run --release -p tsulich-core --example panic_qua_bien_api
+
+  wasm:
+    name: Dựng lõi cho WebAssembly
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Bộ công cụ Rust (ghim trong rust-toolchain.toml)
+        run: rustup show
+
+      # Website dùng chính lõi này qua WebAssembly (`docs/ARCHITECTURE.md` mục 4).
+      # Đích wasm chỉ có chiến lược `panic = "abort"`, nên bước này cũng là chỗ
+      # canh phần miễn trừ trong `lib.rs` không bị gỡ.
+      - name: Dựng cho wasm32-unknown-unknown
+        run: cargo build --release --target wasm32-unknown-unknown -p tsulich-core

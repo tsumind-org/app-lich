@@ -1,6 +1,6 @@
 # PHIẾU BÀN GIAO - can chi, tiết khí, ngày lễ, biên API (P2)
 
-- **Mã phiếu**: BG-9QNRD (mã tạm, máy này chưa có sổ phiếu; đổi sang mã chính thức bằng
+- **Mã phiếu**: BG-TQ8RN (mã tạm, máy này chưa có sổ phiếu; đổi sang mã chính thức bằng
   `tsu-phieu chinh-thuc` khi phiên điều phối dựng sổ)
 - **Từ**: agent-tsulich (phiên P2) - **Đến**: phiên P3
 - **Thời điểm**: 02:05 11/12/2026

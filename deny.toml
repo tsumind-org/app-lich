@@ -1,0 +1,57 @@
+# Cấu hình cargo-deny: cổng chuỗi cung ứng của lõi Rust.
+#
+# Lõi `tsulich-core` **không phụ thuộc crate ngoài** nào (`docs/ARCHITECTURE.md`
+# mục 3), nên các cổng dưới đây hiện chạy trên một đồ thị rỗng. Giữ cấu hình
+# ngay từ đầu để lần đầu ai đó thêm một crate là cổng đã sẵn ở đó, không phải
+# dựng gấp.
+
+[graph]
+# Chỉ xét các đích thật sự phát hành: Linux cho CI và máy phát triển, Android cho
+# app, WebAssembly cho website.
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-linux-android",
+    "armv7-linux-androideabi",
+    "x86_64-linux-android",
+    "wasm32-unknown-unknown",
+]
+all-features = true
+
+[advisories]
+version = 2
+# Lỗ hổng, crate không còn bảo trì, crate đã bị thu hồi: chặn hết.
+yanked = "deny"
+unmaintained = "all"
+
+[licenses]
+version = 2
+# Dự án dùng giấy phép MIT (`.tsu/project.json`). Chỉ nhận các giấy phép dễ dãi,
+# tương thích MIT và không ràng buộc phát hành mã nguồn phía người dùng.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.93
+
+[bans]
+# Hai phiên bản của cùng một crate là dấu hiệu cây phụ thuộc đang trôi.
+multiple-versions = "deny"
+wildcards = "deny"
+# Crate kéo theo mã C/C++ hoặc mạng thì phải có lý do ghi trong ADR trước khi
+# thêm: lõi là mã thuần, không I/O, không mạng (`docs/ARCHITECTURE.md` mục 4).
+deny = [
+    { crate = "openssl-sys", reason = "lõi không được phụ thuộc OpenSSL của hệ; xem ADR trước khi thêm" },
+    { crate = "git2", reason = "lõi không chạm hệ thống tệp" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# Chỉ nhận crate từ crates.io.
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

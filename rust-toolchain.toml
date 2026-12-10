@@ -2,4 +2,6 @@
 [toolchain]
 channel = "1.97.1"
 components = ["rustfmt", "clippy"]
-targets = ["wasm32-unknown-unknown", "aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android"]
+# Chỉ ghim đích mà CI và website dùng. Đích Android do bộ dựng của Flutter tự
+# thêm ở P5, ghim sẵn ở đây làm mọi lượt CI tải thừa bốn bộ thư viện chuẩn.
+targets = ["wasm32-unknown-unknown"]

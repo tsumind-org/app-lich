@@ -1,0 +1,45 @@
+name: Quy ước
+
+# Cổng kiểm bộ quy ước TsuMIND. Chạy nhanh (chỉ bash + python3 có sẵn trên
+# runner) nên để riêng workflow: lúc hàng đợi sự kiện của GitHub nghẽn, PR chỉ
+# sửa tài liệu vẫn xanh được mà không chờ job Rust.
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quy-uoc-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  standards:
+    name: Cổng kiểm quy ước
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # `fetch-depth: 0` vì cổng kiểm đọc lịch sử git cho phần miễn trừ gạch
+      # ngang theo dòng kế thừa từ upstream (`AGENTS.md` mục 7.1).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Cổng kiểm quy ước
+        run: ./scripts/check-standards.sh
+
+      # `--check` đối chiếu bản sao `.standards/` với ĐÚNG nhãn đang ghim trong
+      # `.standards-version`, không phải với `main` của repo trung tâm
+      # (`SYNC.md` mục 5). Nó trả lời "bản sao của tôi có bị sửa trộm không", nên
+      # chặn merge được; câu "đã chạy theo bản mới nhất chưa" thuộc PR nâng cấp
+      # định kỳ, không thuộc cổng này.
+      - name: Bản sao bộ quy ước còn nguyên vẹn
+        run: ./scripts/sync-standards.sh --check
+
+      # Lõi khai không gọi mạng ngoài E1-E5 của ADR-0008. Cổng này chặn mọi đích
+      # đến xuất hiện trong mã mà chưa khai ở `network-egress.json`.
+      - name: Đường mạng của sản phẩm đúng như đã khai
+        run: ./.standards/scripts/check-network-egress.sh

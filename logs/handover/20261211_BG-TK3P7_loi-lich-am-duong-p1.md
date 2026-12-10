@@ -1,6 +1,6 @@
 # PHIẾU BÀN GIAO - lõi lịch âm dương Rust (P1)
 
-- **Mã phiếu**: BG-6WKPT (mã tạm, máy này chưa có sổ phiếu; đổi sang mã chính thức bằng
+- **Mã phiếu**: BG-TK3P7 (mã tạm, máy này chưa có sổ phiếu; đổi sang mã chính thức bằng
   `tsu-phieu chinh-thuc` khi phiên điều phối dựng sổ)
 - **Từ**: agent-tsulich (phiên P1) - **Đến**: phiên P2
 - **Thời điểm**: 01:20 11/12/2026

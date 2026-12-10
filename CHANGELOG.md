@@ -6,6 +6,8 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Thêm
 
+- Bốn workflow CI (Rust, quy ước, bảo mật, CodeQL), `deny.toml`, `dependabot.yml`, mẫu pull
+  request, `CONTRIBUTING.md` và `network-egress.json` khai đường mạng theo ADR-0008.
 - Can chi năm, tháng, ngày, giờ; 24 tiết khí; ngày lễ Việt Nam; giờ hoàng đạo.
 - Biên API cho app Flutter và website (`crates/tsulich-core/src/api.rs`): kiểu dữ liệu phẳng,
   chặn panic bằng `catch_unwind`, tên đã kiểm không trùng từ khoá Dart bằng test quét mã nguồn.

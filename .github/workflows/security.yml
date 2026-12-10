@@ -1,0 +1,90 @@
+name: Bảo mật
+
+# Hai cổng bảo mật bắt buộc của `SECURITY_BASELINE.md` mục 4.3: quét secret trên
+# toàn diễn biến, và kiểm chuỗi cung ứng. Phân tích tĩnh (CodeQL) ở workflow
+# riêng vì nó chạy lâu hơn và theo lịch.
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+  # Quét lại toàn repo hằng tháng, không chỉ khi có PR (`SECURITY_BASELINE.md`
+  # mục 4.4): một crate bị thu hồi hay một cảnh báo mới xuất hiện sau khi PR đã
+  # gộp thì không có lượt chạy nào nhìn thấy.
+  schedule:
+    - cron: '17 2 1 * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bao-mat-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  # Ghim phiên bản VÀ checksum của công cụ tải về. Hai tệp nhị phân này đã được
+  # tải và đối chiếu trên máy phát triển ngày 11/12/2026; checksum của cargo-deny
+  # khớp tệp `.sha256` mà chính bản phát hành công bố.
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  CARGO_DENY_VERSION: 0.22.3
+  CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+
+jobs:
+  gitleaks:
+    name: Quét secret toàn diễn biến
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Quét cả lịch sử, không chỉ cây làm việc: một secret đã commit rồi xoá ở
+      # commit sau vẫn nằm trong lịch sử và vẫn là secret bị lộ.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Dùng tệp nhị phân của bản phát hành thay vì `gitleaks-action`: action đó
+      # đòi `GITLEAKS_LICENSE` cho repo thuộc tổ chức, mà toàn hệ chạy chi phí 0
+      # đồng (ADR-0011 mục 2.6). Tải thẳng rồi đối chiếu checksum cũng bớt một
+      # action của bên thứ ba khỏi chuỗi cung ứng.
+      - name: Cài gitleaks (ghim phiên bản + checksum)
+        run: |
+          set -euo pipefail
+          tep="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL -o "$tep" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${tep}"
+          echo "${GITLEAKS_SHA256}  ${tep}" | sha256sum --check --strict
+          tar -xzf "$tep" gitleaks
+          ./gitleaks version
+
+      - name: Quét lịch sử git
+        run: ./gitleaks git . --no-banner --redact --exit-code 1
+
+      - name: Quét cây làm việc
+        run: ./gitleaks dir . --no-banner --redact --exit-code 1
+
+  supply-chain:
+    name: Chuỗi cung ứng (cargo-deny)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Cài cargo-deny (ghim phiên bản + checksum)
+        run: |
+          set -euo pipefail
+          thu_muc="cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl"
+          tep="${thu_muc}.tar.gz"
+          curl -fsSL -o "$tep" \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/${tep}"
+          echo "${CARGO_DENY_SHA256}  ${tep}" | sha256sum --check --strict
+          tar -xzf "$tep" "${thu_muc}/cargo-deny"
+          mv "${thu_muc}/cargo-deny" .
+          ./cargo-deny --version
+
+      # Bốn cổng: lỗ hổng đã công bố, giấy phép, crate bị cấm hoặc trùng phiên
+      # bản, và nguồn lấy crate. Cấu hình ở `deny.toml`.
+      #
+      # Lõi hiện KHÔNG phụ thuộc crate ngoài nào, nên lượt chạy này đi qua một đồ
+      # thị rỗng. Giữ cổng từ đầu để lần đầu ai đó thêm một crate là nó đã ở đó.
+      - name: cargo-deny check
+        run: ./cargo-deny check

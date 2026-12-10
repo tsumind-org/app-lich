@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "product": "tsulich",
+  "kind": "app",
+  "update_hosts": ["tsumind.com", "github.com", "objects.githubusercontent.com"],
+  "store": ["play"],
+  "local_network": false,
+  "allow_open_in_browser": ["lich.tsumind.com", "tsumind.com"],
+  "exceptions": [],
+  "os_components": [],
+  "scan_exclude": []
+}

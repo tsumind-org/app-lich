@@ -5,27 +5,32 @@
 
 > Rà sâu gần nhất: chưa có (repo chưa lên GitHub, xem P3).
 
-## Hàng đợi task (làm từ trên xuống)
-
-- [ ] **P3** Tạo repo `tsumind-org/app-lich`, CI, cổng kiểm, bảo mật repo.
-      **Chặn**: cần chủ dự án quyết chuyện tài khoản duyệt, xem `docs/PLAN.md`.
 - [ ] **P4** Website `lich.tsumind.com`.
 - [ ] **P5** App Flutter, khung + màn lịch tháng.
+
+👤 **Chờ chủ dự án** (không chặn P4, P5): chạy khối lệnh ở phiếu `BG-TM4VX` mục 2.1 để tạo repo,
+đẩy `main`, bật giám sát và áp ruleset; chọn hướng cho điểm chặn ADR-0011 (khuyên dùng hướng 1:
+cấp token cho tài khoản `tsumind-tsudev`).
 
 ## Đang thực hiện
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P3 repo GitHub, CI, cổng kiểm | agent-tsulich | 02:05 11/12/2026 |
+| P4 website lich.tsumind.com | agent-tsulich | 03:45 11/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 11/12/2026 - **P3 phần tệp xong**: bốn workflow CI (Rust, quy ước, bảo mật, CodeQL),
+  `deny.toml`, `.github/dependabot.yml`, mẫu pull request, `CONTRIBUTING.md`,
+  `network-egress.json`. Mọi lệnh trong workflow đã chạy thử trên máy trước khi viết vào tệp:
+  gitleaks 8.30.1 và cargo-deny 0.22.3 (ghim cả checksum) đều xanh, `check-network-egress.sh` đạt.
+  Phần GitHub (tạo repo, đẩy, ruleset) **chờ chủ dự án** - xem phiếu `BG-TM4VX`.
 - 11/12/2026 - **P2 xong**: can chi (năm, tháng, ngày, giờ), 24 tiết khí, ngày lễ Việt Nam, giờ
   hoàng đạo, và biên API cho app Flutter + website (`crates/tsulich-core/src/api.rs`). **94 test
   xanh** cả debug và release; `clippy --all-targets -D warnings` sạch. Biên API chặn panic bằng
   `catch_unwind` và có example `panic_qua_bien_api` để CI kiểm (thoát 0 ở bản release). Test
   `api_ten_an_toan_voi_dart.rs` quét chính mã nguồn biên API, không tên nào trùng 66 từ khoá Dart 3.
-  Phiếu `BG-9QNRD`.
+  Phiếu `BG-TQ8RN`.
 - 11/12/2026 - **P1 xong**: lõi Rust `crates/tsulich-core` (7 mô-đun, không phụ thuộc crate ngoài,
   `#![forbid(unsafe_code)]`): JDN, ΔT, kinh độ mặt trời, thời điểm Sóc, quy tắc múi giờ, bảng tháng
   âm, chuyển đổi hai chiều, tháng nhuận, Đông chí. **54 test xanh** cả debug và release;
@@ -33,7 +38,7 @@
   Bộ dữ liệu đối chiếu 1900-2100 ở `crates/tsulich-core/tests/doi-chieu/` + bốn tầng kiểm:
   201/201 năm khớp bảng, 73 412 ngày khớp thuật toán cài đặt độc lập, khớp mốc lịch đã công bố
   (Tết 1960-2030, ba năm lịch Việt khác lịch Trung Quốc), và phép đo độ bền trước sai số.
-  Phiếu `BG-6WKPT`.
+  Phiếu `BG-TK3P7`.
 - 11/12/2026 - **P0 xong**: khởi tạo dự án theo bộ quy ước `v13.79.0`. Đồng bộ `.standards/`
   (325 tệp, toàn vẹn khớp `MANIFEST.sha256`), cấu trúc hình trạng B, `docs/ARCHITECTURE.md`,
   `docs/THREAT_MODEL.md`, `docs/PLAN.md` (P0-P11), `.tsu/project.json`. Cổng kiểm **đạt**.
@@ -78,6 +83,10 @@
 
 ## Sự cố trong lúc làm việc
 
+- 11/12/2026 (P3) - Hai phiếu bàn giao của P1 và P2 đặt mã tạm sai khuôn (`BG-6WKPT`, `BG-9QNRD`):
+  mã tạm phải là `T` + 4 ký tự Crockford base32 (ADR-0017, `tsu-phieu.py` `MA_RE`). Cổng kiểm báo
+  "tên phiếu không theo khuôn nào" ở mức LƯU Ý nên suýt trôi. Đã đổi thành `BG-TK3P7` và `BG-TQ8RN`
+  rồi sửa mọi chỗ tham chiếu.
 - 11/12/2026 (P1) - Bản JavaScript gốc của thuật toán lịch âm 1988 đoán chỉ số kỳ Sóc bằng một phép
   chia rồi chỉ lùi tối đa một bước, nên trả về "ngày 0" khi kỳ Sóc thật chậm hơn kỳ Sóc trung bình
   gần một ngày (đo được ở 19/04/1939). Khắc phục: dò thẳng tới tháng chứa ngày cần tìm, giữ nguyên

@@ -1,0 +1,49 @@
+name: CodeQL
+
+# Phân tích tĩnh tìm lỗ hổng (`SECURITY_BASELINE.md` mục 4.3). CodeQL miễn phí
+# cho repo công khai.
+#
+# ⚠️ Lượt chạy ĐẦU TIÊN phải được xác nhận xanh trước khi đưa workflow này vào
+# danh sách check bắt buộc của ruleset: hỗ trợ Rust của CodeQL mới và phụ thuộc
+# phiên bản bundle trên runner. Nếu bundle trên runner chưa hỗ trợ Rust thì thay
+# bằng Semgrep OSS (cùng mục 4.3 cho phép) chứ KHÔNG bỏ cổng. Việc xác nhận ghi
+# trong phiếu bàn giao của P3.
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+  schedule:
+    - cron: '41 3 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  analyze:
+    name: Phân tích Rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # CodeQL cần quyền này để đẩy kết quả vào tab Security của repo.
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Khởi tạo CodeQL
+        uses: github/codeql-action/init@89716f1c7b395d312f59b6b513cd0a36c87abca5 # v4
+        with:
+          languages: rust
+          # Lõi là một crate thuần, không bước sinh mã nào, nên CodeQL đọc thẳng
+          # mã nguồn mà không cần dựng.
+          build-mode: none
+
+      - name: Phân tích
+        uses: github/codeql-action/analyze@89716f1c7b395d312f59b6b513cd0a36c87abca5 # v4
+        with:
+          category: /language:rust
