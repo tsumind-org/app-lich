@@ -1,0 +1,5 @@
+# lich.tsumind.com - trang tĩnh, không có vùng riêng tư nào cần chặn.
+User-agent: *
+Allow: /
+
+Sitemap: https://lich.tsumind.com/sitemap.xml

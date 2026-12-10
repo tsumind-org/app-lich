@@ -1,0 +1,578 @@
+/* Lớp nền dùng chung của hệ TsuMIND. Nguồn chân lý là `.standards/tokens/`;
+   hai tệp dưới đây là bản chép do `scripts/build-web-data.sh` tạo, không sửa tay. */
+@import '../../build/tokens/tokens.css';
+@import '../../build/tokens/products.css';
+
+/* ============================================================
+   Bản sắc TsuLich
+   Bố cục chữ ký: `trinh-dien` - sản phẩm tự là hình minh hoạ, lịch thật nằm
+   ngay đầu trang. Hoạ tiết: `vong-dong-tam` - các vòng tròn đồng tâm nhắc chu
+   kỳ tuần trăng. Cặp bố cục + hoạ tiết này chưa sản phẩm nào trong hệ dùng
+   (`PRODUCT_POLICY.md` mục 5.1 điểm 3).
+
+   Màu đang dùng là lớp nền của hệ. Lớp bản sắc riêng (`hue` đỏ Tết) còn chờ chủ
+   dự án chọn qua tệp mẫu và chờ bản PR thêm `tokens/products/tsulich.json` vào
+   repo bộ quy ước - repo con `MUST NOT` tự sửa `.standards/`
+   (`docs/ARCHITECTURE.md` mục 10).
+   ============================================================ */
+
+:root {
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --max-width: 68rem;
+  --measure: 42rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 1rem;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.6em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(1.9rem, 5vw, 3rem);
+}
+
+h2 {
+  font-size: clamp(1.4rem, 3.4vw, 2rem);
+}
+
+h3 {
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0 0 1em;
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--text-link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- Khung trang ---------- */
+
+.shell {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: clamp(2.5rem, 7vw, 4.5rem);
+}
+
+.section + .section {
+  border-top: 1px solid var(--border);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  z-index: 50;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* ---------- Đầu trang ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.5rem;
+  flex-wrap: wrap;
+}
+
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.site-header__nav {
+  display: flex;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+  font-size: 0.95rem;
+}
+
+.site-header__nav a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.site-header__nav a:hover,
+.site-header__nav a[aria-current='page'] {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
+/* ---------- Hero: hoạ tiết vòng đồng tâm ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(2rem, 6vw, 3.5rem) clamp(2.5rem, 7vw, 4rem);
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: min(42rem, 90vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 54%, var(--glow) 54.6%, transparent 57%),
+    radial-gradient(circle, transparent 66%, var(--glow) 66.5%, transparent 69%),
+    radial-gradient(circle, transparent 78%, var(--glow) 78.4%, transparent 81%);
+  pointer-events: none;
+}
+
+.hero__inner {
+  position: relative;
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 60rem) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.hero__lead {
+  font-size: clamp(1.05rem, 2.2vw, 1.2rem);
+  color: var(--text-secondary);
+}
+
+.hero__badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  margin-bottom: 1rem;
+}
+
+/* ---------- Thẻ ---------- */
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.card--raised {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+/* ---------- Bảng lịch tháng ---------- */
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.calendar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.calendar__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.calendar__controls {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.button {
+  font: inherit;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--bg-hover);
+}
+
+.button--primary {
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--primary-from), var(--primary-to));
+  color: var(--on-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 2px var(--primary-shadow);
+}
+
+.button--primary:hover {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
+
+.button[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.calendar__weekday {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 0.5rem 0.25rem;
+}
+
+.day-cell {
+  background: var(--bg-surface);
+  min-height: 4.2rem;
+  padding: 0.35rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  text-align: left;
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+.day-cell:hover {
+  background: var(--bg-hover);
+}
+
+.day-cell--empty {
+  background: var(--bg-base);
+  cursor: default;
+}
+
+.day-cell--today {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.day-cell[aria-pressed='true'] {
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.day-cell__solar {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.day-cell__lunar {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.2;
+}
+
+.day-cell--holiday .day-cell__solar,
+.day-cell--sunday .day-cell__solar {
+  color: var(--danger);
+}
+
+.day-cell__holiday {
+  font-size: 0.7rem;
+  color: var(--danger);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Thẻ chi tiết ngày ---------- */
+
+.day-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.day-detail__number {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 9vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1;
+  margin: 0;
+}
+
+.day-detail__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.95rem;
+  padding-block: 0.3rem;
+  border-bottom: 1px dashed var(--border);
+}
+
+.day-detail__row:last-of-type {
+  border-bottom: 0;
+}
+
+.day-detail__label {
+  color: var(--text-muted);
+}
+
+.day-detail__value {
+  text-align: right;
+  font-weight: 600;
+}
+
+.list-compact {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+/* ---------- Biểu mẫu đổi ngày ---------- */
+
+.form {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 34rem;
+}
+
+.form__row {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+}
+
+label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+input[type='number'],
+select {
+  font: inherit;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-control);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.leap-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.result {
+  border-left: 3px solid var(--primary);
+  padding: 0.75rem 1rem;
+  background: var(--bg-subtle);
+  border-radius: 0 10px 10px 0;
+}
+
+.result--error {
+  border-left-color: var(--danger);
+}
+
+.result p {
+  margin: 0;
+}
+
+/* ---------- Chân trang ---------- */
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  padding-block: 2.5rem;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.site-footer__grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.site-footer h2 {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.site-footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.site-footer__bottom {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* ---------- Tiện ích ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.note {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.list-plain {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}

@@ -78,3 +78,43 @@ jobs:
       # canh phần miễn trừ trong `lib.rs` không bị gỡ.
       - name: Dựng cho wasm32-unknown-unknown
         run: cargo build --release --target wasm32-unknown-unknown -p tsulich-core
+
+  web:
+    name: Website - kiểu, dựng, ngân sách
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Node theo .nvmrc
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Bộ công cụ Rust (lõi đi vào website qua WebAssembly)
+        run: rustup show
+
+      - name: Cài phụ thuộc
+        working-directory: apps/web
+        run: npm ci
+
+      # `prebuild` dựng lõi sang WebAssembly và sinh dữ liệu tháng dựng sẵn, nên
+      # bước này cũng là chỗ canh hai script đó còn chạy được.
+      - name: Dựng website
+        working-directory: apps/web
+        run: npm run build
+
+      - name: Kiểm kiểu (Astro + TypeScript strict)
+        working-directory: apps/web
+        run: npm run typecheck
+
+      # Ngân sách JS ban đầu, mã nội dòng và phần nạp chậm của lõi WebAssembly.
+      - name: Cổng ngân sách
+        working-directory: apps/web
+        run: npm run check:budget
+
+      - name: Ảnh Open Graph đúng cỡ
+        working-directory: apps/web
+        run: node scripts/kiem-og-image.mjs

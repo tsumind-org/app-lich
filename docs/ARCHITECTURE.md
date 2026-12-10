@@ -296,3 +296,80 @@ dự kiến. Đánh đổi: mã mang một chút ý nghĩa, trái tinh thần "k
 việc chắc chắn không trùng một mã đã tuyên bố là bất biến.
 
 Đã gửi phiếu `XD` cho phiên điều phối để hợp nhất bản đồ khi máy chính áp ADR-0010.
+
+## 10. Website sản phẩm `lich.tsumind.com`
+
+Khai theo `PRODUCT_POLICY.md` mục 5.1 điểm 3: mỗi website sản phẩm `MUST` ghi rõ bố cục của mình để
+phiên điều phối đối chiếu toàn hệ, và `MUST NOT` trùng bố cục với sản phẩm khác.
+
+| Mục | Giá trị |
+| --- | --- |
+| Kiểu hero | **Bản chạy thử tương tác**: lịch tháng thật nằm ngay đầu trang, cạnh thẻ chi tiết ngày hôm nay. Không ảnh chụp, không video nền |
+| Hoạ tiết chữ ký | **Vòng đồng tâm** (`vong-dong-tam`) vẽ bằng CSS ở góc hero, nhắc chu kỳ tuần trăng |
+| Bố cục chữ ký | **Trình diễn** (`trinh-dien`) - sản phẩm tự là hình minh hoạ |
+| Thứ tự khối | hero (lịch + chi tiết ngày) → năm âm lịch hiện tại (Tết, tháng nhuận, số ngày, tiết khí) → làm được gì → nền tảng → quyền riêng tư → câu hỏi thường gặp |
+| Điểm nhấn | Lịch dùng được **ngay, không cần bấm gì**, kể cả khi tắt JavaScript |
+| Trang | `/`, `/doi-ngay`, `/am-lich`, `/privacy`, `/terms`, `404`, `sitemap.xml` |
+
+Cặp `trinh-dien` + `vong-dong-tam` chưa sản phẩm nào trong hệ dùng (đã đối chiếu 15 tệp
+`.standards/tokens/products/`: `compass` dùng `do-luong` + `vong-dong-tam`, `cwico` và `lotus` và
+`trafficmonitor` dùng `trinh-dien` với hoạ tiết khác).
+
+### 10.1. Lõi đi vào website qua WebAssembly
+
+```
+crates/tsulich-core  (thuật toán, không phụ thuộc gì)
+        │
+crates/tsulich-wasm  (cầu nối, phụ thuộc duy nhất: wasm-bindgen)
+        │  scripts/build-wasm.sh
+apps/web/src/wasm/   (lớp keo JS + tệp .wasm, KHÔNG commit - là bản dựng)
+```
+
+- Cầu nối trả **JSON dạng chuỗi** chứ không dựng đối tượng từng trường: mã sinh ra nhỏ hơn nhiều, và
+  phía TypeScript đã có kiểu riêng kiểm tại biên (`apps/web/src/lib/lich.ts`).
+- Tháng hiện tại được **dựng sẵn thành HTML tĩnh** lúc build, bằng **đúng hàm** mà trình duyệt gọi
+  (`cargo run -p tsulich-wasm --example sinh_du_lieu_web`). Nhờ vậy khung hình đầu không cần một dòng
+  JavaScript nào, và HTML dựng sẵn không thể lệch với phần chạy trong trình duyệt.
+- Lõi WebAssembly **nạp theo nhu cầu**: chỉ khi người dùng chuyển tháng, đổi ngày, hoặc khi đồng hồ
+  máy cho thấy tháng dựng sẵn đã cũ. Cổng `apps/web/scripts/kiem-ngan-sach.mjs` chặn mọi
+  `modulepreload` trỏ tới tệp wasm.
+- Website vì thế `MUST` được dựng lại theo lịch (CI hằng tháng) để tháng dựng sẵn không bị cũ.
+
+### 10.2. Ngân sách đo được (bản dựng 11/12/2026)
+
+| Chỉ số | Ngân sách | Đo được |
+| --- | --- | --- |
+| JavaScript ban đầu, trang chủ | ≤ 170 KB gzip | **2,0 KB** |
+| Tổng mọi tệp JS của bản dựng | ≤ 170 KB gzip | **5,6 KB** |
+| Lõi WebAssembly (nạp theo nhu cầu) | không vào ngân sách JS | 28,5 KB gzip |
+| CSS | - | 5,6 KB gzip |
+| HTML trang chủ | - | 5,3 KB gzip |
+
+LCP và CLS chưa đo bằng Lighthouse trên máy thật (chưa có bản triển khai). Với một trang tĩnh
+14 KB gzip, không ảnh hero, mọi ảnh và khung đều khai `width`/`height`, hai chỉ số đó đạt ngưỡng là
+điều chờ đợi được - nhưng `MUST` đo thật ở Phase P9 trước khi phát hành.
+
+### 10.3. Bảo mật và quyền riêng tư của trang
+
+- CSP không `unsafe-inline` cho script **và** cho style: mọi mã JavaScript nằm trong tệp riêng, mọi
+  CSS nằm trong một tệp riêng (`inlineStylesheets: 'never'`). `wasm-unsafe-eval` là mức tối thiểu để
+  WebAssembly chạy được, nó không mở lại `eval()` của JavaScript.
+- Khai báo đầy đủ ở `apps/web/public/_headers`: HSTS, `nosniff`, `frame-ancestors 'none'`,
+  `form-action 'none'`, `Permissions-Policy` tắt hết cảm biến.
+- Không biểu mẫu gửi dữ liệu, không cookie, không script hay phông chữ của bên thứ ba
+  (`default-src 'none'` là mặc định, `connect-src 'self'`).
+- Phông chữ: dùng bộ phông hệ thống của lớp nền. Phông tự lưu trữ thuộc Phase P7 cùng tài sản nhận
+  diện; `MUST NOT` nạp từ Google Fonts hay CDN nào (ADR-0008).
+
+### 10.4. Hai việc còn mở của website
+
+1. **Lớp bản sắc riêng.** Màu hiện tại là lớp nền của hệ. Lớp riêng (`hue` đỏ Tết, `shape`, phông
+   tiêu đề) nằm ở `tokens/products/tsulich.json` của **repo bộ quy ước**, mà repo con `MUST NOT` tự
+   sửa `.standards/`. Đường đi: chủ dự án chọn mẫu qua tệp HTML mẫu (`AGENT_PROTOCOL.md` mục 6.5
+   điểm 4a) ⇒ phiếu `HD` cho phiên điều phối ⇒ PR ở `tsumind-standards`. Website đã đặt
+   `data-product="tsulich"` nên nhận lớp đó tự động ngay khi có.
+2. **Ảnh và video của app.** `PRODUCT_POLICY.md` mục 5 đòi hero có ảnh chụp thật hoặc video app
+   đang chạy, mỗi tính năng một ảnh, và một video 30-90 giây. Hiện **chưa có app để chụp** (thứ tự
+   ADR-0009 là website trước Android). Hero tạm dùng bản chạy thử tương tác - đúng một trong các
+   kiểu hero mà mục 5.1 điểm 2 cho phép. Phase sau P6 `MUST` quay lại bổ sung ảnh/video và ghi vào
+   `docs/PLAN.md`.

@@ -5,7 +5,6 @@
 
 > Rà sâu gần nhất: chưa có (repo chưa lên GitHub, xem P3).
 
-- [ ] **P4** Website `lich.tsumind.com`.
 - [ ] **P5** App Flutter, khung + màn lịch tháng.
 
 👤 **Chờ chủ dự án** (không chặn P4, P5): chạy khối lệnh ở phiếu `BG-TM4VX` mục 2.1 để tạo repo,
@@ -16,10 +15,16 @@ cấp token cho tài khoản `tsumind-tsudev`).
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P4 website lich.tsumind.com | agent-tsulich | 03:45 11/12/2026 |
+| P5 app Flutter | agent-tsulich | 04:00 11/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 11/12/2026 - **P4 dựng xong**: website `lich.tsumind.com` (`apps/web`, Astro 7.5.0 +
+  TypeScript `strict`), 6 trang, lịch tháng dựng sẵn thành HTML tĩnh; cầu nối WebAssembly
+  `crates/tsulich-wasm` + hai script dựng ghim checksum công cụ. **JavaScript ban đầu 2,0 KB gzip**
+  (ngân sách 170 KB), lõi wasm 28,5 KB nạp theo nhu cầu, `astro check` 0 lỗi, cổng ngân sách và cổng
+  nền tảng đều đạt. Phiếu `BG-TV2HC`; phiếu `WEB-TR7KQ` đã đặt ở repo website chính.
+  **Còn mở**: đo LCP/CLS thật (P9), ảnh/video app (sau P6), lớp bản sắc màu (P7).
 - 11/12/2026 - **P3 phần tệp xong**: bốn workflow CI (Rust, quy ước, bảo mật, CodeQL),
   `deny.toml`, `.github/dependabot.yml`, mẫu pull request, `CONTRIBUTING.md`,
   `network-egress.json`. Mọi lệnh trong workflow đã chạy thử trên máy trước khi viết vào tệp:
@@ -45,6 +50,20 @@ cấp token cho tài khoản `tsumind-tsudev`).
   Hai commit tách riêng `.standards/` theo `SYNC.md` mục 3.2. Phiếu `BG-T6EW2`.
 
 ## Quyết định quan trọng
+
+- 11/12/2026 - **Hero của website là bản chạy thử tương tác**, không phải ảnh chụp app. Lý do: thứ
+  tự ADR-0009 là website trước Android nên ở P4 chưa có app để chụp; "bản chạy thử tương tác" là
+  một trong các kiểu hero mà `PRODUCT_POLICY.md` mục 5.1 điểm 2 cho phép, và nó cũng là điểm phân
+  biệt bố cục với các website khác trong hệ.
+- 11/12/2026 - **Cầu nối WebAssembly trả JSON dạng chuỗi** thay vì dựng đối tượng từng trường. Lý
+  do: mã sinh ra nhỏ hơn nhiều (ngân sách JS 170 KB), và phía TypeScript đã kiểm kiểu tại biên.
+- 11/12/2026 - **Dữ liệu tháng dựng sẵn sinh bằng đúng hàm mà trình duyệt gọi**
+  (`cargo run -p tsulich-wasm --example sinh_du_lieu_web`). Lý do: HTML tĩnh và phần chạy trong
+  trình duyệt không thể lệch nhau.
+- 11/12/2026 - **Không commit tệp `.wasm` và lớp keo JS.** Lý do: repo dựng từ CI có Rust nên không
+  cần artifact commit; đổi lại phải triển khai từ CI chứ không từ Cloudflare Pages build.
+- 11/12/2026 - **Ghim Node 26.15.0 ở `.nvmrc`** và cài qua nvm, **không** đổi mặc định của máy. Lý
+  do: Astro 7.5.0 đòi Node >= 22.23.4 mà máy mặc định 22.23.2; các dự án khác trên máy giữ nguyên.
 
 - 11/12/2026 - **Dữ liệu ngày lễ tách khỏi mã tính toán**, và lõi **không** tự suy ra lịch nghỉ.
   Lý do: số ngày nghỉ của Tết Âm lịch và Quốc khánh do Chính phủ ấn định hằng năm, lõi đoán là sai.

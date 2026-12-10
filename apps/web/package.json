@@ -1,0 +1,26 @@
+{
+  "name": "@tsulich/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Website sản phẩm lich.tsumind.com - xem lịch âm dương Việt Nam ngay trên trang.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.15.0"
+  },
+  "scripts": {
+    "build:wasm": "bash ../../scripts/build-wasm.sh",
+    "build:data": "bash ../../scripts/build-web-data.sh",
+    "prebuild": "npm run build:wasm && npm run build:data",
+    "build": "astro build",
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "typecheck": "astro check --minimumSeverity error",
+    "check:budget": "node scripts/kiem-ngan-sach.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "astro": "7.5.0",
+    "typescript": "6.0.3"
+  }
+}

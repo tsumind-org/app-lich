@@ -1,0 +1,145 @@
+---
+/**
+ * Trang giải thích lịch âm Việt Nam, và vì sao nó khác lịch âm Trung Quốc.
+ *
+ * Nội dung ở đây là phần kiến thức làm nên sản phẩm, nên nó đứng thành một
+ * trang riêng chứ không nhét vào câu hỏi thường gặp.
+ */
+import Base from '../layouts/Base.astro';
+
+const description =
+  'Lịch âm Việt Nam tính theo giờ Việt Nam, nên có năm lệch lịch âm Trung Quốc một ngày, có năm ' +
+  'lệch cả một tháng. Ba quy tắc dựng nên lịch âm và ba năm đã lệch trong lịch sử.';
+
+/** Những năm lịch Việt khác lịch Trung Quốc, đều đã chốt thành test trong lõi. */
+const divergences = [
+  {
+    year: '1985',
+    vietnam: 'Tết 21/01',
+    china: 'Tết 20/02',
+    reason:
+      'Đông chí năm 1984 rơi lúc 23 giờ 23 ngày 21/12 giờ Việt Nam, nhưng đã sang ngày 22/12 ở ' +
+      'giờ Trung Quốc. Hai nước đặt tháng 11 âm vào hai tháng khác nhau, nên Tết lệch hẳn một tháng.',
+  },
+  {
+    year: '2007',
+    vietnam: 'Tết 17/02',
+    china: 'Tết 18/02',
+    reason:
+      'Kỳ Sóc tháng 2 rơi lúc 23 giờ 14 ngày 17/02 giờ Việt Nam, tức 00 giờ 14 ngày 18/02 giờ ' +
+      'Trung Quốc. Biên chỉ 46 phút.',
+  },
+  {
+    year: '1968',
+    vietnam: 'Tết 29/01 ở miền Bắc',
+    china: 'Tết 30/01 ở miền Nam',
+    reason:
+      'Miền Bắc đổi sang UTC+7 từ 01/01/1968 còn miền Nam giữ UTC+8. Kỳ Sóc rơi lúc 23 giờ 29 ' +
+      'ngày 29/01 giờ UTC+7. Lịch Việt Nam hiện hành dùng UTC+7 từ mốc đó.',
+  },
+] as const;
+---
+
+<Base title="Lịch âm Việt Nam khác gì" description={description} path="/am-lich">
+  <section class="section">
+    <div class="shell">
+      <h1>Lịch âm Việt Nam khác gì lịch âm Trung Quốc</h1>
+      <p>
+        Hai lịch dùng <strong>cùng một bộ quy tắc</strong>, nhưng cắt ngày theo hai múi giờ khác nhau: Việt Nam
+        UTC+7 (trước ngày 01/01/1968 là UTC+8), Trung Quốc UTC+8. Một thời điểm thiên văn rơi vào
+        quãng 23 giờ tới nửa đêm sẽ thuộc hai ngày khác nhau ở hai nước - và đó là lúc hai lịch lệch.
+      </p>
+      <p>
+        Vì vậy dùng thẳng một thư viện lịch âm Trung Quốc cho người Việt là sai vào đúng những ngày
+        người ta quan tâm nhất.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <h2>Ba quy tắc dựng nên lịch âm</h2>
+      <ol class="list-plain">
+        <li class="card">
+          <h3>1. Mùng 1 là ngày chứa kỳ Sóc</h3>
+          <p>
+            Kỳ Sóc là lúc mặt trăng và mặt trời cùng kinh độ (trăng mới). Ngày dân sự chứa thời điểm
+            đó là mùng 1 của tháng âm. Tháng âm vì thế dài 29 hoặc 30 ngày, không cố định.
+          </p>
+        </li>
+        <li class="card">
+          <h3>2. Tháng 11 âm là tháng chứa Đông chí</h3>
+          <p>
+            Đông chí là lúc kinh độ mặt trời bằng 270 độ, rơi vào 21 hoặc 22/12 dương lịch. Tháng âm
+            chứa ngày đó luôn là tháng 11. Đây là mốc gốc để đánh số mọi tháng còn lại.
+          </p>
+        </li>
+        <li class="card">
+          <h3>3. Tháng nhuận là tháng đầu tiên không có Trung khí</h3>
+          <p>
+            Trung khí là 12 mốc mà kinh độ mặt trời là bội số của 30 độ. Giữa hai tháng 11 liền nhau
+            mà có 13 kỳ Sóc thì năm đó có tháng nhuận, và tháng nhuận là tháng đầu tiên sau tháng 11
+            không chứa Trung khí nào.
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <h2>Ba năm đã lệch trong lịch sử</h2>
+      <div class="list-plain">
+        {
+          divergences.map((item) => (
+            <article class="card">
+              <h3>Năm {item.year}</h3>
+              <p>
+                <strong>Việt Nam:</strong> {item.vietnam} · <strong>Trung Quốc:</strong> {item.china}
+              </p>
+              <p>{item.reason}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <h2>Cách TsuLich kiểm chính mình</h2>
+      <p>
+        Sai một ngày là người dùng mất Tết, nên lõi lịch không chỉ có test cho vài ngày mẫu. Mỗi lần
+        thay đổi, bốn tầng đối chiếu phải xanh:
+      </p>
+      <ul class="list-plain">
+        <li class="card">
+          <h3>Bảng dữ liệu 1900-2100</h3>
+          <p>Ngày Tết và tháng nhuận của cả 201 năm, so từng dòng.</p>
+        </li>
+        <li class="card">
+          <h3>Thuật toán thứ hai</h3>
+          <p>
+            Một cài đặt độc lập theo họ công thức khác, so <strong>từng ngày</strong> trên 73 412
+            ngày.
+          </p>
+        </li>
+        <li class="card">
+          <h3>Mốc lịch đã công bố</h3>
+          <p>Ngày Tết in trên lịch Việt Nam 1960-2030, kèm thứ trong tuần của từng ngày Tết.</p>
+        </li>
+        <li class="card">
+          <h3>Độ bền trước sai số</h3>
+          <p>
+            Bơm thêm sai số đúng bằng biên công bố của công thức thiên văn rồi xem kết luận có đổi
+            không. Không ngày Tết nào đổi.
+          </p>
+        </li>
+      </ul>
+      <p>
+        Mã nguồn và toàn bộ bộ đối chiếu nằm ở
+        <a href="https://github.com/tsumind-org/app-lich">github.com/tsumind-org/app-lich</a>.
+      </p>
+    </div>
+  </section>
+</Base>

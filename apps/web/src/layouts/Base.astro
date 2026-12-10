@@ -1,0 +1,131 @@
+---
+/**
+ * Khung trang dùng chung.
+ *
+ * Mọi thẻ trong `<head>` ở đây là bắt buộc theo `PRODUCT_POLICY.md` mục 5.1
+ * điểm 5: `canonical`, Open Graph, `lang="vi"` và **không** `hreflang`
+ * (sản phẩm chỉ có tiếng Việt, ADR-0021).
+ */
+import '../styles/global.css';
+
+interface Props {
+  /** Tiêu đề trang, chưa gồm tên sản phẩm. */
+  title: string;
+  /** Mô tả cho thẻ meta và Open Graph. */
+  description: string;
+  /** Đường dẫn trang hiện tại, dùng cho `canonical` và trạng thái điều hướng. */
+  path: string;
+  /** JSON-LD đã tuần tự hoá, chỉ trang chủ truyền vào. */
+  jsonLd?: string;
+}
+
+const { title, description, path, jsonLd } = Astro.props;
+
+const SITE = 'https://lich.tsumind.com';
+const canonical = `${SITE}${path === '/' ? '' : path}`;
+const fullTitle = path === '/' ? `TsuLich - ${title}` : `${title} - TsuLich`;
+
+const menu = [
+  { href: '/', label: 'Lịch tháng' },
+  { href: '/doi-ngay', label: 'Đổi ngày' },
+  { href: '/am-lich', label: 'Lịch âm Việt Nam' },
+];
+---
+
+<!doctype html>
+<html lang="vi" data-product="tsulich">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TsuLich" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${SITE}/og-image.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0868C4" />
+
+    <!-- Giao diện đi theo hệ thống (`PRODUCT_POLICY.md`): đặt `data-theme` trước
+         khi vẽ để không nhá sáng rồi mới sang tối. Tệp riêng chứ không phải mã
+         nội dòng, vì CSP của trang không cho `unsafe-inline`. -->
+    <script is:inline src="/giao-dien.js"></script>
+
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+  </head>
+
+  <body>
+    <a class="skip-link" href="#noi-dung">Tới nội dung chính</a>
+
+    <header class="site-header">
+      <div class="shell site-header__inner">
+        <a class="site-header__brand" href="/">
+          <span aria-hidden="true">◍</span>
+          TsuLich
+        </a>
+        <nav class="site-header__nav" aria-label="Điều hướng chính">
+          {
+            menu.map((item) => (
+              <a href={item.href} aria-current={item.href === path ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+
+    <main id="noi-dung">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell">
+        <div class="site-footer__grid">
+          <div>
+            <h2>TsuLich</h2>
+            <p class="note">
+              Lịch âm dương Việt Nam. Xem được khi không có mạng, dữ liệu chỉ ở thiết bị của bạn.
+            </p>
+          </div>
+          <div>
+            <h2>Trang</h2>
+            <ul>
+              <li><a href="/">Lịch tháng</a></li>
+              <li><a href="/doi-ngay">Đổi ngày âm dương</a></li>
+              <li><a href="/am-lich">Lịch âm Việt Nam khác gì</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Pháp lý</h2>
+            <ul>
+              <li><a href="/privacy">Chính sách quyền riêng tư</a></li>
+              <li><a href="/terms">Điều khoản sử dụng</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Thuộc hệ sinh thái TsuMIND</h2>
+            <ul>
+              <li><a href="https://tsumind.com">tsumind.com</a></li>
+              <li><a href="https://tsumind.com/apps">Các sản phẩm khác</a></li>
+              <li><a href="mailto:lienhe@tsumind.com">lienhe@tsumind.com</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="site-footer__bottom">
+          <span>© 2026 TsuMIND</span>
+          <span>Không quảng cáo · Không tài khoản · Không thu thập dữ liệu</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

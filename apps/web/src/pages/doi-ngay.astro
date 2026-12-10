@@ -1,0 +1,120 @@
+---
+/**
+ * Trang đổi ngày âm dương hai chiều.
+ *
+ * Biểu mẫu này **không gửi dữ liệu đi đâu**: không `action`, không `method`,
+ * mọi phép tính chạy trong máy người dùng bằng WebAssembly
+ * (`PRODUCT_POLICY.md` mục 5.1 điểm 6).
+ */
+import Base from '../layouts/Base.astro';
+import namHienTai from '../../build/data/nam-hien-tai.json';
+import mocDung from '../../build/data/moc-dung.json';
+import type { BuildStamp, YearData } from '../lib/lich';
+
+const year = namHienTai as YearData;
+const stamp = mocDung as BuildStamp;
+const { minYear, maxYear } = year.supported;
+
+const description = `Đổi ngày dương sang ngày âm và ngược lại, dải ${minYear}-${maxYear}, có tháng nhuận. Tính ngay trong máy bạn, không gửi dữ liệu đi đâu.`;
+---
+
+<Base title="Đổi ngày âm dương" description={description} path="/doi-ngay">
+  <section class="section">
+    <div class="shell">
+      <h1>Đổi ngày âm dương</h1>
+      <p>
+        Nhập ngày rồi bấm đổi. Dải tính được là năm âm {minYear} tới {maxYear}; ngoài dải đó trang
+        báo lỗi rõ ràng chứ không tính bừa.
+      </p>
+
+      <div class="grid">
+        <form class="card" data-form="solar-to-lunar" novalidate>
+          <h2>Dương sang âm</h2>
+          <div class="form">
+            <div class="form__row">
+              <div>
+                <label for="duong-ngay">Ngày</label>
+                <input id="duong-ngay" name="day" type="number" min="1" max="31" required />
+              </div>
+              <div>
+                <label for="duong-thang">Tháng</label>
+                <input id="duong-thang" name="month" type="number" min="1" max="12" required />
+              </div>
+              <div>
+                <label for="duong-nam">Năm</label>
+                <input
+                  id="duong-nam"
+                  name="year"
+                  type="number"
+                  min={minYear}
+                  max={maxYear}
+                  required
+                />
+              </div>
+            </div>
+            <button class="button button--primary" type="submit">Đổi sang ngày âm</button>
+            <output class="result" data-output hidden></output>
+          </div>
+        </form>
+
+        <form class="card" data-form="lunar-to-solar" novalidate>
+          <h2>Âm sang dương</h2>
+          <div class="form">
+            <div class="form__row">
+              <div>
+                <label for="am-ngay">Ngày</label>
+                <input id="am-ngay" name="day" type="number" min="1" max="30" required />
+              </div>
+              <div>
+                <label for="am-thang">Tháng</label>
+                <input id="am-thang" name="month" type="number" min="1" max="12" required />
+              </div>
+              <div>
+                <label for="am-nam">Năm</label>
+                <input id="am-nam" name="year" type="number" min={minYear} max={maxYear} required />
+              </div>
+            </div>
+            <label class="leap-toggle">
+              <input type="checkbox" name="leap" />
+              Tháng nhuận
+            </label>
+            <button class="button button--primary" type="submit">Đổi sang ngày dương</button>
+            <output class="result" data-output hidden></output>
+          </div>
+        </form>
+      </div>
+
+      <p class="note">
+        Không bật JavaScript thì hai biểu mẫu này không chạy được: phép đổi ngày cần lõi lịch, và lõi
+        đó chạy trong máy bạn chứ không trên máy chủ.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <h2>Tiết khí năm {stamp.solarYear}</h2>
+      <div class="grid">
+        {
+          year.solarTerms.map((term) => (
+            <article class="card">
+              <h3>{term.name}</h3>
+              <p>
+                Ngày {term.day.day}/{term.day.month}
+                {term.major ? ' · Trung khí' : ''}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+      <p class="note">
+        Trung khí là mốc quyết định tháng nhuận: tháng âm nào không chứa Trung khí nào thì thành
+        tháng nhuận.
+      </p>
+    </div>
+  </section>
+
+  <script>
+    import '../scripts/converter-island';
+  </script>
+</Base>

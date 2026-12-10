@@ -6,6 +6,13 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Thêm
 
+- Website `lich.tsumind.com` (`apps/web/`): Astro + TypeScript `strict`, 6 trang, lịch tháng dựng
+  sẵn thành HTML tĩnh nên khung hình đầu không cần JavaScript; đổi ngày hai chiều và chuyển tháng
+  bằng lõi WebAssembly nạp theo nhu cầu.
+- Cầu nối WebAssembly `crates/tsulich-wasm` và hai script dựng
+  (`scripts/build-wasm.sh`, `scripts/build-web-data.sh`), đều ghim phiên bản và checksum công cụ.
+- Cổng ngân sách website `apps/web/scripts/kiem-ngan-sach.mjs`: JS ban đầu, mã nội dòng, phần nạp
+  chậm của lõi.
 - Bốn workflow CI (Rust, quy ước, bảo mật, CodeQL), `deny.toml`, `dependabot.yml`, mẫu pull
   request, `CONTRIBUTING.md` và `network-egress.json` khai đường mạng theo ADR-0008.
 - Can chi năm, tháng, ngày, giờ; 24 tiết khí; ngày lễ Việt Nam; giờ hoàng đạo.

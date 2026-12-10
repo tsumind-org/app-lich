@@ -39,6 +39,12 @@ jobs:
       - name: Bản sao bộ quy ước còn nguyên vẹn
         run: ./scripts/sync-standards.sh --check
 
+      # Giao diện không được hiện nền tảng đã dừng (PRODUCT_POLICY.md mục 5.1
+      # điểm 4a): không thẻ, không nút, không cả dòng "sắp có" cho Linux, macOS
+      # hay iOS.
+      - name: Không hiện nền tảng đã dừng
+        run: python3 -I .standards/scripts/check-nen-tang-dung.py apps/web/src README.md
+
       # Lõi khai không gọi mạng ngoài E1-E5 của ADR-0008. Cổng này chặn mọi đích
       # đến xuất hiện trong mã mà chưa khai ở `network-egress.json`.
       - name: Đường mạng của sản phẩm đúng như đã khai

@@ -37,3 +37,17 @@ updates:
       prefix: 'chore(ci)'
     labels:
       - phu-thuoc
+
+  # Website Astro. Thư mục riêng vì workspace npm nằm ở apps/web, không ở gốc.
+  - package-ecosystem: npm
+    directory: /apps/web
+    schedule:
+      interval: weekly
+      day: monday
+      time: '07:00'
+      timezone: Asia/Ho_Chi_Minh
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+    labels:
+      - phu-thuoc

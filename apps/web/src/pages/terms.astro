@@ -1,0 +1,74 @@
+---
+/**
+ * Điều khoản sử dụng.
+ *
+ * Bản đầu, viết đúng thực tế: sản phẩm miễn phí, mã nguồn mở giấy phép MIT,
+ * không bán gì. Rà lại ở Phase P10 cùng hồ sơ nộp Google Play
+ * (`LEGAL_COMPLIANCE.md`).
+ */
+import Base from '../layouts/Base.astro';
+
+const description =
+  'Điều khoản sử dụng TsuLich: miễn phí, mã nguồn mở giấy phép MIT, không bán gì, không bảo đảm ' +
+  'cho mục đích đặc thù.';
+---
+
+<Base title="Điều khoản sử dụng" description={description} path="/terms">
+  <section class="section">
+    <div class="shell">
+      <h1>Điều khoản sử dụng</h1>
+      <p class="note">Cập nhật ngày 11/12/2026.</p>
+
+      <h2>1. Sản phẩm này là gì</h2>
+      <p>
+        TsuLich là công cụ xem lịch âm dương Việt Nam, do TsuMIND phát triển. Website và app đều
+        miễn phí, không quảng cáo, không bán tính năng, không thu tiền của bạn ở bất kỳ bước nào.
+      </p>
+
+      <h2>2. Giấy phép</h2>
+      <p>
+        Mã nguồn phát hành theo
+        <a href="https://github.com/tsumind-org/app-lich/blob/main/LICENSE">giấy phép MIT</a>: bạn
+        được dùng, sửa và phát hành lại, kèm điều kiện giữ lại thông báo bản quyền và giấy phép.
+      </p>
+
+      <h2>3. Độ chính xác của lịch</h2>
+      <p>
+        Lịch âm được tính bằng thuật toán thiên văn và đã đối chiếu trọn dải 1900-2100 với một thuật
+        toán cài đặt độc lập, cùng với ngày Tết in trên lịch Việt Nam giai đoạn 1960-2030. Chúng tôi
+        đặt độ chính xác lên trên mọi thứ khác, nhưng vẫn nói thẳng: đây là <em>công cụ tra cứu</em>,
+        không phải văn bản có giá trị pháp lý.
+      </p>
+      <p>
+        Với việc có hệ quả pháp lý hoặc tài chính, hãy đối chiếu thêm với lịch in và văn bản của cơ
+        quan có thẩm quyền. Ngày nghỉ lễ thực tế của Tết Âm lịch và Quốc khánh do Chính phủ ấn định
+        hằng năm, nên số ngày nghỉ hiển thị ở đây là mức theo Bộ luật Lao động, không phải quyết
+        định nghỉ của năm cụ thể.
+      </p>
+
+      <h2>4. Không bảo đảm</h2>
+      <p>
+        Sản phẩm được cung cấp "như hiện có", không kèm bảo đảm nào, kể cả bảo đảm phù hợp cho một
+        mục đích cụ thể. TsuMIND không chịu trách nhiệm cho thiệt hại phát sinh từ việc dùng hoặc
+        không dùng được sản phẩm, trong phạm vi pháp luật cho phép.
+      </p>
+
+      <h2>5. Dữ liệu của bạn</h2>
+      <p>
+        Chúng tôi không thu thập dữ liệu cá nhân. Chi tiết ở
+        <a href="/privacy">chính sách quyền riêng tư</a>.
+      </p>
+
+      <h2>6. Thay đổi điều khoản</h2>
+      <p>
+        Khi điều khoản thay đổi, trang này được cập nhật kèm ngày. Bản cũ nằm trong lịch sử git công
+        khai của repo, nên bạn luôn đối chiếu được điều gì đã đổi.
+      </p>
+
+      <h2>7. Liên hệ</h2>
+      <p>
+        <a href="mailto:lienhe@tsumind.com">lienhe@tsumind.com</a>
+      </p>
+    </div>
+  </section>
+</Base>

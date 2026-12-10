@@ -13,11 +13,14 @@ và ngày nhuận khớp với lịch dùng ở Việt Nam - không phải lịc
 
 ## Tính năng
 
-Đang xây dựng. Phạm vi bản đầu và các bản sau: xem [`docs/PLAN.md`](docs/PLAN.md).
+Lõi lịch và website đã chạy được; app Android đang làm. Phạm vi từng phase: xem
+[`docs/PLAN.md`](docs/PLAN.md).
 
-- Xem lịch tháng, ngày, tuần, năm theo lịch dương và lịch âm
-- Can chi của ngày, tháng, năm; tiết khí; ngày lễ Việt Nam
+- Lịch tháng âm dương, đổi ngày hai chiều trong dải **1900-2100** (có tháng nhuận)
+- Can chi năm, tháng, ngày, giờ; 24 tiết khí; ngày lễ Việt Nam; giờ hoàng đạo
 - Dữ liệu chỉ ở thiết bị, không đồng bộ lên máy chủ nào
+- Một lõi Rust duy nhất dùng cho cả app và website (qua WebAssembly), nên hai nền tảng không bao
+  giờ ra hai kết quả khác nhau
 
 ## Yêu cầu hệ thống
 
@@ -35,11 +38,23 @@ Xem [`lich.tsumind.com`](https://lich.tsumind.com) (đang xây dựng).
 
 ## Phát triển
 
+Cần Rust (phiên bản ghim ở `rust-toolchain.toml`) và Node (phiên bản ghim ở `.nvmrc`).
+
 ```bash
 ./scripts/sync-standards.sh --check   # đối chiếu bộ quy ước với bản trung tâm
 ./scripts/check-standards.sh          # cổng kiểm quy ước
-cargo test --workspace                # test lõi lịch
+
+cargo test --workspace                # lõi lịch, gồm bộ đối chiếu 1900-2100
+cargo clippy --workspace --all-targets -- -D warnings
+cargo run --release -p tsulich-core --example panic_qua_bien_api   # lớp chặn panic ở biên API
+
+cd apps/web && npm ci && npm run build   # website (tự dựng lõi sang WebAssembly)
+npm run typecheck && npm run check:budget
 ```
+
+Thay đổi chạm `crates/tsulich-core` `MUST` chạy lại trọn bộ dữ liệu đối chiếu 1900-2100 và
+`MUST NOT` sinh lại bảng trong `crates/tsulich-core/tests/doi-chieu/` để làm test xanh - xem
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 Đọc [`AGENTS.md`](AGENTS.md) trước khi sửa bất cứ thứ gì. Kiến trúc và các quyết định:
 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Mô hình đe doạ:

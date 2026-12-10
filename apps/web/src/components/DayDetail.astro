@@ -1,0 +1,55 @@
+---
+/**
+ * Thẻ chi tiết một ngày: ngày âm, can chi, tiết khí, giờ hoàng đạo, ngày lễ.
+ *
+ * Dựng sẵn cho ngày của bản build; hòn đảo tương tác ghi đè nội dung khi người
+ * dùng bấm sang ngày khác, nên mỗi ô có một `data-field` để nhắm tới.
+ */
+import { type CalendarDay, describeLunarDate, twoDigits } from '../lib/lich';
+
+interface Props {
+  /** Ngày cần hiển thị. */
+  day: CalendarDay;
+}
+
+const { day } = Astro.props;
+---
+
+<article class="card card--raised day-detail" data-detail aria-live="polite">
+  <p class="note" data-field="weekday">{day.weekday}</p>
+  <p class="day-detail__number" data-field="solar">
+    {twoDigits(day.solarDay)}/{twoDigits(day.solarMonth)}
+  </p>
+  <p data-field="lunar">{describeLunarDate(day)}</p>
+
+  <div class="day-detail__row">
+    <span class="day-detail__label">Ngày</span>
+    <span class="day-detail__value" data-field="dayStemBranch">{day.dayStemBranch}</span>
+  </div>
+  <div class="day-detail__row">
+    <span class="day-detail__label">Tháng</span>
+    <span class="day-detail__value" data-field="monthStemBranch">{day.monthStemBranch}</span>
+  </div>
+  <div class="day-detail__row">
+    <span class="day-detail__label">Năm</span>
+    <span class="day-detail__value" data-field="yearStemBranch">{day.yearStemBranch}</span>
+  </div>
+  <div class="day-detail__row">
+    <span class="day-detail__label">Tiết khí</span>
+    <span class="day-detail__value" data-field="solarTerm">{day.solarTerm}</span>
+  </div>
+
+  <div>
+    <span class="day-detail__label">Giờ hoàng đạo</span>
+    <ul class="list-compact" data-field="luckyHours">
+      {day.luckyHours.map((hour) => <li>{hour}</li>)}
+    </ul>
+  </div>
+
+  <div data-field="holidayBlock" hidden={day.holidays.length === 0}>
+    <span class="day-detail__label">Ngày lễ</span>
+    <ul class="list-compact" data-field="holidays">
+      {day.holidays.map((name) => <li>{name}</li>)}
+    </ul>
+  </div>
+</article>

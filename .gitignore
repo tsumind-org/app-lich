@@ -316,3 +316,9 @@ DerivedData/
 *.certSigningRequest
 android/key.properties
 android/app/upload-keystore.jks
+
+# --- Bổ sung cho TsuLich: bản dựng của website ---
+# scripts/build-wasm.sh và scripts/build-web-data.sh sinh ra ba thứ ở đây: lớp
+# keo WebAssembly + tệp .wasm, dữ liệu lịch dựng sẵn, và bản chép lớp token từ
+# .standards/tokens. Tất cả là bản dựng, dựng lại được bằng một lệnh.
+apps/web/build/

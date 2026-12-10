@@ -1,0 +1,243 @@
+---
+/**
+ * Trang chủ `lich.tsumind.com`.
+ *
+ * Kiểu hero: **bản chạy thử tương tác** - lịch thật nằm ngay đầu trang, không
+ * phải ảnh chụp. Đây là điểm phân biệt bố cục với các website khác trong hệ
+ * (`PRODUCT_POLICY.md` mục 5.1 điểm 3); ảnh và video của app Android sẽ thêm
+ * vào sau khi app có bản chạy được (P6-P7), xem `docs/ARCHITECTURE.md` mục 10.
+ */
+import Base from '../layouts/Base.astro';
+import DayDetail from '../components/DayDetail.astro';
+import MonthGrid from '../components/MonthGrid.astro';
+import thangHienTai from '../../build/data/thang-hien-tai.json';
+import namHienTai from '../../build/data/nam-hien-tai.json';
+import mocDung from '../../build/data/moc-dung.json';
+import { type BuildStamp, type CalendarDay, type YearData, solarMonthTitle } from '../lib/lich';
+
+const days = thangHienTai as readonly CalendarDay[];
+const year = namHienTai as YearData;
+const stamp = mocDung as BuildStamp;
+
+// Ngày của bản dựng. Trình duyệt có JavaScript sẽ tự nhảy tới ngày thật nếu
+// đồng hồ máy đã sang tháng khác (xem `src/scripts/calendar-island.ts`).
+const buildDay = days.find((day) => day.solarDay === stamp.solarDay) ?? days[0];
+if (!buildDay) {
+  throw new Error('Dữ liệu tháng dựng sẵn rỗng - chạy scripts/build-web-data.sh');
+}
+
+const monthTitle = solarMonthTitle(buildDay.solarYear, buildDay.solarMonth);
+const lunarNewYear = year.lunarYear.newYear;
+const leapMonth = year.lunarYear.leapMonth;
+
+/** Các tính năng chính, mỗi khối một việc người dùng làm được. */
+const features = [
+  {
+    title: 'Lịch tháng âm dương',
+    body:
+      'Mỗi ô có ngày dương lớn, ngày âm nhỏ bên dưới, ngày lễ in đỏ. Bấm một ngày để xem can chi, ' +
+      'tiết khí và giờ hoàng đạo của ngày đó.',
+  },
+  {
+    title: 'Đổi ngày hai chiều',
+    body:
+      'Đổi dương sang âm và âm sang dương trong dải 1900-2100, có cả tháng nhuận. Dùng đúng lõi ' +
+      'tính toán của app, nên hai bên không bao giờ ra hai kết quả.',
+  },
+  {
+    title: 'Can chi, tiết khí, giờ hoàng đạo',
+    body:
+      'Can chi năm, tháng, ngày và giờ theo chu kỳ 60. Hai mươi bốn tiết khí tính theo kinh độ mặt ' +
+      'trời, không phải tra bảng cố định.',
+  },
+  {
+    title: 'Ngày lễ Việt Nam',
+    body:
+      'Ngày nghỉ lễ theo Bộ luật Lao động và các dịp truyền thống: Tết Nguyên đán, Rằm tháng ' +
+      'Giêng, Tết Đoan ngọ, Vu Lan, Trung thu, ông Công ông Táo.',
+  },
+] as const;
+
+/** Câu hỏi thường gặp. */
+const faq = [
+  {
+    q: 'Lịch âm ở đây có khác lịch âm Trung Quốc không?',
+    a:
+      'Có, và đó là lý do TsuLich tự tính chứ không dùng thư viện lịch âm Trung Quốc. Ngày âm được ' +
+      'cắt theo giờ Việt Nam (UTC+7, trước 01/01/1968 là UTC+8), nên có năm hai nước ăn Tết lệch ' +
+      'nhau: năm 1985 lệch hẳn một tháng, năm 2007 lệch một ngày.',
+  },
+  {
+    q: 'Tính được cho những năm nào?',
+    a: `Từ năm ${year.supported.minYear} đến năm ${year.supported.maxYear}. Toàn bộ dải này đã được đối chiếu với một thuật toán cài đặt độc lập trên hơn 73 nghìn ngày, và đối chiếu tay với ngày Tết in trên lịch Việt Nam từ 1960 đến 2030.`,
+  },
+  {
+    q: 'Trang này có cần mạng không?',
+    a:
+      'Chỉ lần đầu để tải trang. Phép tính lịch chạy ngay trong máy bạn bằng WebAssembly, không gửi ' +
+      'gì ra ngoài: không tài khoản, không cookie theo dõi, không script của bên thứ ba.',
+  },
+  {
+    q: 'Có app cho điện thoại chưa?',
+    a: 'Bản Android đang được làm. Trang này sẽ có nút tải ngay khi bản đầu tiên phát hành.',
+  },
+] as const;
+
+/**
+ * Nền tảng của sản phẩm - **một mảng duy nhất trong mã**, chỉ thêm phần tử khi
+ * nền tảng đó bắt đầu được làm (`PRODUCT_POLICY.md` mục 5.1 điểm 4a).
+ */
+const platforms = [
+  { name: 'Web', status: 'Dùng được ngay trên trang này' },
+  { name: 'Android', status: 'Đang phát triển' },
+] as const;
+
+const description =
+  'Lịch âm dương Việt Nam: xem lịch tháng, đổi ngày âm dương 1900-2100, can chi, tiết khí, ' +
+  'ngày lễ và giờ hoàng đạo. Tính ngay trong máy bạn, không tài khoản, không quảng cáo.';
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'TsuLich',
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web, Android',
+  description,
+  url: 'https://lich.tsumind.com',
+  inLanguage: 'vi-VN',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
+  author: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
+  publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
+  license: 'https://opensource.org/licenses/MIT',
+});
+---
+
+<Base title="Lịch âm dương Việt Nam" description={description} path="/" jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="shell hero__inner">
+      <div>
+        <p class="hero__badge">Xem được khi không có mạng</p>
+        <h1>Lịch âm dương Việt Nam</h1>
+        <p class="hero__lead">
+          Lịch tháng, đổi ngày âm dương, can chi, tiết khí và ngày lễ. Mọi phép tính chạy ngay trong
+          máy bạn.
+        </p>
+        <p>
+          <a class="button button--primary" href="/doi-ngay">Đổi ngày âm dương</a>
+        </p>
+        <DayDetail day={buildDay} />
+      </div>
+
+      <div>
+        <MonthGrid days={days} selected={buildDay} />
+        <p class="note">
+          Bản tĩnh này dựng ngày {stamp.builtAt} cho {monthTitle}. Mở bằng trình duyệt có JavaScript
+          thì lịch tự nhảy tới tháng hiện tại và chuyển tháng được.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <h2>Năm âm lịch {year.lunarYear.lunarYear}</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Mùng 1 Tết</h3>
+          <p>
+            Ngày {lunarNewYear.day}/{lunarNewYear.month}/{lunarNewYear.year} dương lịch.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Tháng nhuận</h3>
+          <p>{leapMonth === 0 ? 'Năm nay không có tháng nhuận.' : `Nhuận tháng ${leapMonth}.`}</p>
+        </article>
+        <article class="card">
+          <h3>Số ngày</h3>
+          <p>{year.lunarYear.dayCount} ngày, {year.lunarYear.monthCount} tháng âm.</p>
+        </article>
+        <article class="card">
+          <h3>Tiết khí trong năm</h3>
+          <p>
+            {year.solarTerms.length} tiết khí, mở đầu bằng {year.solarTerms[0]?.name} ngày
+            {' '}{year.solarTerms[0]?.day.day}/{year.solarTerms[0]?.day.month}.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <h2>Làm được gì</h2>
+      <div class="grid">
+        {
+          features.map((feature) => (
+            <article class="card">
+              <h3>{feature.title}</h3>
+              <p>{feature.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <h2>Nền tảng</h2>
+      <ul class="list-plain">
+        {
+          platforms.map((platform) => (
+            <li class="card">
+              <h3>{platform.name}</h3>
+              <p>{platform.status}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="note">
+        Ảnh chụp và video của app sẽ thêm vào trang này khi bản Android đầu tiên chạy được trên
+        thiết bị thật.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <h2>Quyền riêng tư</h2>
+      <p>
+        TsuLich không có tài khoản, không quảng cáo, không bán gì. Trang web này không dùng cookie
+        theo dõi, không gọi script hay phông chữ của bên thứ ba, và không có biểu mẫu gửi dữ liệu
+        nào.
+      </p>
+      <p>
+        Lõi lịch được biên dịch sang WebAssembly và chạy trong máy bạn. Sau khi trang tải xong, bạn
+        có thể ngắt mạng và vẫn xem lịch bình thường.
+      </p>
+      <p><a href="/privacy">Đọc chính sách quyền riêng tư</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <h2>Câu hỏi thường gặp</h2>
+      <div class="list-plain">
+        {
+          faq.map((item) => (
+            <details class="card">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" data-calendar-data set:html={JSON.stringify(days)} />
+  <script>
+    import '../scripts/calendar-island';
+  </script>
+</Base>

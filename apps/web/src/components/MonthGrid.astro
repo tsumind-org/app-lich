@@ -1,0 +1,107 @@
+---
+/**
+ * Lưới lịch một tháng, dựng **sẵn thành HTML tĩnh**.
+ *
+ * Không một dòng JavaScript nào cần chạy để đọc được tháng này: đó là lý do
+ * ngân sách LCP ≤ 2,5 giây đạt được mà không phải tối ưu gì thêm. Phần tương
+ * tác (bấm sang tháng khác, xem chi tiết một ngày) do hòn đảo
+ * `src/scripts/calendar-island.ts` nạp sau, và nó tái dùng đúng lưới này.
+ */
+import {
+  type CalendarDay,
+  WEEKDAY_SHORT,
+  isSunday,
+  leadingEmptyCells,
+  lunarLabel,
+  solarMonthTitle,
+} from '../lib/lich';
+
+interface Props {
+  /** Các ngày của tháng, theo đúng thứ tự. */
+  days: readonly CalendarDay[];
+  /** Ngày đang được chọn, để tô viền. */
+  selected: CalendarDay;
+}
+
+const { days, selected } = Astro.props;
+const first = days[0];
+const empties = first ? leadingEmptyCells(first) : 0;
+const title = first ? solarMonthTitle(first.solarYear, first.solarMonth) : '';
+---
+
+<section class="calendar" data-calendar aria-labelledby="tieu-de-lich">
+  <header class="calendar__head">
+    <h2 class="calendar__title" id="tieu-de-lich" data-calendar-title>{title}</h2>
+    <div class="calendar__controls">
+      <button
+        class="button"
+        type="button"
+        data-calendar-prev
+        aria-label="Tháng trước"
+        hidden
+      >
+        ◂ Trước
+      </button>
+      <button class="button" type="button" data-calendar-today hidden>Hôm nay</button>
+      <button
+        class="button"
+        type="button"
+        data-calendar-next
+        aria-label="Tháng sau"
+        hidden
+      >
+        Sau ▸
+      </button>
+    </div>
+  </header>
+
+  <div class="calendar__grid" data-calendar-grid role="grid" aria-label={title}>
+    {
+      WEEKDAY_SHORT.map((name) => (
+        <div class="calendar__weekday" role="columnheader">
+          {name}
+        </div>
+      ))
+    }
+
+    {
+      Array.from({ length: empties }, () => (
+        <div class="day-cell day-cell--empty" role="gridcell" aria-hidden="true" data-empty>
+          <span />
+        </div>
+      ))
+    }
+
+    {
+      days.map((day) => {
+        const classes = [
+          'day-cell',
+          day.publicHoliday ? 'day-cell--holiday' : '',
+          isSunday(day) ? 'day-cell--sunday' : '',
+          day.solarDay === selected.solarDay ? 'day-cell--today' : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
+
+        return (
+          <button
+            class={classes}
+            type="button"
+            role="gridcell"
+            data-day={day.solarDay}
+            aria-pressed={day.solarDay === selected.solarDay ? 'true' : 'false'}
+          >
+            <span class="day-cell__solar">{day.solarDay}</span>
+            <span class="day-cell__lunar">{lunarLabel(day)}</span>
+            {day.holidays.length > 0 && <span class="day-cell__holiday">{day.holidays[0]}</span>}
+          </button>
+        );
+      })
+    }
+  </div>
+
+  <p class="note">
+    Chữ nhỏ dưới mỗi ngày là ngày âm. Ngày in đỏ là ngày nghỉ lễ theo Bộ luật Lao động; số ngày nghỉ
+    thực tế của Tết Âm lịch và Quốc khánh do Chính phủ ấn định hằng năm.
+  </p>
+</section>

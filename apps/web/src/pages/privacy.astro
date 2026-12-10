@@ -1,0 +1,74 @@
+---
+/**
+ * Chính sách quyền riêng tư.
+ *
+ * Bản này viết đúng theo thực tế hiện tại của sản phẩm: không thu thập dữ liệu
+ * cá nhân nào (ADR-0008, `docs/ARCHITECTURE.md` mục 6). Hồ sơ pháp lý đầy đủ
+ * theo `LEGAL_COMPLIANCE.md` và hồ sơ nộp Google Play thuộc Phase P10; trang
+ * này `MUST` được rà lại ở phase đó trước khi phát hành app.
+ */
+import Base from '../layouts/Base.astro';
+
+const description =
+  'TsuLich không thu thập dữ liệu cá nhân, không tài khoản, không quảng cáo, không gửi gì ra ' +
+  'ngoài máy bạn. Chính sách quyền riêng tư đầy đủ.';
+---
+
+<Base title="Chính sách quyền riêng tư" description={description} path="/privacy">
+  <section class="section">
+    <div class="shell">
+      <h1>Chính sách quyền riêng tư</h1>
+      <p class="note">Cập nhật ngày 11/12/2026.</p>
+
+      <h2>Tóm trong một câu</h2>
+      <p>
+        TsuLich không thu thập, không lưu và không truyền đi dữ liệu cá nhân nào của bạn.
+      </p>
+
+      <h2>Website này</h2>
+      <ul>
+        <li>Không có tài khoản, không đăng nhập, không biểu mẫu gửi dữ liệu.</li>
+        <li>Không cookie theo dõi, không công cụ phân tích lưu lượng, không SDK quảng cáo.</li>
+        <li>Không nạp script, phông chữ hay ảnh từ máy chủ của bên thứ ba.</li>
+        <li>
+          Phép tính lịch chạy ngay trong trình duyệt của bạn bằng WebAssembly. Ngày bạn nhập vào
+          khung đổi ngày không rời khỏi máy bạn.
+        </li>
+      </ul>
+      <p>
+        Nhà cung cấp hạ tầng (Cloudflare) có nhật ký truy cập ở mức kỹ thuật như mọi website, phục
+        vụ việc chống lạm dụng và vận hành. TsuMIND không đọc nhật ký đó để nhận dạng người dùng và
+        không ghép nó với bất kỳ dữ liệu nào khác.
+      </p>
+
+      <h2>App trên điện thoại</h2>
+      <p>
+        Bản Android đang được làm. Thiết kế đã chốt từ đầu: dữ liệu tuyệt đối ở thiết bị, không đồng
+        bộ đám mây, không tài khoản. App chỉ dùng mạng cho hai việc, và chỉ khi bạn bấm:
+      </p>
+      <ul>
+        <li>kiểm có bản mới hay không;</li>
+        <li>tải gói cập nhật đã ký.</li>
+      </ul>
+      <p>
+        Ngoài hai việc đó, app không gửi một yêu cầu mạng nào: không thống kê sử dụng, không báo lỗi
+        tự động, không quảng cáo. Ghi chú bạn tự tạo (ở bản sau) được mã hoá khi lưu bằng kho khoá
+        của hệ điều hành.
+      </p>
+
+      <h2>Quyền của bạn theo pháp luật Việt Nam</h2>
+      <p>
+        Vì không có dữ liệu cá nhân nào được thu thập, không có hồ sơ nào để truy cập, sửa hay xoá
+        theo yêu cầu. Nếu điều này thay đổi ở một bản sau, trang này sẽ được cập nhật trước khi bản
+        đó phát hành, kèm ngày cập nhật.
+      </p>
+
+      <h2>Liên hệ</h2>
+      <p>
+        Thắc mắc về quyền riêng tư: <a href="mailto:lienhe@tsumind.com">lienhe@tsumind.com</a>. Lỗ
+        hổng bảo mật: xem hướng dẫn báo lỗi trong
+        <a href="https://github.com/tsumind-org/app-lich/blob/main/SECURITY.md">SECURITY.md</a>.
+      </p>
+    </div>
+  </section>
+</Base>
