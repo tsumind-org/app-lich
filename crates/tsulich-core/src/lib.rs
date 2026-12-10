@@ -58,19 +58,27 @@ compile_error!(
     "TsuLich: bản dựng đang đặt panic = \"abort\". Biên FFI cần panic = \"unwind\" (xem profile.release ở Cargo.toml gốc)."
 );
 
+pub mod api;
 pub mod delta_t;
 pub mod error;
+pub mod holiday;
 pub mod julian;
+pub mod lucky_hour;
 pub mod lunar;
 pub mod moon;
+pub mod sexagenary;
+pub mod solar_term;
 pub mod sun;
 pub mod time_zone;
 
 pub use error::CalendarError;
+pub use holiday::{DayContext, Holiday, HolidayKind};
 pub use julian::Weekday;
 pub use lunar::{
     LunarDate, LunarMonth, LunarYear, MAX_LUNAR_YEAR, MIN_LUNAR_YEAR, SolarDate, leap_month,
     lunar_new_year, lunar_to_solar, lunar_year, solar_to_lunar, supported_solar_jdn_range,
     winter_solstice,
 };
+pub use sexagenary::{Branch, Stem, StemBranch};
+pub use solar_term::SolarTerm;
 pub use time_zone::TimeZoneRule;

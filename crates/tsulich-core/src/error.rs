@@ -37,6 +37,12 @@ pub enum CalendarError {
         /// Ngày dương.
         day: u32,
     },
+    /// Một phép tính trong lõi đã panic và bị lớp chặn ở biên API giữ lại.
+    ///
+    /// Không bao giờ nên xảy ra: nếu xảy ra thì là lỗi của lõi, không phải lỗi
+    /// của dữ liệu vào. Lớp chặn tồn tại để một lỗi như vậy không làm sập cả
+    /// ứng dụng (`TESTING_QUALITY.md` mục 5).
+    InternalPanic,
     /// Ngày âm lịch không tồn tại: tháng nhuận không có trong năm đó, tháng
     /// ngoài dải 1-12, hoặc ngày 30 của một tháng thiếu (29 ngày).
     InvalidLunarDate {
@@ -67,6 +73,7 @@ impl fmt::Display for CalendarError {
                     "ngày dương lịch {day:02}/{month:02}/{year} không tồn tại"
                 )
             }
+            Self::InternalPanic => write!(f, "lỗi nội bộ của lõi lịch, phép tính đã bị dừng"),
             Self::InvalidLunarDate {
                 year,
                 month,

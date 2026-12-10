@@ -7,7 +7,6 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **P2** Can chi, tiết khí, ngày lễ Việt Nam, giờ hoàng đạo; API FFI (tên không trùng từ khoá Dart).
 - [ ] **P3** Tạo repo `tsumind-org/app-lich`, CI, cổng kiểm, bảo mật repo.
       **Chặn**: cần chủ dự án quyết chuyện tài khoản duyệt, xem `docs/PLAN.md`.
 - [ ] **P4** Website `lich.tsumind.com`.
@@ -17,10 +16,16 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P2 lõi lịch phần hai | agent-tsulich | 01:20 11/12/2026 |
+| P3 repo GitHub, CI, cổng kiểm | agent-tsulich | 02:05 11/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 11/12/2026 - **P2 xong**: can chi (năm, tháng, ngày, giờ), 24 tiết khí, ngày lễ Việt Nam, giờ
+  hoàng đạo, và biên API cho app Flutter + website (`crates/tsulich-core/src/api.rs`). **94 test
+  xanh** cả debug và release; `clippy --all-targets -D warnings` sạch. Biên API chặn panic bằng
+  `catch_unwind` và có example `panic_qua_bien_api` để CI kiểm (thoát 0 ở bản release). Test
+  `api_ten_an_toan_voi_dart.rs` quét chính mã nguồn biên API, không tên nào trùng 66 từ khoá Dart 3.
+  Phiếu `BG-9QNRD`.
 - 11/12/2026 - **P1 xong**: lõi Rust `crates/tsulich-core` (7 mô-đun, không phụ thuộc crate ngoài,
   `#![forbid(unsafe_code)]`): JDN, ΔT, kinh độ mặt trời, thời điểm Sóc, quy tắc múi giờ, bảng tháng
   âm, chuyển đổi hai chiều, tháng nhuận, Đông chí. **54 test xanh** cả debug và release;
@@ -36,6 +41,14 @@
 
 ## Quyết định quan trọng
 
+- 11/12/2026 - **Dữ liệu ngày lễ tách khỏi mã tính toán**, và lõi **không** tự suy ra lịch nghỉ.
+  Lý do: số ngày nghỉ của Tết Âm lịch và Quốc khánh do Chính phủ ấn định hằng năm, lõi đoán là sai.
+  Lớp giao diện lấy từ cấu hình cập nhật được. Chi tiết `docs/ARCHITECTURE.md` mục 5.6.
+- 11/12/2026 - **Biên API đặt tên theo quy tắc múi giờ hiện trong tên hàm** (`day_info_vietnam`)
+  thay vì nhận một tham số enum múi giờ. Lý do: cầu nối sinh mã dễ hơn với kiểu phẳng, và tên hàm
+  nói rõ chính sách đang dùng nên không có múi giờ ẩn trong lõi.
+- 11/12/2026 - **Test từ khoá Dart quét mã nguồn** thay vì so với danh sách tên chép tay. Lý do:
+  danh sách chép tay sẽ lệch ngay lần thêm trường tiếp theo mà không ai biết.
 - 11/12/2026 - **Định danh trong mã viết bằng tiếng Anh**, không theo gợi ý tên tiếng Việt
   (`thoi_diem_soc`, `duong_sang_am`) của phiếu `BG-T6EW2`. Lý do: `NAMING_CONVENTION.md` mục 7.1
   bắt buộc tên trong mã bằng tiếng Anh; bộ quy ước thắng gợi ý trong phiếu. Chú thích và tài liệu

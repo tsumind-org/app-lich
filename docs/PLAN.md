@@ -12,7 +12,7 @@ Thứ tự bám ADR-0009: **website trước Android**. Không đảo.
 | --- | --- | --- | --- |
 | **P0** ✅ | Chốt định danh, khởi tạo khung repo, `ARCHITECTURE.md`, `PLAN.md`, `THREAT_MODEL.md`, đồng bộ `.standards/` | - | Xong 11/12/2026 |
 | **P1** ✅ | Lõi Rust `tsulich-core`: âm↔dương, tháng nhuận, Đông chí. **Bộ dữ liệu đối chiếu 1900-2100** | P0 | Xong 11/12/2026: 54 test xanh (debug + release), 201/201 năm khớp bảng đối chiếu, 73 412 ngày khớp thuật toán cài đặt độc lập, `clippy --all-targets -D warnings` sạch, dựng được cho `wasm32` và Android |
-| **P2** | Can chi, tiết khí, ngày lễ VN, giờ hoàng đạo. API FFI đặt tên không trùng từ khoá Dart | P1 | Test đủ nhánh; không tên nào trong danh sách từ khoá Dart |
+| **P2** ✅ | Can chi, tiết khí, ngày lễ VN, giờ hoàng đạo. API FFI đặt tên không trùng từ khoá Dart | P1 | Xong 11/12/2026: 94 test xanh (debug + release); test quét mã nguồn biên API, không tên nào trùng 66 từ khoá Dart 3; example `panic_qua_bien_api` thoát 0 ở bản release |
 | **P3** | Repo GitHub `tsumind-org/app-lich` + CI + cổng kiểm + bảo mật repo | P0 | PR đầu **chỉ** `.standards/` (SYNC 3.2); CI xanh; Secret Scanning + Dependabot bật |
 | **P4** | Website `lich.tsumind.com`: Astro + lõi WASM, xem lịch ngay trang chủ, có hình/video giới thiệu | P2, P3 | LCP ≤ 2,5 s; JS ≤ 170 KB gzip; CLS ≤ 0,1; bố cục không trùng sản phẩm khác |
 | **P5** | App Flutter: khung, `tsumind_ui`, i18n một locale `vi`, điều hướng, màn lịch tháng | P2 | `flutter analyze --fatal-infos` sạch; chạy được trên giả lập |

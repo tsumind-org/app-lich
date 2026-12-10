@@ -6,6 +6,10 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Thêm
 
+- Can chi năm, tháng, ngày, giờ; 24 tiết khí; ngày lễ Việt Nam; giờ hoàng đạo.
+- Biên API cho app Flutter và website (`crates/tsulich-core/src/api.rs`): kiểu dữ liệu phẳng,
+  chặn panic bằng `catch_unwind`, tên đã kiểm không trùng từ khoá Dart bằng test quét mã nguồn.
+- Example `panic_qua_bien_api` để CI chứng minh lớp chặn panic còn hoạt động.
 - Lõi lịch Rust `crates/tsulich-core`: chuyển đổi âm - dương, tháng nhuận, Đông chí,
   thứ trong tuần. Thuật toán Meeus 1998 (chương 49 cho kỳ Sóc, chương 25 cho kinh độ
   mặt trời), có tính ΔT, múi giờ truyền từ ngoài vào (`TimeZoneRule`).

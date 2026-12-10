@@ -128,6 +128,11 @@ ngoài** (`TimeZoneRule`) chứ không viết cứng:
 | `moon` | thời điểm Sóc thật | Meeus 1998 chương 49 (25 số hạng tuần hoàn + 14 số hạng nhiễu hành tinh) |
 | `time_zone` | quy tắc múi giờ, cầu TT ↔ ngày dân sự | ADR của dự án, xem bảng trên |
 | `lunar` | bảng tháng, tháng nhuận, chuyển đổi hai chiều | ba quy tắc ở trên |
+| `sexagenary` | can chi năm, tháng, ngày, giờ | chu kỳ 60, mốc ở mục 5.6 |
+| `solar_term` | 24 tiết khí, Trung khí và Tiết | kinh độ mặt trời bội số 15 độ |
+| `lucky_hour` | giờ hoàng đạo | bảng tra của lịch Việt Nam, mục 5.6 |
+| `holiday` | ngày lễ, ngày kỷ niệm, lễ truyền thống | Bộ luật Lao động 2019 điều 112 và lịch in |
+| `api` | biên cho app Flutter và website | mục 5.7 |
 
 Dải hỗ trợ: **năm âm 1900-2100**. Ngoài dải trả lỗi tường minh (`CalendarError`), không panic,
 không tính bừa. Crate `#![forbid(unsafe_code)]`, không phụ thuộc crate ngoài, dựng được cho cả
@@ -189,6 +194,49 @@ nào trong dải.
 - **Nâng độ chính xác kinh độ mặt trời** (chuỗi VSOP87 rút gọn thay cho chương 25) sẽ đưa sai số
   từ 0,01 độ xuống dưới 0,001 độ và xoá hẳn hai năm mong manh 1917, 1922. Chỉ làm khi có nhu cầu
   thật, và điều kiện nghiệm thu là bảng ở mục 5.2 và 5.3 không đổi một dòng.
+
+### 5.6. Can chi, tiết khí, ngày lễ, giờ hoàng đạo
+
+Bốn phần này **không** phải phép tính thiên văn mới, mà là quy ước đếm và bảng tra. Mỗi phần có một
+mốc lấy từ ngoài để ghim:
+
+| Phần | Cách tính | Mốc đối chiếu lấy từ ngoài |
+| --- | --- | --- |
+| Can chi năm | chu kỳ 60 theo năm âm | 1984 Giáp Tý, 2024 Giáp Thìn, 2026 Bính Ngọ, 1945 Ất Dậu |
+| Can chi tháng | can theo năm và tháng âm, chi cố định (tháng 11 âm luôn là tháng Tý) | tháng 11 âm năm 1999 là Bính Tý |
+| Can chi ngày | đếm liên tục theo JDN, không qua lịch âm | ngày 01/01/2000 là Mậu Ngọ |
+| Can chi giờ | chi theo canh giờ, can đếm từ can của ngày | ngày Giáp mở đầu bằng giờ Giáp Tý |
+| 24 tiết khí | kinh độ mặt trời qua bội số 15 độ | Lập xuân 04/02/2026, Xuân phân 20/03/2026, Hạ chí 21/06/2026, Thu phân 23/09/2026, Đông chí 22/12/2026 |
+| Giờ hoàng đạo | bảng tra 6 dòng theo chi của ngày | sáu dòng đều đối chiếu với bảng của lịch in |
+
+Giờ hoàng đạo là **dữ liệu tra cứu dân gian**, không phải kết quả thiên văn: lõi chép đúng bảng mà
+lịch in dùng và `MUST NOT` suy diễn thêm.
+
+Ngày lễ: dữ liệu nằm trong hai bảng hằng (lễ dương và lễ âm), tách hẳn khỏi phần tính toán. Lõi chỉ
+biết **ngày nào là ngày gì**; **số ngày nghỉ** của một dịp do Chính phủ ấn định hằng năm (Tết Âm
+lịch nghỉ 5 ngày nhưng chọn ngày nào là quyết định từng năm, Quốc khánh nghỉ 2 ngày và ngày thứ hai
+kề 02/09 cũng vậy), nên lõi `MUST NOT` tự suy ra lịch nghỉ - phần đó thuộc lớp giao diện, lấy từ
+cấu hình cập nhật được.
+
+### 5.7. Biên API cho app và website (`crates/tsulich-core/src/api.rs`)
+
+Một tầng mỏng, ba ràng buộc `MUST`:
+
+1. **Tên không trùng từ khoá Dart** (`LANGUAGE_SELECTION.md` mục 5.4 điểm 3). Test
+   `tests/api_ten_an_toan_voi_dart.rs` **quét chính mã nguồn** của biên API, đổi mỗi tên sang dạng
+   `lowerCamelCase` của Dart rồi so với 66 từ khoá Dart 3. Thêm hàm hay trường mới là test tự thấy,
+   không ai phải nhớ cập nhật danh sách.
+2. **Chặn panic** (`TESTING_QUALITY.md` mục 5, phiếu KN-0021). Mọi hàm đi qua một lớp
+   `catch_unwind`; lỗi nội bộ thành `CalendarError::InternalPanic` chứ không làm sập app. Lớp chặn
+   chỉ chạy khi bản dựng dùng `panic = "unwind"`, nên `lib.rs` có `compile_error!` chặn bản dựng
+   `panic = "abort"` (trừ đích WebAssembly, chỉ có `abort`). `cargo test` **không** phát hiện được
+   bẫy này vì Cargo bỏ qua thiết lập `panic` khi dựng test, nên CI `MUST` chạy
+   `cargo run --release --example panic_qua_bien_api`.
+3. **Kiểu dữ liệu phẳng**: chỉ số nguyên, số thực, `bool`, `String` và `Vec` của chúng. Không
+   generic, không lifetime, không trait object.
+
+Múi giờ **không** ẩn trong tầng này: tên hàm nói rõ quy tắc đang dùng (`day_info_vietnam`). Màn lịch
+tháng `SHOULD` gọi `month_info_vietnam` một lần thay vì gọi `day_info_vietnam` cho từng ô ngày.
 
 ## 6. Phân loại dữ liệu (`SECURITY_BASELINE.md` mục 2)
 
