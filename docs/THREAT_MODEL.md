@@ -1,6 +1,6 @@
 # MÔ HÌNH ĐE DOẠ TsuLich (STRIDE)
 
-Bản đầu — 11/12/2026. `MUST` cập nhật trước khi viết mã cho mỗi tính năng chạm dữ liệu, mạng hoặc
+Bản đầu - 11/12/2026. `MUST` cập nhật trước khi viết mã cho mỗi tính năng chạm dữ liệu, mạng hoặc
 quyền (`LANGUAGE_SELECTION.md` mục 5.2 điểm 5).
 
 ## 0. Bề mặt tấn công
@@ -10,14 +10,14 @@ doạ của một app thông thường **không tồn tại ở đây**. Những
 
 | # | Bề mặt | Dữ liệu |
 | --- | --- | --- |
-| A1 | Kênh cập nhật (kiểm phiên bản + tải gói đã ký, E1–E5 ADR-0008) | D0 |
+| A1 | Kênh cập nhật (kiểm phiên bản + tải gói đã ký, E1-E5 ADR-0008) | D0 |
 | A2 | Lưu trữ cục bộ trên thiết bị (cài đặt, ghi chú từ P11) | D1, D2 |
 | A3 | Deep link `tsulich://` | Đầu vào không tin cậy |
 | A4 | Tệp người dùng nhập/xuất (sao lưu `.tsubak` từ P11) | D2, đầu vào không tin cậy |
 | A5 | Chuỗi cung ứng: crate Rust, package Dart, npm của website | Mã chạy với toàn quyền app |
 | A6 | Lõi WASM chạy trong trình duyệt người dùng (website) | D0 |
 
-## 1. S — Giả mạo (Spoofing)
+## 1. S - Giả mạo (Spoofing)
 
 | Đe doạ | Mức | Giảm thiểu |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ doạ của một app thông thường **không tồn tại ở đây**. Những
 
 Không có đăng nhập ⇒ không có giả mạo danh tính người dùng.
 
-## 2. T — Sửa đổi (Tampering)
+## 2. T - Sửa đổi (Tampering)
 
 | Đe doạ | Mức | Giảm thiểu |
 | --- | --- | --- |
@@ -36,32 +36,32 @@ Không có đăng nhập ⇒ không có giả mạo danh tính người dùng.
 | Tệp sao lưu `.tsubak` bị sửa rồi nạp lại (P11) | Vừa | Tệp mang **số phiên bản + tên thuật toán** (crypto-agility, mục 5.2 điểm 6); kiểm toàn vẹn trước khi nạp; từ chối tệp không khớp |
 | Phụ thuộc bị chiếm (A5) | **Cao** | Lockfile; ghim phiên bản/SHA; `cargo deny`, `cargo audit`; Dependabot; SBOM; chứng thực nguồn gốc dựng |
 
-## 3. R — Phủ nhận (Repudiation)
+## 3. R - Phủ nhận (Repudiation)
 
 Không có giao dịch, không có hành vi nhiều người dùng ⇒ **không áp dụng**. Không ghi nhật ký hành
 vi người dùng (ADR-0008: không telemetry).
 
-## 4. I — Lộ thông tin (Information disclosure)
+## 4. I - Lộ thông tin (Information disclosure)
 
 | Đe doạ | Mức | Giảm thiểu |
 | --- | --- | --- |
-| **Sao lưu đám mây tự động của Android đẩy ghi chú lên Google Drive** (P11) | **Cao** | `android:allowBackup="false"` + loại khỏi Auto Backup. `INSTALL_LOCATIONS.md` yêu cầu tắt sao lưu đám mây — đây đúng là ca đó: người dùng không hề biết ghi chú riêng của mình đã ra khỏi thiết bị |
+| **Sao lưu đám mây tự động của Android đẩy ghi chú lên Google Drive** (P11) | **Cao** | `android:allowBackup="false"` + loại khỏi Auto Backup. `INSTALL_LOCATIONS.md` yêu cầu tắt sao lưu đám mây - đây đúng là ca đó: người dùng không hề biết ghi chú riêng của mình đã ra khỏi thiết bị |
 | Ghi chú lộ qua ảnh chụp màn hình ở màn hình gần đây | Vừa | `FLAG_SECURE` cho màn có nội dung ghi chú (P11) |
 | Ghi dữ liệu D2 ra log | Vừa | `MUST NOT` ghi nội dung ghi chú ra log; cấm `print`/`debugPrint` nội dung; cổng clean codebase chặn |
-| Rò qua mạng | Thấp | Không có đích đến nào ngoài E1–E5 đã khai; cổng `check-network-egress.sh` chặn đích lạ |
+| Rò qua mạng | Thấp | Không có đích đến nào ngoài E1-E5 đã khai; cổng `check-network-egress.sh` chặn đích lạ |
 | Website đặt cookie/theo dõi | Thấp | Không analytics bên thứ ba, không cookie, không phông chữ từ CDN ngoài |
 
-## 5. D — Từ chối dịch vụ (Denial of service)
+## 5. D - Từ chối dịch vụ (Denial of service)
 
 | Đe doạ | Mức | Giảm thiểu |
 | --- | --- | --- |
 | Dữ liệu cục bộ hỏng làm app crash khi mở | Vừa | Lõi Rust `#![forbid(unsafe_code)]`; đọc dữ liệu hỏng trả `Result`, **không** panic; test với tệp hỏng |
-| Năm/ngày ngoài dải hỗ trợ gây treo hoặc sai | Vừa | Dải hỗ trợ **1900–2100** khai rõ; ngoài dải trả lỗi tường minh, không tính bừa |
+| Năm/ngày ngoài dải hỗ trợ gây treo hoặc sai | Vừa | Dải hỗ trợ **1900-2100** khai rõ; ngoài dải trả lỗi tường minh, không tính bừa |
 | Tệp `.tsubak` cố tình dựng méo (P11) | Vừa | **Fuzz** bộ phân tích định dạng bằng `cargo-fuzz` (mục 5.2 điểm 2 `MUST`) |
 
 Không có máy chủ ⇒ không có DoS phía dịch vụ.
 
-## 6. E — Leo thang đặc quyền (Elevation of privilege)
+## 6. E - Leo thang đặc quyền (Elevation of privilege)
 
 | Đe doạ | Mức | Giảm thiểu |
 | --- | --- | --- |
@@ -74,10 +74,10 @@ Không có máy chủ ⇒ không có DoS phía dịch vụ.
 
 ## 7. Điều đã quyết để giảm đe doạ từ gốc
 
-1. **Không tài khoản, không máy chủ, không telemetry** (ADR-0008) — xoá sạch cả lớp đe doạ phía
+1. **Không tài khoản, không máy chủ, không telemetry** (ADR-0008) - xoá sạch cả lớp đe doạ phía
    dịch vụ, rò dữ liệu hàng loạt và lạm quyền quản trị.
-2. **Lõi Rust không `unsafe`, không I/O** — lỗi quản lý bộ nhớ, loại lỗ hổng nghiêm trọng nhất
+2. **Lõi Rust không `unsafe`, không I/O** - lỗi quản lý bộ nhớ, loại lỗ hổng nghiêm trọng nhất
    trong phần mềm hệ thống, không thể xảy ra ở lớp tính toán.
-3. **Dải năm hữu hạn, khai rõ** — không có đầu vào vô hạn cho thuật toán thiên văn.
-4. **Định dạng tệp mang số phiên bản + tên thuật toán** — đổi thuật toán mật mã về sau không làm vỡ
+3. **Dải năm hữu hạn, khai rõ** - không có đầu vào vô hạn cho thuật toán thiên văn.
+4. **Định dạng tệp mang số phiên bản + tên thuật toán** - đổi thuật toán mật mã về sau không làm vỡ
    dữ liệu cũ, và theo dõi được mật mã hậu lượng tử (ML-KEM/ML-DSA) khi thư viện Rust ổn định.

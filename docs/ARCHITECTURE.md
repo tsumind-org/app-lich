@@ -16,7 +16,7 @@ Chủ dự án chốt phạm vi 11/12/2026: **lõi lịch trước, sổ tay ghi
 
 ## 2. Nền tảng (ADR-0009)
 
-Định hướng sản phẩm: **Chỉ Android** — chủ dự án chốt 11/12/2026.
+Định hướng sản phẩm: **Chỉ Android** - chủ dự án chốt 11/12/2026.
 
 | Thứ tự | Nền tảng | Trạng thái |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Chủ dự án chốt phạm vi 11/12/2026: **lõi lịch trước, sổ tay ghi
   ADR-0009 mục 2.1 và **không** phải qua cổng Windows ở mục 2.3.
 - Linux/macOS/iOS: **dừng** theo ADR-0009 mục 2.4. Chưa ấn định ngày.
 - Theo ADR-0009 mục 2.4 điểm 2a: website, giao diện app, README, hồ sơ cửa hàng `MUST NOT`
-  hiển thị thẻ/nút/ghi chú của Linux/macOS/iOS — kể cả dòng "Sắp có".
+  hiển thị thẻ/nút/ghi chú của Linux/macOS/iOS - kể cả dòng "Sắp có".
 - Khả năng chuyển giữ từ đầu (mục 5.3 điểm 5): lõi nghiệp vụ không gọi API riêng của một hệ
   điều hành; Application ID `com.tsumind.tsulich` chốt sẵn, không đổi về sau.
 
@@ -36,7 +36,7 @@ duyệt một ngoại lệ ghi vào ADR-0009 mục 4. Không tự đảo.
 
 ## 3. Ngôn ngữ và framework
 
-Chọn theo `LANGUAGE_SELECTION.md` mục 5.2 (bảng định hướng), tất cả đều là mức ⭐ — không dùng
+Chọn theo `LANGUAGE_SELECTION.md` mục 5.2 (bảng định hướng), tất cả đều là mức ⭐ - không dùng
 ngoại lệ nào.
 
 | Lớp | Chọn | Mức | Vì sao |
@@ -91,7 +91,7 @@ Tách ba lớp theo `LANGUAGE_SELECTION.md` mục 5.2 điểm 5:
 Nguyên tắc: lõi **không** biết mình đang chạy trên Android hay trong trình duyệt. Mọi phép tính
 lịch có cùng một kết quả ở mọi nơi vì chỉ có một bản mã.
 
-## 5. Thuật toán lịch âm — quyết định và rủi ro
+## 5. Thuật toán lịch âm - quyết định và rủi ro
 
 Lịch âm Việt Nam **không** trùng lịch âm Trung Quốc. Khác biệt nằm ở múi giờ dùng để xác định
 thời điểm Sóc (New Moon) và Trung khí:
@@ -111,7 +111,7 @@ tham số múi giờ **đưa vào từ ngoài** chứ không viết cứng:
    chứa Trung khí**.
 
 **Rủi ro và cách chặn:** thuật toán này sai một ngày là người dùng mất Tết. Nên `MUST` có bộ dữ
-liệu đối chiếu (ngày Tết, ngày nhuận, Đông chí) trải **1900–2100**, so với nguồn độc lập, chạy
+liệu đối chiếu (ngày Tết, ngày nhuận, Đông chí) trải **1900-2100**, so với nguồn độc lập, chạy
 trong CI như test chặn merge. Không có bộ đối chiếu thì không phát hành.
 
 ## 6. Phân loại dữ liệu (`SECURITY_BASELINE.md` mục 2)
@@ -122,7 +122,7 @@ trong CI như test chặn merge. Không có bộ đối chiếu thì không phá
 | Cài đặt người dùng (hiển thị, cỡ chữ) | **D1** | Chỉ trong thiết bị |
 | Ghi chú và sự kiện người dùng tự tạo (phase sau) | **D2** | Người dùng tự tạo; app **không thu thập, không truyền đi**. Mã hoá khi lưu bằng kho khoá của hệ điều hành |
 
-- **Không có D3.** Không mật khẩu, không token phiên, không khoá API trong sản phẩm — vì sản phẩm
+- **Không có D3.** Không mật khẩu, không token phiên, không khoá API trong sản phẩm - vì sản phẩm
   không có tài khoản (ADR-0008).
 - Không thu thập trường dữ liệu cá nhân nào ⇒ không phát sinh nghĩa vụ đăng ký xử lý dữ liệu cá
   nhân theo Luật 91/2025/QH15 và NĐ 356/2025/ND-CP. Đối chiếu lại khi thêm tính năng chạm dữ liệu.
@@ -131,7 +131,7 @@ trong CI như test chặn merge. Không có bộ đối chiếu thì không phá
 
 ## 7. Mạng: không có, trừ hai việc đã khai (ADR-0008)
 
-Sản phẩm chỉ dùng mạng cho E1–E5 của ADR-0008: **kiểm phiên bản** và **tải gói đã ký**. Không tài
+Sản phẩm chỉ dùng mạng cho E1-E5 của ADR-0008: **kiểm phiên bản** và **tải gói đã ký**. Không tài
 khoản, không telemetry, không báo lỗi qua mạng, không phông chữ hay script từ CDN bên thứ ba.
 
 Khai báo ở `network-egress.json` theo mẫu `templates/network-egress.json`; cổng
@@ -141,12 +141,12 @@ Khai báo ở `network-egress.json` theo mẫu `templates/network-egress.json`; 
 
 Dự án **chưa thêm dịch vụ nào ngoài** những thứ hệ đã dùng. Trả lời 6 câu cho hạ tầng web:
 
-1. **Project đã có thứ làm được việc này chưa?** Có — hệ đã dùng Cloudflare Pages/Workers cho
+1. **Project đã có thứ làm được việc này chưa?** Có - hệ đã dùng Cloudflare Pages/Workers cho
    website sản phẩm khác. Không thêm nhà cung cấp mới.
 2. **Hạn mức và mức dùng ước lượng?** Cloudflare Pages: không giới hạn băng thông, 500 lượt build
    mỗi tháng. Website này là trang tĩnh, lõi lịch chạy bằng WASM **trong trình duyệt người dùng**
    nên không tốn request Worker cho việc tính lịch. Ước lượng dưới 5 % hạn mức.
-3. **Có vùng Singapore/Tokyo?** Có — Cloudflare có PoP tại cả hai, người dùng Việt Nam vào gần.
+3. **Có vùng Singapore/Tokyo?** Có - Cloudflare có PoP tại cả hai, người dùng Việt Nam vào gần.
 4. **Nhà cung cấp bỏ gói miễn phí thì chuyển đi mất bao lâu?** Dưới một ngày: website là tệp tĩnh,
    đem sang GitHub Pages hoặc bất kỳ host tĩnh nào cũng chạy, không có logic phía máy chủ.
 5. **Chạm dữ liệu mức nào?** D0. Website không nhận, không lưu dữ liệu người dùng; không form,
@@ -155,7 +155,7 @@ Dự án **chưa thêm dịch vụ nào ngoài** những thứ hệ đã dùng. 
    con. Nhóm bí mật và cách xoay theo `SECURITY_BASELINE.md` mục 12.3 (nhóm A/B agent tự xoay).
 
 **Chi phí dự kiến: 0 đồng.** Không hạng mục nào cần trả tiền. Khoản duy nhất có thể phát sinh là
-phí một lần 25 USD mở tài khoản Google Play Console — việc của chủ dự án, không phải hạ tầng.
+phí một lần 25 USD mở tài khoản Google Play Console - việc của chủ dự án, không phải hạ tầng.
 
 ## 9. Ghi chú về mã dự án PRJ-0101
 
@@ -168,7 +168,7 @@ phí một lần 25 USD mở tài khoản Google Play Console — việc của c
 
 Cấp tuần tự từ `0008` sẽ gần như chắc chắn trùng với mã mà máy chính cấp cho các dự án đang có khi
 nó áp ADR-0010. Nên dự án này nhận **`PRJ-0101`**, dải `01xx` tách hẳn khỏi dải `00xx` của bản đồ
-dự kiến. Đánh đổi: mã mang một chút ý nghĩa, trái tinh thần "không mang nghĩa" của mục 4 — đổi lấy
+dự kiến. Đánh đổi: mã mang một chút ý nghĩa, trái tinh thần "không mang nghĩa" của mục 4 - đổi lấy
 việc chắc chắn không trùng một mã đã tuyên bố là bất biến.
 
 Đã gửi phiếu `XD` cho phiên điều phối để hợp nhất bản đồ khi máy chính áp ADR-0010.

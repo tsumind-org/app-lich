@@ -45,7 +45,7 @@ xuất tại repo `tsumind-standards` theo `.standards/docs/SYNC.md` mục 1.
 
 ### B.1. Repo này là gì
 
-- **Hình trạng**: **B — monorepo** (`PROJECT_STRUCTURE.md` mục 2). Ba ranh giới build riêng: lõi Rust,
+- **Hình trạng**: **B - monorepo** (`PROJECT_STRUCTURE.md` mục 2). Ba ranh giới build riêng: lõi Rust,
   app Flutter, website Astro.
 - **Loại**: app di động (Android) + website sản phẩm
 - **Stack**: lõi **Rust** (`crates/`) → app **Flutter/Dart** qua `flutter_rust_bridge`, → website
