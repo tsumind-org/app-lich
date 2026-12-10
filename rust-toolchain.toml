@@ -1,0 +1,5 @@
+# Ghim bộ công cụ để máy phát triển và CI dựng ra cùng một kết quả.
+[toolchain]
+channel = "1.97.1"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown", "aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android"]

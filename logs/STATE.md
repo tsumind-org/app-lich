@@ -7,9 +7,6 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [ ] **P1** Lõi Rust `crates/tsulich-core`: chuyển đổi âm - dương, tháng nhuận, Đông chí.
-      Dựng `Cargo.toml` workspace, crate `tsulich-core` với `#![forbid(unsafe_code)]`.
-      Bắt buộc có bộ dữ liệu đối chiếu 1900-2100 (ngày Tết, tháng nhuận) chạy trong test.
 - [ ] **P2** Can chi, tiết khí, ngày lễ Việt Nam, giờ hoàng đạo; API FFI (tên không trùng từ khoá Dart).
 - [ ] **P3** Tạo repo `tsumind-org/app-lich`, CI, cổng kiểm, bảo mật repo.
       **Chặn**: cần chủ dự án quyết chuyện tài khoản duyệt, xem `docs/PLAN.md`.
@@ -20,10 +17,18 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| (không có) | | |
+| P2 lõi lịch phần hai | agent-tsulich | 01:20 11/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 11/12/2026 - **P1 xong**: lõi Rust `crates/tsulich-core` (7 mô-đun, không phụ thuộc crate ngoài,
+  `#![forbid(unsafe_code)]`): JDN, ΔT, kinh độ mặt trời, thời điểm Sóc, quy tắc múi giờ, bảng tháng
+  âm, chuyển đổi hai chiều, tháng nhuận, Đông chí. **54 test xanh** cả debug và release;
+  `clippy --all-targets -D warnings` sạch; dựng được cho `wasm32-unknown-unknown` và Android.
+  Bộ dữ liệu đối chiếu 1900-2100 ở `crates/tsulich-core/tests/doi-chieu/` + bốn tầng kiểm:
+  201/201 năm khớp bảng, 73 412 ngày khớp thuật toán cài đặt độc lập, khớp mốc lịch đã công bố
+  (Tết 1960-2030, ba năm lịch Việt khác lịch Trung Quốc), và phép đo độ bền trước sai số.
+  Phiếu `BG-6WKPT`.
 - 11/12/2026 - **P0 xong**: khởi tạo dự án theo bộ quy ước `v13.79.0`. Đồng bộ `.standards/`
   (325 tệp, toàn vẹn khớp `MANIFEST.sha256`), cấu trúc hình trạng B, `docs/ARCHITECTURE.md`,
   `docs/THREAT_MODEL.md`, `docs/PLAN.md` (P0-P11), `.tsu/project.json`. Cổng kiểm **đạt**.
@@ -31,6 +36,22 @@
 
 ## Quyết định quan trọng
 
+- 11/12/2026 - **Định danh trong mã viết bằng tiếng Anh**, không theo gợi ý tên tiếng Việt
+  (`thoi_diem_soc`, `duong_sang_am`) của phiếu `BG-T6EW2`. Lý do: `NAMING_CONVENTION.md` mục 7.1
+  bắt buộc tên trong mã bằng tiếng Anh; bộ quy ước thắng gợi ý trong phiếu. Chú thích và tài liệu
+  vẫn tiếng Việt theo `AGENT_PROTOCOL.md` mục 6.4.
+- 11/12/2026 - Lõi **tính ΔT** (đa thức Espenak - Meeus) thay vì bỏ qua như các bản cài đặt lịch âm
+  phổ biến. Lý do: ranh giới ngày là giờ dân sự (UT), còn công thức Meeus cho ra thời điểm theo TT;
+  bỏ qua ΔT là lệch 65 giây ở năm 2026 và 200 giây ở 2100. Đánh đổi: hai ngày biên lệch so với họ
+  công thức 1988, đã ghi ở `docs/ARCHITECTURE.md` mục 5.4.
+- 11/12/2026 - Giữ công thức mặt trời Meeus chương 25 (sai số 0,01 độ) thay vì nâng lên chuỗi
+  VSOP87 rút gọn. Lý do: phép đo độ bền cho thấy ở đúng biên sai số đó chỉ hai năm 1917 và 1922 đổi
+  tháng nhuận, và kết quả của lõi cho hai năm ấy trùng ghi nhận lịch cùng thời. Đường nâng cấp và
+  điều kiện nghiệm thu đã ghi ở `docs/ARCHITECTURE.md` mục 5.5.
+- 11/12/2026 - `panic = "unwind"` cho profile phát hành, kèm `compile_error!` chặn `panic = "abort"`
+  (`TESTING_QUALITY.md` mục 5, phiếu KN-0021), **miễn trừ đích WebAssembly** vì
+  `wasm32-unknown-unknown` chỉ có chiến lược `abort` và lõi đi vào website qua `wasm-bindgen`, không
+  qua biên FFI dùng `catch_unwind`.
 - 11/12/2026 - Chủ dự án chốt 4 điểm: phạm vi **lõi lịch trước, sổ tay ghi chú sau**; định hướng
   **Chỉ Android** (Website -> Android, ADR-0009 mục 2.1); dùng tài khoản `nguyentrangtinhsu`;
   bộ định danh `TsuLich` / `com.tsumind.tsulich` / `lich.tsumind.com` / repo `app-lich`.
@@ -41,6 +62,17 @@
   Trung Quốc. Lý do: lệch múi giờ làm sai mùng 1 Tết. Chi tiết `docs/ARCHITECTURE.md` mục 5.
 - 11/12/2026 - Mã dự án `PRJ-0101` không cấp tuần tự. Lý do và phiếu `XD-TTEBS`:
   `docs/ARCHITECTURE.md` mục 9.
+
+## Sự cố trong lúc làm việc
+
+- 11/12/2026 (P1) - Bản JavaScript gốc của thuật toán lịch âm 1988 đoán chỉ số kỳ Sóc bằng một phép
+  chia rồi chỉ lùi tối đa một bước, nên trả về "ngày 0" khi kỳ Sóc thật chậm hơn kỳ Sóc trung bình
+  gần một ngày (đo được ở 19/04/1939). Khắc phục: dò thẳng tới tháng chứa ngày cần tìm, giữ nguyên
+  phần công thức thiên văn. Ghi tại `crates/tsulich-core/tests/support/oracle.rs`. Máy này chưa có
+  `akb` nên chưa ghi được vào kho tri thức; phiên trên máy agent `MUST` ghi một mục `lesson`.
+- 11/12/2026 (P1) - Đích `wasm32-unknown-unknown` không dựng được vì `compile_error!` chặn
+  `panic = "abort"`. Nguyên nhân: đích wasm chỉ có chiến lược `abort`. Khắc phục: miễn trừ
+  `target_family = "wasm"`, xem mục "Quyết định quan trọng".
 
 ## Sự cố bảo mật
 

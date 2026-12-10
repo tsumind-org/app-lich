@@ -1,0 +1,18 @@
+[package]
+name = "tsulich-core"
+description = "Lõi lịch âm dương Việt Nam: thuần tính toán, không I/O, không API nền tảng."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Không phụ thuộc ngoài. Lõi chỉ dùng thư viện chuẩn để chạy được cả trên
+# Android (flutter_rust_bridge) và wasm32-unknown-unknown (website).

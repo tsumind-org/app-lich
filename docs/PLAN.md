@@ -11,7 +11,7 @@ Thứ tự bám ADR-0009: **website trước Android**. Không đảo.
 | Phase | Việc | Phụ thuộc | Nghiệm thu |
 | --- | --- | --- | --- |
 | **P0** ✅ | Chốt định danh, khởi tạo khung repo, `ARCHITECTURE.md`, `PLAN.md`, `THREAT_MODEL.md`, đồng bộ `.standards/` | - | Xong 11/12/2026 |
-| **P1** | Lõi Rust `tsulich-core`: âm↔dương, tháng nhuận, Đông chí. **Bộ dữ liệu đối chiếu 1900-2100** | P0 | `cargo test` xanh; 100 % ngày Tết 1900-2100 khớp nguồn độc lập; `clippy -D warnings` sạch |
+| **P1** ✅ | Lõi Rust `tsulich-core`: âm↔dương, tháng nhuận, Đông chí. **Bộ dữ liệu đối chiếu 1900-2100** | P0 | Xong 11/12/2026: 54 test xanh (debug + release), 201/201 năm khớp bảng đối chiếu, 73 412 ngày khớp thuật toán cài đặt độc lập, `clippy --all-targets -D warnings` sạch, dựng được cho `wasm32` và Android |
 | **P2** | Can chi, tiết khí, ngày lễ VN, giờ hoàng đạo. API FFI đặt tên không trùng từ khoá Dart | P1 | Test đủ nhánh; không tên nào trong danh sách từ khoá Dart |
 | **P3** | Repo GitHub `tsumind-org/app-lich` + CI + cổng kiểm + bảo mật repo | P0 | PR đầu **chỉ** `.standards/` (SYNC 3.2); CI xanh; Secret Scanning + Dependabot bật |
 | **P4** | Website `lich.tsumind.com`: Astro + lõi WASM, xem lịch ngay trang chủ, có hình/video giới thiệu | P2, P3 | LCP ≤ 2,5 s; JS ≤ 170 KB gzip; CLS ≤ 0,1; bố cục không trùng sản phẩm khác |
@@ -22,6 +22,10 @@ Thứ tự bám ADR-0009: **website trước Android**. Không đảo.
 | **P9** | Ký, đóng gói, bản kê phiên bản, cập nhật một chạm, cổng egress | P8 | `APP_INTEGRITY.md` 8.1; `check-network-egress.sh` xanh |
 | **P10** | Hồ sơ pháp lý `/privacy`, `/terms`; nộp Google Play Console | P9 | Biểu mẫu đủ; hồ sơ `docs/certification/` |
 | **P11** | Sổ tay ghi chú đầy đủ (chủ dự án chốt làm sau lõi lịch) | P10 | Ghi chú D2 mã hoá bằng kho khoá hệ điều hành |
+
+Rủi ro thiên văn còn mở sau P1 (hai năm mong manh ở biên sai số, hai ngày biên không quyết được
+bằng thuật toán, và việc rà với bản lịch in): `docs/ARCHITECTURE.md` mục 5.3 - 5.5. `MUST` xử lý
+trước P9 (ký, đóng gói).
 
 Ngân sách bắt buộc của mọi phase có mã app: khởi động nguội ≤ 1,5 giây, APK ≤ 25 MB mỗi ABI.
 

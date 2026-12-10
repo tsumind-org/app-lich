@@ -1,0 +1,34 @@
+# Workspace Rust của TsuLich. Lõi lịch dùng chung cho app Flutter và website WASM.
+[workspace]
+members = ["crates/tsulich-core"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+authors = ["TsuMIND <https://tsumind.com>"]
+repository = "https://github.com/tsumind-org/app-lich"
+homepage = "https://lich.tsumind.com"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+# Lõi lịch là mã dấu phẩy động: so sánh bằng giữa hai số thực luôn là lỗi logic.
+float_cmp = "deny"
+
+[profile.release]
+# TESTING_QUALITY.md mục 5: biên FFI dùng catch_unwind nên bản phát hành PHẢI unwind.
+# Cargo không cho đặt `panic` theo từng gói, nên đặt ở gốc workspace.
+panic = "unwind"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[profile.release.package."*"]
+opt-level = 3

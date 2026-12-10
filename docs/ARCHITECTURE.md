@@ -91,7 +91,7 @@ Tách ba lớp theo `LANGUAGE_SELECTION.md` mục 5.2 điểm 5:
 Nguyên tắc: lõi **không** biết mình đang chạy trên Android hay trong trình duyệt. Mọi phép tính
 lịch có cùng một kết quả ở mọi nơi vì chỉ có một bản mã.
 
-## 5. Thuật toán lịch âm - quyết định và rủi ro
+## 5. Thuật toán lịch âm - quyết định, cài đặt và rủi ro đã đo
 
 Lịch âm Việt Nam **không** trùng lịch âm Trung Quốc. Khác biệt nằm ở múi giờ dùng để xác định
 thời điểm Sóc (New Moon) và Trung khí:
@@ -99,20 +99,96 @@ thời điểm Sóc (New Moon) và Trung khí:
 - Việt Nam: **UTC+7** từ 01/01/1968; trước đó dùng **UTC+8**.
 - Trung Quốc: UTC+8.
 
-Hệ quả thật: có năm mùng 1 Tết của hai nước lệch nhau một ngày. Một thư viện lịch âm "Trung Quốc"
-dùng thẳng sẽ **sai** vào đúng những ngày người dùng quan tâm nhất.
+Hệ quả thật, đã chốt thành test trong `crates/tsulich-core/tests/moc_lich_cong_bo.rs`:
 
-**Quyết định:** tự cài đặt trong `crates/tsulich-core` theo thuật toán thiên văn (Jean Meeus),
-tham số múi giờ **đưa vào từ ngoài** chứ không viết cứng:
+| Năm | Lịch Việt Nam | Lịch âm tính ở UTC+8 | Vì sao |
+| --- | --- | --- | --- |
+| 1968 | Tết 29/01 | 30/01 | Kỳ Sóc lúc 23 giờ 29 ngày 29/01 giờ UTC+7, đã sang 00 giờ 29 ngày 30/01 ở UTC+8 |
+| **1985** | **Tết 21/01** | **20/02** | Đông chí 1984 lúc 23 giờ 23 ngày 21/12 giờ UTC+7, đã sang 22/12 ở UTC+8 ⇒ hai nước đặt tháng 11 âm vào hai tháng khác nhau, Tết lệch **một tháng** |
+| 2007 | Tết 17/02 | 18/02 | Kỳ Sóc lúc 23 giờ 14 ngày 17/02 giờ UTC+7, biên 46 phút |
 
-1. Tính ngày Julian của thời điểm Sóc và của Trung khí theo múi giờ truyền vào.
-2. Tháng 11 âm là tháng chứa **Đông chí** (kinh độ mặt trời 270°).
+Một thư viện lịch âm "Trung Quốc" dùng thẳng sẽ **sai** vào đúng những ngày người dùng quan tâm
+nhất, và năm 1985 thì sai cả tháng.
+
+### 5.1. Quyết định và cài đặt
+
+Tự cài đặt trong `crates/tsulich-core` theo thuật toán thiên văn, tham số múi giờ **đưa vào từ
+ngoài** (`TimeZoneRule`) chứ không viết cứng:
+
+1. Mùng 1 âm là **ngày dân sự chứa thời điểm Sóc**, cắt theo múi giờ truyền vào.
+2. Tháng 11 âm là tháng chứa **Đông chí** (kinh độ mặt trời 270 độ).
 3. Năm có 13 tháng Sóc giữa hai tháng 11 ⇒ có tháng nhuận; tháng nhuận là tháng đầu tiên **không
-   chứa Trung khí**.
+   chứa Trung khí** (kinh độ mặt trời qua bội số của 30 độ).
 
-**Rủi ro và cách chặn:** thuật toán này sai một ngày là người dùng mất Tết. Nên `MUST` có bộ dữ
-liệu đối chiếu (ngày Tết, ngày nhuận, Đông chí) trải **1900-2100**, so với nguồn độc lập, chạy
-trong CI như test chặn merge. Không có bộ đối chiếu thì không phát hành.
+| Mô-đun | Việc | Nguồn công thức |
+| --- | --- | --- |
+| `julian` | JDN ↔ ngày dương lịch, thứ trong tuần | Fliegel - Van Flandern, toàn số nguyên |
+| `delta_t` | ΔT = TT - UT | đa thức Espenak - Meeus (NASA) |
+| `sun` | kinh độ biểu kiến mặt trời, dò thời điểm qua một kinh độ | Meeus 1998 chương 25 |
+| `moon` | thời điểm Sóc thật | Meeus 1998 chương 49 (25 số hạng tuần hoàn + 14 số hạng nhiễu hành tinh) |
+| `time_zone` | quy tắc múi giờ, cầu TT ↔ ngày dân sự | ADR của dự án, xem bảng trên |
+| `lunar` | bảng tháng, tháng nhuận, chuyển đổi hai chiều | ba quy tắc ở trên |
+
+Dải hỗ trợ: **năm âm 1900-2100**. Ngoài dải trả lỗi tường minh (`CalendarError`), không panic,
+không tính bừa. Crate `#![forbid(unsafe_code)]`, không phụ thuộc crate ngoài, dựng được cho cả
+`wasm32-unknown-unknown` và các đích Android.
+
+### 5.2. Bốn tầng đối chiếu (điều kiện nghiệm thu P1)
+
+| Tầng | Đối chiếu với gì | Kết quả |
+| --- | --- | --- |
+| `doi_chieu_bang_du_lieu.rs` | bảng `tests/doi-chieu/tet-va-thang-nhuan-1900-2100.tsv` | 201/201 năm khớp ngày Tết và tháng nhuận |
+| `doi_chieu_thuat_toan_doc_lap.rs` | thuật toán thứ hai (họ công thức Meeus 1988, dạng bộ "Lịch Việt Nam thế kỷ XX-XXI" dùng), so **từng ngày** | 73 412 ngày khớp, trừ 2 kỳ Sóc đã ghi nhận ở mục 5.4 |
+| `moc_lich_cong_bo.rs` | mốc ngoài dự án: Tết 1960-2030, thứ trong tuần của Tết, ba năm ở bảng trên | khớp toàn bộ |
+| `do_ben_voi_sai_so.rs` | chính sai số của thuật toán | xem mục 5.3 |
+
+Bảng TSV sinh bằng **thuật toán thứ hai**, không phải bằng lõi, nên test là so hai nguồn khác
+nhau. Chi tiết: `crates/tsulich-core/tests/doi-chieu/README.md`.
+
+### 5.3. Rủi ro đã đo, không phải rủi ro ước lượng
+
+Sai số công bố của công thức mặt trời chương 25 là **0,01 độ**, tương đương 14,6 phút thời gian;
+sai số mô hình ΔT trong dải này khoảng vài giây tới vài chục giây. Bơm đúng các mức sai số đó vào
+thuật toán rồi xem kết luận có đổi:
+
+| Mức sai số bơm vào | Ngày Tết đổi | Tháng nhuận đổi |
+| --- | --- | --- |
+| ±0,005 độ + ±60 giây | không năm nào | không năm nào |
+| ±0,01 độ + ±60 giây (biên Meeus) | không năm nào | **1917** (lật ở 0,008 độ), **1922** (lật ở 0,009 độ) |
+| ±0,05 độ + ±300 giây (gấp 5 lần biên) | 1954, 1985 | 1917, 1922, 1938, 1954, 1984, 1985, 1987, 2099 |
+
+Kết quả của lõi cho 1917 (nhuận tháng 2) và 1922 (nhuận tháng 5) trùng với ghi nhận của lịch cùng
+thời, nên hai năm mong manh này là rủi ro **đã biết và đã kiểm**. Mọi danh sách ở bảng trên được
+chốt thành `assert_eq!` trong test: thay đổi nào làm danh sách dài ra sẽ đỏ cổng kiểm.
+
+Khoảng cách hẹp nhất đo được giữa mốc thiên văn và ranh giới ngày trên toàn dải: kỳ Sóc **10 giây**
+(tháng 10 âm năm 2077), Trung khí **10 phút** (năm âm 2033), Đông chí **1,8 phút** (năm 1980). Ba
+con số này cũng được chốt thành test.
+
+### 5.4. Hai ngày biên không quyết được bằng thuật toán
+
+Hai kỳ Sóc rơi sát nửa đêm tới mức hai họ công thức cho hai ngày khác nhau:
+
+| Tháng âm | Lõi | Thuật toán 1988 | Khoảng cách tới nửa đêm |
+| --- | --- | --- | --- |
+| tháng 11 năm 2072 | mùng 1 là 09/12/2072 | 10/12/2072 | khoảng 1 phút |
+| tháng 10 năm 2077 | mùng 1 là 15/11/2077 | 16/11/2077 | 10 giây |
+
+Nguyên nhân là ΔT: lõi dùng mô hình ΔT hiện hành (khoảng 150 giây ở năm 2072), họ công thức 1988
+dùng số hiệu chỉnh nhỏ hơn nhiều. Ở khoảng cách vài chục giây thì **không công thức nào quyết
+được**, vì ΔT của cuối thế kỷ 21 phụ thuộc tốc độ tự quay của Trái Đất - đại lượng chỉ đo được chứ
+không dự báo trước tới từng giây. Hai tháng này không chạm ngày Tết hay tháng nhuận của bất kỳ năm
+nào trong dải.
+
+### 5.5. Việc còn mở
+
+- **Chưa đối chiếu trọn dải với bản lịch in.** Máy làm việc không có bản số hoá nào của bộ "Lịch
+  Việt Nam thế kỷ XX-XXI", và sản phẩm không được gọi mạng để lấy dữ liệu (ADR-0008). Phần đã đối
+  chiếu tay là 1960-2030. Trước khi phát hành, `MUST` rà hai nhóm năm ở mục 5.3 và 5.4 với một bản
+  lịch in: 1917, 1922, 1938, 1954, 1984, 1985, 1987, 2072, 2077, 2099.
+- **Nâng độ chính xác kinh độ mặt trời** (chuỗi VSOP87 rút gọn thay cho chương 25) sẽ đưa sai số
+  từ 0,01 độ xuống dưới 0,001 độ và xoá hẳn hai năm mong manh 1917, 1922. Chỉ làm khi có nhu cầu
+  thật, và điều kiện nghiệm thu là bảng ở mục 5.2 và 5.3 không đổi một dòng.
 
 ## 6. Phân loại dữ liệu (`SECURITY_BASELINE.md` mục 2)
 
