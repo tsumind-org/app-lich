@@ -172,6 +172,12 @@ jobs:
         working-directory: apps/mobile
         run: flutter test
 
+      # Chạy TRƯỚC khi dựng: cổng này trả lời trong một giây, còn cổng APK ở
+      # dưới chỉ trả lời sau cả lượt dựng. Cả hai bắt cùng một lỗi (tên gói Rust
+      # có gạch ngang ⇒ lõi không vào APK, xem docs/ARCHITECTURE.md mục 11.5).
+      - name: Tên thư viện lõi khớp ở mọi nơi khai
+        run: ./scripts/check-ffi-lib-name.sh
+
       # Rà quyền trên manifest ĐÃ GỘP, không phải tệp nguồn: plugin Flutter có
       # thể tự chèn quyền (LANGUAGE_SELECTION.md mục 5.4 điểm 4).
       - name: Dựng APK debug
@@ -184,8 +190,5 @@ jobs:
       # `flutter build apk` thoát 0 ngay cả khi lõi Rust không được chép vào
       # APK; lúc đó app sập ở lần gọi lõi đầu tiên. Cổng này là chỗ duy nhất
       # bắt được, vì CI không chạy app trên thiết bị.
-      #
-      # ⚠️ Cổng này ĐANG ĐỎ trên máy phát triển (11/12/2026): cargokit dựng
-      # được bốn `.so` nhưng `jniLibs/` rỗng. Xem phiếu BG-TX8MP mục 2.
       - name: APK có chứa lõi Rust
         run: ./scripts/check-apk-has-core.sh

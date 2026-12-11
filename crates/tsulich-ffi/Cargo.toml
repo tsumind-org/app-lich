@@ -1,5 +1,22 @@
 [package]
-name = "tsulich-ffi"
+# GẠCH DƯỚI, KHÔNG GẠCH NGANG - và `MUST NOT` đổi lại.
+#
+# cargokit (trình dựng lõi Rust lúc build APK) lấy `package.name` NGUYÊN VĂN để
+# dựng tên tệp thư viện nó đi tìm sau khi biên dịch:
+#   build_tool/lib/src/artifacts_provider.dart -> getArtifactNames()
+#     -> "lib" + packageName + ".so"
+# Trong khi đó Cargo đổi `-` thành `_` khi đặt tên tệp. Với tên `tsulich-ffi`,
+# cargokit đi tìm `libtsulich-ffi.so` nhưng Cargo sinh `libtsulich_ffi.so`; danh
+# sách artifact bị lọc rỗng bởi `.where(existsSync)` và việc chép sang `jniLibs/`
+# **im lặng không chép gì**. `flutter build apk` vẫn thoát 0, APK thiếu lõi, app
+# sập ở lần gọi lõi đầu tiên. Đo ngày 11/12/2026, xem docs/ARCHITECTURE.md 11.5.
+#
+# cargokit không có cách khai tên thư viện riêng: `libname` ở
+# apps/mobile/rust_builder/android/build.gradle chỉ dùng để đặt tên task Gradle.
+# Vì vậy tên gói phải tự khớp. Cổng chặn: scripts/check-ffi-lib-name.sh.
+#
+# Thư mục vẫn là `crates/tsulich-ffi/` để các phiếu bàn giao đã lưu không sai.
+name = "tsulich_ffi"
 description = "Cầu nối flutter_rust_bridge: đưa lõi lịch TsuLich vào app Flutter."
 version.workspace = true
 edition.workspace = true

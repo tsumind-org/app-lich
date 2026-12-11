@@ -640,20 +640,20 @@ name = "tsulich-core"
 version = "0.1.0"
 
 [[package]]
-name = "tsulich-ffi"
-version = "0.1.0"
-dependencies = [
- "flutter_rust_bridge",
- "tsulich-core",
- "tsulich-wasm",
-]
-
-[[package]]
 name = "tsulich-wasm"
 version = "0.1.0"
 dependencies = [
  "tsulich-core",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "tsulich_ffi"
+version = "0.1.0"
+dependencies = [
+ "flutter_rust_bridge",
+ "tsulich-core",
+ "tsulich-wasm",
 ]
 
 [[package]]
