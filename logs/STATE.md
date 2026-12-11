@@ -12,8 +12,10 @@
 👤 **Chờ chủ dự án** (không chặn P6, P7):
 1. Phiếu `BG-TM4VX` mục 2.1 - tạo repo GitHub, đẩy `main`, bật giám sát, áp ruleset; chọn hướng cho
    điểm chặn ADR-0011 (khuyên dùng hướng 1: cấp token cho tài khoản `tsumind-tsudev`).
-2. Phiếu `BG-TW5JK` mục 2 - duyệt giấy phép Android SDK (`flutter doctor --android-licenses`) và
-   thêm tài khoản vào nhóm `kvm` (`sudo usermod -aG kvm "$USER"`) để mở được giả lập Android.
+2. ~~Phiếu `BG-TW5JK` mục 2~~ - **xong 11/12/2026**: giấy phép Android SDK đã nhận
+   (`flutter doctor` báo Android toolchain ✓) và tài khoản đã vào nhóm `kvm`.
+3. **Máy thật để kiểm `arm64-v8a`.** Giả lập x86_64 đã chạy được, nhưng chưa chứng minh hai nhánh
+   ARM của lõi. Cắm một máy Android qua USB có bật gỡ lỗi là đủ.
 
 ## Đang thực hiện
 
@@ -22,6 +24,17 @@
 | (không có) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 11/12/2026 - **App chạy thật trên Android lần đầu** (giả lập `tsulich_a36_x86_64`, Android 36,
+  x86_64, có KVM). Đây là yêu cầu `MUST` của `LANGUAGE_SELECTION.md` mục 5.4 điểm 2, nay **đã
+  đạt**. Cả năm tab dựng đúng và **lõi Rust trả dữ liệu thật**: 11/12/2026 ⇒ mùng 3 tháng 11 năm
+  Bính Ngọ, ngày Kỷ Mùi, tháng Canh Tý, tiết khí Đại tuyết, 6 giờ hoàng đạo, tuần 50; màn Năm cho
+  Tết 2026 ngày 17/02, năm thường 354 ngày, đủ 24 tiết khí. `logcat` không có dòng
+  `Failed to load dynamic library` nào và không ngoại lệ Dart nào. Cài thêm gói `emulator` 37.3.10
+  và ảnh `system-images;android-36;default;x86_64` (2,0 GB) vào `~/Android/Sdk`; không lấy bản
+  `google_apis` vì dự án không có tài khoản và không gọi mạng.
+  **Chưa đo được ngân sách** khởi động nguội và cỡ APK: bản debug chạy JIT trên giả lập render bằng
+  phần mềm cho 26,4 giây tới khung đầu, con số đó vô nghĩa. Để P8 trên máy thật, bản release.
 
 - 11/12/2026 - **Lõi Rust đã vào APK** (việc đỏ của phiếu `BG-TX8MP` mục 2, đã đóng). Nguyên nhân
   **không** phải AGP 8.9.1 + Gradle 9.5 như phiếu nghi: cargokit lấy `package.name` của crate FFI

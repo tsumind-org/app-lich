@@ -562,13 +562,20 @@ engine (đỏ), ABI không engine và không lõi (xanh kèm LƯU Ý), và khôn
 
 ### 11.6. Việc còn mở của app
 
-1. **Chưa chạy trên thiết bị hoặc giả lập thật.** Máy này chưa chấp nhận giấy phép Android SDK
-   (việc pháp lý, thuộc chủ dự án) và người dùng chưa thuộc nhóm `kvm` nên không mở được giả lập.
-   `LANGUAGE_SELECTION.md` mục 5.4 điểm 2 (`MUST`) đòi ít nhất một lần chạy thật trên Android trước
-   khi qua bước Android; đó là Phase P8.
+1. ~~Chưa chạy trên thiết bị hoặc giả lập thật.~~ **Đã chạy 11/12/2026** trên giả lập
+   `tsulich_a36_x86_64` (Android 36, x86_64, KVM). Chủ dự án đã nhận giấy phép Android SDK và cấp
+   quyền `kvm`. Cả năm tab dựng đúng và lõi lịch trả dữ liệu thật (11/12/2026 ⇒ mùng 3 tháng 11 năm
+   Bính Ngọ, ngày Kỷ Mùi, tiết khí Đại tuyết, Tết 2026 ngày 17/02, năm thường 354 ngày). Không có
+   dòng `Failed to load dynamic library` nào và không ngoại lệ Dart nào trong `logcat`. Yêu cầu
+   `MUST` của `LANGUAGE_SELECTION.md` mục 5.4 điểm 2 **đã đạt**.
+
+   Còn thiếu: **chạy trên máy thật**. Giả lập x86_64 không chứng minh được nhánh `arm64-v8a` và
+   `armeabi-v7a` của lõi chạy đúng, dù hai nhánh ấy đã có trong APK.
 2. **Widget màn hình chính và nhắc việc tại chỗ** thuộc phần còn lại của Phase P6: cả hai cần chạy
    thật trên thiết bị để kiểm (widget cần `AppWidgetProvider` của Android, nhắc việc cần
-   `AlarmManager`), nên chúng đi sau việc ở điểm 1.
+   `AlarmManager`).
 3. **Khoá ký phát hành** thuộc Phase P9; bản release hiện ký bằng khoá debug và `MUST NOT` phát hành.
-4. **Ngân sách khởi động nguội ≤ 1,5 giây và APK ≤ 25 MB mỗi ABI** chưa đo được vì chưa chạy thiết
-   bị thật. Đo ở P8.
+4. **Ngân sách khởi động nguội ≤ 1,5 giây và APK ≤ 25 MB mỗi ABI** vẫn chưa đo được. Số đo trên giả
+   lập ngày 11/12/2026 (26,4 giây tới khung đầu) **không dùng được**: đó là bản debug chạy JIT trên
+   giả lập render bằng phần mềm (`swiftshader_indirect`), không phải bản release trên máy thật.
+   Đo ở P8.

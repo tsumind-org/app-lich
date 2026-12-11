@@ -148,6 +148,39 @@ Không có.
 
 Xoá an toàn bất cứ lúc nào: `cd apps/mobile && flutter clean && cd ../.. && cargo clean`.
 
-## 8. Kết quả xử lý (agent nhận điền sau khi thực hiện)
+## 8. Chạy thật trên Android (làm thêm trong cùng phiên)
+
+Chủ dự án đã nhận giấy phép Android SDK và cấp quyền `kvm`, nên phiên này chạy luôn bước kiểm thật
+thay vì để sang P8. **Yêu cầu `MUST` của `LANGUAGE_SELECTION.md` mục 5.4 điểm 2 đã đạt.**
+
+Cài thêm vào `~/Android/Sdk` (không chạm `/usr`, không `sudo`): gói `emulator` 37.3.10 và ảnh
+`system-images;android-36;default;x86_64` (2,0 GB). Cố ý **không** lấy bản `google_apis`: dự án
+không có tài khoản (ADR-0008) và không gọi mạng, nên Play services là phụ thuộc thừa.
+
+Máy ảo `tsulich_a36_x86_64` (pixel_6, Android 36, x86_64, KVM dùng được ngay nhờ ACL của
+`systemd-logind`, không phải đăng xuất). Cài `app-debug.apk` rồi mở app:
+
+| Màn | Lõi trả về | Đúng? |
+| --- | --- | --- |
+| Hôm nay | 11/12/2026 ⇒ mùng 3 tháng 11 năm Bính Ngọ; ngày Kỷ Mùi, tháng Canh Tý, năm Bính Ngọ; tiết khí Đại tuyết; 6 giờ hoàng đạo; tuần 50 | Có |
+| Lịch tháng | lưới tháng 12/2026 có số âm từng ô, mùng 1 tháng 11 rơi vào 09/12 | Có |
+| Năm | Tết 2026 ngày 17/02; năm thường, không tháng nhuận; 354 ngày, 12 tháng âm; đủ 24 tiết khí kèm nhãn Trung khí | Có |
+| Đổi ngày | hai chiều, ô tháng nhuận, ghi dải 1900-2100 | Dựng đúng |
+| Cài đặt | - | Dựng đúng |
+
+`logcat`: **không** dòng `Failed to load dynamic library` nào, **không** ngoại lệ Dart nào. Ba dòng
+`dlopen failed` trong log là `libcom.android.media.swcodec.apexcodecs.so` của chính máy ảo, PID khác
+app. Thư viện nạp thẳng từ APK (`base.apk!/lib/x86_64/`) vì AGP đặt `extractNativeLibs=false`, nên
+thư mục `lib/x86_64/` của app đã cài rỗng là **đúng**, không phải dấu hiệu lỗi.
+
+### Chưa làm được, để P8
+
+- **Chạy trên máy thật.** Giả lập x86_64 không chứng minh nhánh `arm64-v8a` và `armeabi-v7a` của
+  lõi chạy đúng, dù hai nhánh ấy đã có trong APK. Cắm một máy Android bật gỡ lỗi USB là đủ.
+- **Ngân sách khởi động nguội ≤ 1,5 giây và APK ≤ 25 MB mỗi ABI.** Số đo trên giả lập (26,4 giây
+  tới khung đầu) **không dùng được**: bản debug chạy JIT trên giả lập render bằng phần mềm
+  (`swiftshader_indirect`). Phải đo bản release trên máy thật.
+
+## 9. Kết quả xử lý (agent nhận điền sau khi thực hiện)
 
 -
