@@ -4,8 +4,15 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ## [Chưa phát hành]
 
+### Sửa
+
+- App Android sập ngay khi mở phần lịch: bản dựng thiếu thư viện lõi lịch nên lần tra ngày đầu tiên
+  không có gì để gọi. Bản dựng giờ đã mang lõi cho mọi kiến trúc máy mà app chạy được.
+
 ### Thêm
 
+- Cổng chặn tên thư viện lõi (`scripts/check-ffi-lib-name.sh`): đối chiếu bốn nơi khai tên và trả
+  lời trong một giây, thay vì chỉ lộ ra sau một lượt dựng APK.
 - App Android `apps/mobile/` (Flutter 3.50.2 + Dart `strict`): khung năm tab (hôm nay, lịch tháng,
   năm, đổi ngày, cài đặt), lưới lịch bảy cột, thẻ chi tiết ngày, tóm tắt năm âm kèm 24 tiết khí.
   Một locale `vi` duy nhất. Tab dựng chậm để giữ ngân sách khởi động nguội.

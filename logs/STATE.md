@@ -5,10 +5,6 @@
 
 > Rà sâu gần nhất: chưa có (repo chưa lên GitHub, xem P3).
 
-- [ ] **🔴 VIỆC ĐẦU TIÊN CỦA PHIÊN SAU: lõi Rust không vào APK.** cargokit biên dịch được bốn `.so`
-      nhưng `jniLibs/` rỗng, nên APK không có `libtsulich_ffi.so` và app sẽ sập ở lần gọi lõi đầu
-      tiên. `flutter build apk` **thoát 0**, không báo gì. Cổng `./scripts/check-apk-has-core.sh`
-      đang **đỏ** đúng như mong đợi. Hướng điều tra đã soạn: `docs/ARCHITECTURE.md` mục 11.5.
 - [ ] **P6 phần còn lại**: widget màn hình chính, nhắc việc tại chỗ. **Chặn**: cả hai cần thiết bị
       thật để kiểm, chờ việc ở phiếu `BG-TW5JK`.
 - [ ] **P7** Tài sản nhận diện: logo, favicon, icon, phông tự lưu trữ, lớp bản sắc màu.
@@ -26,6 +22,17 @@
 | (không có) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 11/12/2026 - **Lõi Rust đã vào APK** (việc đỏ của phiếu `BG-TX8MP` mục 2, đã đóng). Nguyên nhân
+  **không** phải AGP 8.9.1 + Gradle 9.5 như phiếu nghi: cargokit lấy `package.name` của crate FFI
+  **nguyên văn** làm tên tệp `.so` nó đi tìm, trong khi Cargo đổi `-` thành `_`. Nó tìm
+  `libtsulich-ffi.so`, Cargo sinh `libtsulich_ffi.so`, danh sách artifact bị `.where(existsSync)`
+  lọc rỗng, nên bước chép sang `jniLibs/` tạo thư mục đích rồi chép **không tệp nào** - và không
+  hàm nào trên đường đó coi "không có artifact" là lỗi. Khắc phục: đổi tên gói thành `tsulich_ffi`.
+  Bản dựng mới có `libtsulich_ffi.so` ở cả ba ABI mà app chạy được (arm64-v8a, armeabi-v7a,
+  x86_64). Thêm cổng `scripts/check-ffi-lib-name.sh` (một giây, đối chiếu bốn nơi khai tên) và sửa
+  `check-apk-has-core.sh` lấy `libflutter.so` làm mốc ABI. Cả bốn nhánh cổng mới đã thử âm.
+  Chi tiết: `docs/ARCHITECTURE.md` mục 11.5 và 11.5b.
 
 - 11/12/2026 - **P6 phần màn hình xong** (phiếu `BG-TX8MP`): màn một ngày (chi tiết + tuần ISO) và màn một năm (tóm
   tắt năm âm + 24 tiết khí), khung lên năm tab. Khung đổi sang **dựng chậm** vì `IndexedStack` dựng
@@ -69,6 +76,17 @@
   Hai commit tách riêng `.standards/` theo `SYNC.md` mục 3.2. Phiếu `BG-T6EW2`.
 
 ## Quyết định quan trọng
+
+- 11/12/2026 - **Tên gói crate FFI dùng gạch dưới (`tsulich_ffi`), thư mục vẫn `crates/tsulich-ffi/`.**
+  Lý do: cargokit dùng `package.name` nguyên văn làm tên tệp `.so`, nên gạch ngang là lỗi im lặng.
+  Đã loại hai phương án khác: **vá cargokit** (thư mục `cargokit/` là bản chép, nâng
+  `flutter_rust_bridge` sẽ chép lại và bản vá mất không ai thấy) và **tự thêm task Gradle chép
+  `.so`** (dựng đường song song cạnh bước chép hỏng của cargokit, mất phần cargokit lo chọn target,
+  cài target và cache). Thư mục giữ tên cũ để đường dẫn trong các phiếu bàn giao đã lưu không sai.
+- 11/12/2026 - **Cổng APK lấy `libflutter.so` làm mốc ABI**, không đòi lõi ở mọi thư mục trong
+  `lib/`. Lý do: AAR của gói bên thứ ba ship sẵn nhiều ABI nên `lib/` có cả ABI mà app không chạy
+  được; đòi lõi ở đó là cổng đỏ sai, và cổng đỏ sai dạy người ta bỏ qua cổng.
+  Chi tiết `docs/ARCHITECTURE.md` mục 11.5b.
 
 - 11/12/2026 - **Phần tuần tự hoá JSON gom vào lõi** (`tsulich_core::api::json`) thay vì để mỗi cầu
   nối tự cài đặt. Lý do: `TESTING_QUALITY.md` mục 7 (hàm dùng ở hai nơi trở lên phải gom lại), và
@@ -140,7 +158,9 @@
 
 - 11/12/2026 (P6) - **Cổng kiểm bắt được hai lỗi thật trên APK đầu tiên**, cả hai đều vô hình với
   `flutter build apk` (nó thoát 0):
-  1. **Lõi Rust không vào APK** - việc đang mở, xem hàng đợi task.
+  1. **Lõi Rust không vào APK** - đã khắc phục cùng ngày, xem mục "Đã hoàn thành". Giả thuyết
+     đầu tiên (cargokit không theo được AGP 8.9.1 + Gradle 9.5) **sai**: chuỗi task Gradle chạy
+     đúng thứ tự, chỉ tên tệp `.so` là sai vì tên gói Rust có gạch ngang.
   2. Manifest đã gộp của bản debug có `INTERNET` (Flutter tool thêm để hot reload) và
      `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (androidx thêm, là quyền tự khai của chính app).
      Khắc phục: cổng phân biệt debug và phát hành, in LƯU Ý cho quyền chỉ có ở debug, và khai
@@ -180,10 +200,14 @@
 
 ## Phiếu cần gửi khi máy có sổ phiếu
 
-- `KN` cho bộ quy ước `tsumind-standards`: hai mẹo ở mục "Sự cố" có giá trị toàn hệ - cấu hình bộ
-  nhớ Gradle cho máy 8-16 GB (nên vào `TESTING_QUALITY.md` mục 6.1), và việc đặt tên script tránh
-  trùng mẫu của `quyen-guard.py`. Máy này chưa có `tsu-phieu` nên chưa cấp được mã; phiên trên máy
-  agent `MUST` tạo phiếu và ghi thêm vào AKB.
+- `KN` cho bộ quy ước `tsumind-standards`: ba mẹo ở mục "Sự cố" có giá trị toàn hệ - cấu hình bộ
+  nhớ Gradle cho máy 8-16 GB (nên vào `TESTING_QUALITY.md` mục 6.1), việc đặt tên script tránh
+  trùng mẫu của `quyen-guard.py`, và **tên gói crate FFI `MUST NOT` có gạch ngang khi dùng
+  cargokit** (nên vào `LANGUAGE_SELECTION.md` mục 5.4 thành điểm 5, kèm hai mẫu cổng
+  `scripts/check-ffi-lib-name.sh` và `scripts/check-apk-has-core.sh`). Mẹo thứ ba là bẫy im lặng
+  áp cho mọi repo của hệ dùng `flutter_rust_bridge`: bản dựng thoát 0 nhưng APK thiếu lõi.
+  Máy này chưa có `tsu-phieu` nên chưa cấp được mã; phiên trên máy agent `MUST` tạo phiếu và ghi
+  thêm vào AKB.
 
 ## Sự cố bảo mật
 

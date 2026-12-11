@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-TX8MP (mã tạm, máy này chưa có sổ phiếu)
 - **Từ**: agent-tsulich (phiên P1-P6) - **Đến**: phiên sau
 - **Thời điểm**: 16:20 11/12/2026
-- **Trạng thái**: MỞ - có một lỗi đang mở, xem mục 2
+- **Trạng thái**: HOÀN THÀNH - lỗi ở mục 2 đã xử lý, xem mục 9
 - **Nhánh git**: `feat/p6-man-ngay-tuan-nam`
 
 ## 1. Phiên này đã làm những gì
@@ -157,3 +157,25 @@ cd apps/mobile && flutter clean && cd ../.. && cargo clean
 ## 8. Trạng thái cổng kiểm
 
 Xem bảng ở mục 1.
+
+## 9. Kết quả xử lý (phiên P6b điền, 21:08 11/12/2026)
+
+Lỗi ở mục 2 **đã sửa**, `./scripts/check-apk-has-core.sh` xanh. Phiếu xử lý: `BG-TY4RK`.
+
+Nguyên nhân gốc **khác** giả thuyết ở mục 2. Không phải AGP 8.9.1 + Gradle 9.5: chuỗi task Gradle
+chạy đúng thứ tự. cargokit lấy `package.name` của crate FFI **nguyên văn** làm tên tệp `.so` nó đi
+tìm (`artifacts_provider.dart` -> `getArtifactNames()`), còn Cargo đổi `-` thành `_` khi đặt tên
+tệp. Nó tìm `libtsulich-ffi.so`, tệp thật là `libtsulich_ffi.so`, danh sách artifact bị
+`.where(existsSync)` lọc rỗng, nên bước chép sang `jniLibs/` tạo thư mục đích rồi chép **không tệp
+nào** - và không hàm nào trên đường đó coi "không có artifact" là lỗi.
+
+Điểm 3 của mục 2 ("`libname` phải khớp tên crate... nên khớp") vì vậy nhìn thấy đúng mà vẫn hỏng:
+`libname` ở `build.gradle` chỉ dùng để đặt tên task Gradle, không quyết định tên tệp.
+
+Khắc phục: đổi tên gói thành `tsulich_ffi`. Không chọn hướng 1 (bản `flutter_rust_bridge` mới hơn)
+vì lỗi không nằm ở phiên bản cargokit, cũng không chọn hướng 2 (task Gradle riêng) vì nó dựng đường
+song song cạnh một bước chép vốn sửa được. Lý do đầy đủ: `BG-TY4RK` mục 1.
+
+Tìm thêm một lỗi thứ hai trong chính cổng kiểm: nó đòi lõi ở **mọi** thư mục trong `lib/` của APK,
+trong khi AAR của gói bên thứ ba ship sẵn ABI mà bản dựng không nhằm tới. Cổng đã đổi mốc sang
+`libflutter.so`. Chi tiết `BG-TY4RK` và `docs/ARCHITECTURE.md` mục 11.5b.

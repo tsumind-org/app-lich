@@ -469,42 +469,99 @@ viện Rust - thứ không có trong môi trường test Flutter trên máy ch�
 | Không viết hoa toàn bộ chữ tiếng Việt (`ACCESSIBILITY.md` mục 6) | Tiêu đề nhóm cài đặt dùng `letterSpacing` + đậm, không `toUpperCase()`; website bỏ `text-transform: uppercase` | Rà tay; dấu tiếng Việt viết hoa bị cắt ở một số phông |
 | Token giao diện không tự đặt màu | Sinh từ `.standards/tokens/design-tokens.json` | `scripts/build-flutter-tokens.py --kiem` + `design_tokens_test.dart` |
 
-### 11.5. Lỗi đang mở: lõi Rust không vào APK
+### 11.5. Bẫy đã gỡ: tên gói Rust có gạch ngang làm lõi không vào APK
 
-Đo ngày 11/12/2026, bản dựng debug:
+Lỗi đo được ngày 11/12/2026 và đã khắc phục cùng ngày. Giữ lại cả mục này vì nó là bẫy **im lặng**
+và sẽ quay lại nếu ai đó "dọn dẹp" tên gói cho giống hai crate còn lại.
 
-| Bước | Kết quả |
+**Hiện tượng.** `flutter build apk --debug` thoát 0, không một lời cảnh báo. cargokit biên dịch lõi
+xong, các `.so` nằm đủ ở `build/rust_lib_tsulich/build/<target>/debug/`, nhưng
+`build/rust_lib_tsulich/jniLibs/debug/<abi>/` chỉ có thư mục rỗng và APK không có
+`libtsulich_ffi.so` ở ABI nào. App cài được, mở được, rồi sập ở lần gọi lõi lịch đầu tiên với
+`Invalid argument(s): Failed to load dynamic library`.
+
+**Nguyên nhân gốc.** cargokit lấy `package.name` của crate FFI **nguyên văn** để dựng tên tệp thư
+viện mà nó đi tìm sau khi biên dịch:
+
+```
+build_tool/lib/src/artifacts_provider.dart
+  getArtifactNames(libraryName: environment.crateInfo.packageName, ...)
+    -> ['lib' + libraryName + '.so']        // libtsulich-ffi.so
+  ...
+  .where((element) => File(element.path).existsSync())   // lọc sạch, còn danh sách rỗng
+```
+
+Cargo thì đổi `-` thành `_` khi đặt tên tệp, nên tệp thật là `libtsulich_ffi.so`. Hai tên không khớp
+⇒ `.where(existsSync)` loại hết ⇒ `build_gradle.dart` vẫn `createSync` thư mục đích rồi chép **không
+tệp nào**, và không hàm nào trong chuỗi đó coi "không có artifact" là lỗi.
+
+Giả thuyết ban đầu của phiếu `BG-TX8MP` là cargokit không theo được AGP 8.9.1 + Gradle 9.5. **Sai.**
+Chuỗi task Gradle hoạt động đúng: `cargokitCargoBuildTsulich_ffiDebug` chạy, `mergeDebugNativeLibs`
+phụ thuộc nó đúng thứ tự, và `jniLibs.srcDir` được khai đúng. Chỉ có tên tệp là sai.
+
+**Khắc phục.** Đổi `package.name` của crate FFI thành `tsulich_ffi` (gạch dưới). Đây là cấu hình mà
+cargokit mong đợi - mọi mẫu của `flutter_rust_bridge` đều đặt tên gói kiểu `rust_lib_myapp`, không
+gạch ngang.
+
+Đã **loại** hai phương án khác:
+
+| Phương án | Vì sao loại |
 | --- | --- |
-| cargokit biên dịch lõi | **Xong** - bốn `.so` ở `build/rust_lib_tsulich/build/<target>/debug/` |
-| Chép sang `jniLibs/` | **Không** - `build/rust_lib_tsulich/jniLibs/debug/` rỗng |
-| Thư viện trong APK | **Không có** `libtsulich_ffi.so` ở ABI nào |
-| `flutter build apk` | **Thoát 0** - không báo gì |
+| Vá `artifacts_provider.dart` (thêm `replaceAll('-', '_')`) | `apps/mobile/rust_builder/cargokit/` là bản **chép** từ cargokit, mỗi tệp còn ghi rõ "copied from Cargokit". Nâng `flutter_rust_bridge` là chép lại cả thư mục ⇒ bản vá mất im lặng và lỗi quay lại |
+| Thêm task Gradle riêng của repo để tự chép `.so` | Để nguyên bước chép hỏng của cargokit rồi dựng một đường song song cạnh nó: hai thứ cùng một việc, và mất phần cargokit lo giúp (chọn target, cài target, cache theo băm crate) |
 
-Hệ quả: app cài được, mở được, rồi sập ở lần gọi lõi lịch đầu tiên với
-`Invalid argument(s): Failed to load dynamic library`. Vì `flutter build` không báo lỗi, chỉ có hai
-cách phát hiện: chạy trên thiết bị, hoặc một cổng đọc chính APK.
+Khai tên gói bằng gạch dưới trong khi thư mục vẫn là `crates/tsulich-ffi/` là **cố ý**: đổi tên thư
+mục sẽ làm các phiếu bàn giao đã lưu ở `logs/handover/` ghi sai đường dẫn, mà phiếu là bản ghi lịch
+sử. Lý do đầy đủ nằm ngay trong chú thích đầu `crates/tsulich-ffi/Cargo.toml`.
 
-Cổng đó là `scripts/check-apk-has-core.sh`, đã viết và **đang đỏ** đúng như mong đợi. Nó lấy danh
-sách ABI từ chính APK (vì `--target-platform` và `--split-per-abi` đổi được) và đòi mỗi ABI có
-`libtsulich_ffi.so`.
+**Cổng chặn.** `scripts/check-ffi-lib-name.sh` đối chiếu bốn nơi khai tên thư viện và trượt nếu tên
+gói có gạch ngang:
 
-Hướng điều tra, theo thứ tự rẻ tới đắt:
+| Nơi khai | Giá trị |
+| --- | --- |
+| `crates/tsulich-ffi/Cargo.toml` `package.name` | `tsulich_ffi` |
+| `apps/mobile/rust_builder/android/build.gradle` `libname` | `tsulich_ffi` |
+| `scripts/check-apk-has-core.sh` `TEN_THU_VIEN` | `libtsulich_ffi.so` |
+| `apps/mobile/lib/src/rust/frb_generated.dart` `stem` | `tsulich_ffi` |
 
-1. `apps/mobile/rust_builder/android/build.gradle`: `manifestDir = "../../../../crates/tsulich-ffi"`
-   là đường dẫn tương đối bốn cấp từ `rust_builder/android/`. cargokit dựng được, nên đường dẫn
-   đúng - nhưng kiểm lại không mất gì.
-2. Thứ tự task Gradle: cargokit gắn việc chép `.so` vào một task của `com.android.library`. Plugin
-   Android 8.9.1 và Gradle 9.5 mới hơn bản cargokit này đi kèm, nên tên task có thể đã đổi. Chạy
-   `./gradlew :rust_lib_tsulich:tasks --all` trong `apps/mobile/android` để xem task nào tồn tại.
-3. `libname = "tsulich_ffi"` phải khớp tên crate sau khi Cargo đổi `-` thành `_`. Crate là
-   `tsulich-ffi`, thư viện là `libtsulich_ffi.so`, nên khớp.
-4. Phương án lùi nếu cargokit không theo được Gradle 9: thêm một task Gradle của riêng repo, chép
-   từ `build/rust_lib_tsulich/build/<target>/<profile>/` sang `src/main/jniLibs/<abi>/`. Việc này
-   rẻ và không phụ thuộc cargokit, nhưng mất phần cargokit lo giúp (chọn target, cài target, cache).
+Cổng này chạy trong một giây, còn `scripts/check-apk-has-core.sh` chỉ trả lời sau một lượt dựng APK
+(khoảng 25 phút) - nên cả hai đều cần, và cổng APK vẫn là cổng cuối vì nó đọc chính tệp sẽ phát hành.
+
+Lưu ý `libname` ở `build.gradle` **không** quyết định tên tệp: cargokit chỉ dùng nó để đặt tên task
+Gradle (`plugin.gradle` dòng 156). Nó không phải chỗ sửa được lỗi này.
+
+### 11.5b. ABI nào phải có lõi: mốc là `libflutter.so`
+
+Danh sách thư mục trong `lib/` của APK **không** phải danh sách ABI mà app chạy được. Nó là hợp của
+hai thứ: các ABI bản dựng nhằm tới, và các ABI mà AAR của gói Flutter bên thứ ba ship sẵn
+(`libdartjni.so` của `jni`, `libdatastore_shared_counter.so` của `shared_preferences` đều có đủ bốn
+ABI dù bản dựng xin ABI nào). Hai tập này lệch nhau theo cả hai chiều, đo được ngay trong một ngày:
+
+| Lượt dựng 11/12/2026 | `lib/` trong APK | Có `libflutter.so` | cargokit dựng |
+| --- | --- | --- | --- |
+| Lượt đầu (16:00) | arm64-v8a, armeabi-v7a, x86_64 | **chỉ** arm64-v8a | arm64, x86, x64 |
+| Sau khi sửa (20:27) | arm64-v8a, armeabi-v7a, x86_64 | cả ba | arm64, **armv7**, x86, x64 |
+
+Ở lượt đầu, `lib/armeabi-v7a/` chỉ chứa thư viện của gói bên thứ ba; không có engine Flutter nên
+máy armeabi-v7a **không chạy được** app đó, và cargokit cũng không dựng target ấy. Ở lượt sau,
+cargokit dựng cả x86 nhưng Gradle không đóng `lib/x86/` vào APK - tức `jniLibs/` cũng không phải
+danh sách ABI của APK.
+
+Vì vậy `scripts/check-apk-has-core.sh` lấy `libflutter.so` làm mốc: ABI nào có engine thì app chạy
+được ở ABI đó, và ABI nào app chạy được thì `MUST` có lõi lịch. ABI còn lại được in ở mức LƯU Ý kèm
+lý do chứ không làm cổng đỏ - cùng cách mà `scripts/check-android-permissions.sh` xử lý quyền chỉ có
+ở bản debug. Không có ABI nào mang engine thì cổng đỏ: bản dựng đó hỏng.
+
+Nếu đòi lõi ở mọi thư mục trong `lib/` thì mỗi lần dựng hẹp ABI (`--target-platform`, vòng lặp phát
+triển trên một máy cụ thể) cổng sẽ đỏ ở một ABI mà app vốn không chạy được, và cách duy nhất làm nó
+xanh là dựng lõi cho một kiến trúc không ai dùng tới. Đó là cổng đỏ sai, thứ sẽ dạy người ta bỏ qua
+cổng.
+
+Ba nhánh của cổng đều đã thử âm ngày 11/12/2026 bằng APK thật đã gỡ bớt tệp: thiếu lõi ở ABI có
+engine (đỏ), ABI không engine và không lõi (xanh kèm LƯU Ý), và không ABI nào có engine (đỏ).
 
 ### 11.6. Việc còn mở của app
 
-0. **Lõi Rust chưa vào APK** - mục 11.5. Đây là việc chặn mọi việc còn lại của app.
 1. **Chưa chạy trên thiết bị hoặc giả lập thật.** Máy này chưa chấp nhận giấy phép Android SDK
    (việc pháp lý, thuộc chủ dự án) và người dùng chưa thuộc nhóm `kvm` nên không mở được giả lập.
    `LANGUAGE_SELECTION.md` mục 5.4 điểm 2 (`MUST`) đòi ít nhất một lần chạy thật trên Android trước
