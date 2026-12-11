@@ -16,9 +16,15 @@
 //!    của chúng. Không generic, không lifetime, không trait object - để cầu nối
 //!    sinh mã được mà không cần kiểu trung gian.
 //!
+//! Kết quả tuần tự hoá thành JSON ở [`json`]: hai cầu nối (`tsulich-wasm` cho
+//! website, `tsulich-ffi` cho app) dùng chung mô-đun đó, nên hợp đồng dữ liệu
+//! chỉ có một bản sự thật.
+//!
 //! Múi giờ **không** ẩn trong tầng này: tên hàm nói rõ đang dùng quy tắc nào.
 //! Hàm `*_vietnam` dùng [`TimeZoneRule::Vietnam`]; muốn múi giờ khác thì gọi
 //! thẳng [`crate::lunar`].
+
+pub mod json;
 
 use std::panic::{self, AssertUnwindSafe};
 

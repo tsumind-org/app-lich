@@ -1,0 +1,141 @@
+/// Màn cài đặt: hiển thị, và thông tin về ứng dụng.
+///
+/// Không có mục đổi giao diện: giao diện đi theo hệ điều hành
+/// (`PRODUCT_POLICY.md` mục 1). Không có mục tài khoản: sản phẩm không có tài
+/// khoản (ADR-0008).
+library;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/generated/chuoi_tsulich.dart';
+import '../../settings/display_settings.dart';
+import '../../theme/design_tokens.dart';
+import '../../widgets/leave_app_dialog.dart';
+
+/// Màn hình cài đặt.
+class SettingsView extends StatelessWidget {
+  /// Tạo màn cài đặt.
+  const SettingsView({
+    required this.settings,
+    required this.appVersion,
+    super.key,
+  });
+
+  /// Cài đặt hiển thị của người dùng.
+  final DisplaySettings settings;
+
+  /// Phiên bản app, hiện ở mục "Về ứng dụng".
+  final String appVersion;
+
+  @override
+  Widget build(BuildContext context) {
+    final ChuoiTsuLich strings = ChuoiTsuLich.of(context);
+    final ThemeData theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(strings.tabSettings)),
+      body: ListenableBuilder(
+        listenable: settings,
+        builder: (BuildContext context, Widget? child) => ListView(
+          children: <Widget>[
+            _GroupHeader(title: strings.settingsGroupDisplay),
+            SwitchListTile(
+              value: settings.showLunarDay,
+              onChanged: settings.setShowLunarDay,
+              title: Text(strings.settingsShowLunarDay),
+            ),
+            SwitchListTile(
+              value: settings.showHolidayName,
+              onChanged: settings.setShowHolidayName,
+              title: Text(strings.settingsShowHolidayName),
+            ),
+            ListTile(
+              title: Text(strings.settingsWeekStart),
+              subtitle: Text(
+                settings.weekStartsOnMonday
+                    ? strings.weekdayMonday
+                    : strings.weekdaySunday,
+              ),
+              trailing: SegmentedButton<bool>(
+                segments: <ButtonSegment<bool>>[
+                  ButtonSegment<bool>(
+                    value: true,
+                    label: Text(strings.weekdayMonday),
+                  ),
+                  ButtonSegment<bool>(
+                    value: false,
+                    label: Text(strings.weekdaySunday),
+                  ),
+                ],
+                selected: <bool>{settings.weekStartsOnMonday},
+                onSelectionChanged: (Set<bool> chosen) =>
+                    settings.setWeekStartsOnMonday(chosen.first),
+                showSelectedIcon: false,
+              ),
+            ),
+            const Divider(),
+            _GroupHeader(title: strings.settingsGroupAbout),
+            ListTile(
+              title: Text(strings.settingsVersion),
+              subtitle: Text(appVersion),
+            ),
+            ListTile(
+              title: Text(strings.settingsPrivacy),
+              subtitle: Text(strings.settingsPrivacySubtitle),
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () => showLeaveAppDialog(
+                context,
+                address: 'lich.tsumind.com/privacy',
+              ),
+            ),
+            ListTile(
+              title: Text(strings.settingsWebsite),
+              subtitle: const Text('lich.tsumind.com'),
+              trailing: const Icon(Icons.open_in_new, size: 18),
+              onTap: () => showLeaveAppDialog(
+                context,
+                address: 'lich.tsumind.com',
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(Spacing.x4),
+              child: Text(
+                'Thuộc hệ sinh thái TsuMIND. Không quảng cáo, không tài khoản, '
+                'không thu thập dữ liệu.',
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Tiêu đề một nhóm cài đặt.
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.x4,
+        Spacing.x4,
+        Spacing.x4,
+        Spacing.x1,
+      ),
+      child: Text(
+        title.toUpperCase(),
+        style: theme.textTheme.labelSmall?.copyWith(
+          letterSpacing: 0.8,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}

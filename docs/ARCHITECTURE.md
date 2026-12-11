@@ -133,6 +133,7 @@ ngoài** (`TimeZoneRule`) chứ không viết cứng:
 | `lucky_hour` | giờ hoàng đạo | bảng tra của lịch Việt Nam, mục 5.6 |
 | `holiday` | ngày lễ, ngày kỷ niệm, lễ truyền thống | Bộ luật Lao động 2019 điều 112 và lịch in |
 | `api` | biên cho app Flutter và website | mục 5.7 |
+| `api::json` | tuần tự hoá JSON, dùng chung cho hai cầu nối | mục 5.7 |
 
 Dải hỗ trợ: **năm âm 1900-2100**. Ngoài dải trả lỗi tường minh (`CalendarError`), không panic,
 không tính bừa. Crate `#![forbid(unsafe_code)]`, không phụ thuộc crate ngoài, dựng được cho cả
@@ -261,6 +262,18 @@ khoản, không telemetry, không báo lỗi qua mạng, không phông chữ hay
 Khai báo ở `network-egress.json` theo mẫu `templates/network-egress.json`; cổng
 `scripts/check-network-egress.sh` chặn mọi đích đến không khai.
 
+**Một mục `scan_exclude`**: `apps/mobile/rust_builder/cargokit/**`. Lý do: cargokit là **công cụ
+dựng** (nó biên dịch lõi Rust trong lúc Gradle dựng APK), và mã của nó có lời gọi tới
+`sh.rustup.rs` để tự cài Rust khi máy dựng chưa có. Hai địa chỉ đó là đường mạng của **máy dựng**,
+không phải của sản phẩm: không một byte nào của `build_tool/` đi vào APK. Cổng
+`scripts/check-android-permissions.sh` canh phía còn lại - APK không khai quyền `INTERNET` nên app
+không gọi mạng được kể cả khi ai đó thêm mã gọi mạng.
+
+**Chặn sao lưu của hệ điều hành** (ADR-0008 mục 2.2): manifest đặt `allowBackup="false"` và
+`fullBackupContent="false"`; Android 12 trở lên đọc
+`android/app/src/main/res/xml/data_extraction_rules.xml`, loại trừ cả `cloud-backup` và
+`device-transfer` trên mọi domain.
+
 ## 8. Hạn mức 0 đồng (`FREE_TIER_STACK.md` mục 4)
 
 Dự án **chưa thêm dịch vụ nào ngoài** những thứ hệ đã dùng. Trả lời 6 câu cho hạ tầng web:
@@ -373,3 +386,85 @@ LCP và CLS chưa đo bằng Lighthouse trên máy thật (chưa có bản tri�
    ADR-0009 là website trước Android). Hero tạm dùng bản chạy thử tương tác - đúng một trong các
    kiểu hero mà mục 5.1 điểm 2 cho phép. Phase sau P6 `MUST` quay lại bổ sung ảnh/video và ghi vào
    `docs/PLAN.md`.
+
+
+## 11. App Android `apps/mobile`
+
+### 11.1. Lõi đi vào app qua `flutter_rust_bridge`
+
+```
+crates/tsulich-core        (thuật toán, không phụ thuộc gì, forbid unsafe)
+        │  api::json  (hợp đồng JSON, một bản sự thật)
+        ├──────────────────────────────┐
+crates/tsulich-ffi                crates/tsulich-wasm
+  flutter_rust_bridge 2.13.0        wasm-bindgen 0.2.130
+        │  cargokit (rust_builder)         │
+apps/mobile  (Flutter)              apps/web  (Astro)
+```
+
+Ba phiên bản `flutter_rust_bridge` **phải bằng nhau**: crate trong `Cargo.lock`, gói Dart trong
+`apps/mobile/pubspec.yaml`, và công cụ `flutter_rust_bridge_codegen`. Lệch nhau là lỗi **lúc chạy**,
+không phải lúc biên dịch, nên `scripts/build-ffi-bridge.sh` kiểm cả ba trước khi sinh và thoát 4 nếu
+lệch.
+
+Hai nơi là mã sinh ra và `MUST NOT` sửa tay: `crates/tsulich-ffi/src/frb_generated.rs` và
+`apps/mobile/lib/src/rust/`. Sinh lại bằng `./scripts/build-ffi-bridge.sh`.
+
+### 11.2. Ngoại lệ `unsafe` duy nhất của dự án
+
+`LANGUAGE_SELECTION.md` mục 5.2 điểm 3 cho phép `unsafe` **chỉ ở mô-đun FFI riêng**. Mã do
+`flutter_rust_bridge_codegen` sinh ra buộc phải có `unsafe` để đi qua biên C ABI, nên:
+
+- `tsulich-core` và `tsulich-wasm`: `unsafe_code = "forbid"` (lint của workspace).
+- `tsulich-ffi`: hạ xuống `"deny"` ở `Cargo.toml`, và `#[allow(unsafe_code)]` chỉ đặt trên đúng
+  mô-đun `frb_generated`.
+- Cổng chặn nới ranh giới: `crates/tsulich-ffi/tests/khong_unsafe_trong_ma_nguoi_viet.rs` quét mọi
+  tệp `.rs` của crate và trượt nếu thấy `unsafe` hay `allow(unsafe_code)` ngoài tệp sinh ra. Một
+  test thứ hai trượt khi tệp sinh ra **không còn** `unsafe`, để ngoại lệ được gỡ khi không cần nữa.
+
+Quy ước đòi mỗi khối `unsafe` có chú thích `// SAFETY:`. Mã sinh ra không có, và sửa tay thì mất ở
+lần sinh kế tiếp. Phần an toàn được bảo đảm bằng hai thứ khác: biên API của lõi bọc `catch_unwind`
+nên panic không vượt biên FFI, và `flutter_rust_bridge` sinh cả hai phía từ cùng một mô tả nên chữ
+ký Rust và Dart không thể lệch.
+
+### 11.3. Cấu trúc app
+
+| Thư mục | Việc |
+| --- | --- |
+| `lib/models/` | Kiểu dữ liệu đọc từ JSON của lõi |
+| `lib/services/` | `CalendarService` (interface) và `RustCalendarService` (cài đặt qua cầu nối) |
+| `lib/features/calendar/` | Màn lịch tháng: lưới bảy cột, thẻ chi tiết ngày |
+| `lib/features/convert/` | Màn đổi ngày hai chiều |
+| `lib/features/settings/` | Màn cài đặt |
+| `lib/theme/` | `design_tokens.dart` (sinh ra) và `app_theme.dart` |
+| `lib/l10n/` | `app_vi.arb`, một locale duy nhất |
+| `lib/widgets/` | Khung ba trạng thái, modal ra ngoài app |
+| `rust_builder/` | Plugin cargokit dựng lõi Rust lúc build APK. Không phải mã sản phẩm |
+
+Giao diện chỉ biết `CalendarService`, không biết lõi nằm ở thư viện động nào. Nhờ vậy test widget
+chạy được với một bản cài đặt giả (`test/services/fake_calendar_service.dart`) mà không cần nạp thư
+viện Rust - thứ không có trong môi trường test Flutter trên máy chủ.
+
+### 11.4. Quyết định bắt buộc theo bộ quy ước
+
+| Quy ước | Cách làm | Cổng chặn |
+| --- | --- | --- |
+| Tên FFI không trùng từ khoá Dart (`LANGUAGE_SELECTION.md` 5.4.3) | Tên hàm kết thúc bằng `_json`; tham số là `solar_year`, `lunar_leap`... | `crates/tsulich-ffi/tests/ten_an_toan_voi_dart.rs` quét **cả** mã Rust và mã Dart đã sinh |
+| Quyền Android tối thiểu (5.4.4) | Manifest khai **không** quyền nào | `scripts/check-android-permissions.sh` đọc manifest **đã gộp**, danh sách cho phép rỗng |
+| Giao diện theo hệ điều hành (`PRODUCT_POLICY.md` 1) | `themeMode: ThemeMode.system`, không có nút đổi giao diện | Test `app_test.dart` khẳng định không có mục "Giao diện" trong Cài đặt |
+| Chỉ tiếng Việt (ADR-0021) | Một tệp `app_vi.arb`, `locale: Locale('vi')` cố định | Không có tệp ARB nào khác |
+| Không tài khoản (ADR-0008) | Không có mục tài khoản trong Cài đặt | Test `app_test.dart` |
+| Mọi lối ra ngoài app qua modal (`PRODUCT_POLICY.md` 3.9) | `showLeaveAppDialog` nêu rõ địa chỉ | Test `app_test.dart` |
+| Vùng chạm ≥ 48 dp (`ACCESSIBILITY.md`) | `minimumSize: Size(0, 48)` cho nút | Test `design_tokens_test.dart` |
+| Token giao diện không tự đặt màu | Sinh từ `.standards/tokens/design-tokens.json` | `scripts/build-flutter-tokens.py --kiem` + `design_tokens_test.dart` |
+
+### 11.5. Việc còn mở của app
+
+1. **Chưa chạy trên thiết bị hoặc giả lập thật.** Máy này chưa chấp nhận giấy phép Android SDK
+   (việc pháp lý, thuộc chủ dự án) và người dùng chưa thuộc nhóm `kvm` nên không mở được giả lập.
+   `LANGUAGE_SELECTION.md` mục 5.4 điểm 2 (`MUST`) đòi ít nhất một lần chạy thật trên Android trước
+   khi qua bước Android; đó là Phase P8.
+2. **Màn ngày, tuần, năm; widget màn hình chính; nhắc việc** thuộc Phase P6.
+3. **Khoá ký phát hành** thuộc Phase P9; bản release hiện ký bằng khoá debug và `MUST NOT` phát hành.
+4. **Ngân sách khởi động nguội ≤ 1,5 giây và APK ≤ 25 MB mỗi ABI** chưa đo được vì chưa chạy thiết
+   bị thật. Đo ở P8.

@@ -5,11 +5,11 @@
 //! `lowerCamelCase` của Dart. Nên phải kiểm **cả hai dạng** của mỗi tên
 //! (`LANGUAGE_SELECTION.md` mục 5.4 điểm 3).
 //!
-//! Test đọc thẳng mã nguồn `src/api.rs` thay vì nhận một danh sách tên chép tay:
+//! Test đọc thẳng mã nguồn `src/api/mod.rs` thay vì nhận một danh sách tên chép tay:
 //! thêm một hàm hay một trường mới là test tự thấy, không cần ai nhớ cập nhật.
 
 /// Mã nguồn của biên API, nạp lúc biên dịch.
-const API_SOURCE: &str = include_str!("../src/api.rs");
+const API_SOURCE: &str = include_str!("../src/api/mod.rs");
 
 /// Từ khoá và định danh có sẵn của Dart 3.
 ///

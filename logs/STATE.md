@@ -5,20 +5,30 @@
 
 > Rà sâu gần nhất: chưa có (repo chưa lên GitHub, xem P3).
 
-- [ ] **P5** App Flutter, khung + màn lịch tháng.
+- [ ] **P6** App: màn ngày/tuần/năm, widget màn hình chính, nhắc việc tại chỗ.
+- [ ] **P7** Tài sản nhận diện: logo, favicon, icon, phông tự lưu trữ, lớp bản sắc màu.
 
-👤 **Chờ chủ dự án** (không chặn P4, P5): chạy khối lệnh ở phiếu `BG-TM4VX` mục 2.1 để tạo repo,
-đẩy `main`, bật giám sát và áp ruleset; chọn hướng cho điểm chặn ADR-0011 (khuyên dùng hướng 1:
-cấp token cho tài khoản `tsumind-tsudev`).
+👤 **Chờ chủ dự án** (không chặn P6, P7):
+1. Phiếu `BG-TM4VX` mục 2.1 - tạo repo GitHub, đẩy `main`, bật giám sát, áp ruleset; chọn hướng cho
+   điểm chặn ADR-0011 (khuyên dùng hướng 1: cấp token cho tài khoản `tsumind-tsudev`).
+2. Phiếu `BG-TW5JK` mục 2 - duyệt giấy phép Android SDK (`flutter doctor --android-licenses`) và
+   thêm tài khoản vào nhóm `kvm` (`sudo usermod -aG kvm "$USER"`) để mở được giả lập Android.
 
 ## Đang thực hiện
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P5 app Flutter | agent-tsulich | 04:00 11/12/2026 |
+| P6 app: màn ngày, tuần, năm | agent-tsulich | 15:35 11/12/2026 |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 11/12/2026 - **P5 dựng xong**: app Android `apps/mobile` (Flutter 3.50.2), khung ba tab, màn lịch
+  tháng, màn đổi ngày, màn cài đặt, một locale `vi`. Cầu nối `flutter_rust_bridge`
+  (`crates/tsulich-ffi`) và phần tuần tự hoá JSON gom về lõi (`api::json`) nên app và website dùng
+  đúng một hợp đồng. `flutter analyze --fatal-infos` **sạch**, **35 test** Flutter xanh, **116 test**
+  Rust xanh. Bốn cổng kiểm mới, cả bốn đã thử âm. Phiếu `BG-TW5JK`.
+  **Còn mở**: chạy thật trên Android (chờ chủ dự án duyệt giấy phép SDK + quyền `kvm`), đo ngân sách
+  khởi động và kích thước APK (P8).
 - 11/12/2026 - **P4 dựng xong**: website `lich.tsumind.com` (`apps/web`, Astro 7.5.0 +
   TypeScript `strict`), 6 trang, lịch tháng dựng sẵn thành HTML tĩnh; cầu nối WebAssembly
   `crates/tsulich-wasm` + hai script dựng ghim checksum công cụ. **JavaScript ban đầu 2,0 KB gzip**
@@ -50,6 +60,23 @@ cấp token cho tài khoản `tsumind-tsudev`).
   Hai commit tách riêng `.standards/` theo `SYNC.md` mục 3.2. Phiếu `BG-T6EW2`.
 
 ## Quyết định quan trọng
+
+- 11/12/2026 - **Phần tuần tự hoá JSON gom vào lõi** (`tsulich_core::api::json`) thay vì để mỗi cầu
+  nối tự cài đặt. Lý do: `TESTING_QUALITY.md` mục 7 (hàm dùng ở hai nơi trở lên phải gom lại), và
+  quan trọng hơn: một bản sự thật thì app và website không thể lệch hợp đồng dữ liệu.
+- 11/12/2026 - **Cầu nối FFI trả JSON dạng chuỗi** thay vì để `flutter_rust_bridge` dựng kiểu Dart
+  từ `struct` Rust. Lý do: biên phẳng và bất biến, thêm một trường vào lõi chỉ cần sửa mô hình phía
+  Dart chứ không phải sinh lại cầu nối ở cả hai phía.
+- 11/12/2026 - **`crates/tsulich-ffi` hạ `unsafe_code` từ `forbid` xuống `deny`**, và `#[allow]` chỉ
+  đặt trên mô-đun mã sinh ra. Lý do: `forbid` không cho `#[allow]` ở bất kỳ đâu, mà mã của
+  `flutter_rust_bridge_codegen` buộc phải có `unsafe` để qua biên C ABI. Ranh giới được giữ bằng
+  cổng `tests/khong_unsafe_trong_ma_nguoi_viet.rs`. Chi tiết `docs/ARCHITECTURE.md` mục 11.2.
+- 11/12/2026 - **Chưa dùng gói `tsumind_ui` của hệ.** Lý do: gói đó hiện chủ yếu là huy hiệu Pro,
+  mục tài khoản và kiểm quyền lợi JWS - ba thứ TsuLich không có (ADR-0030 không bán gì, ADR-0008
+  không tài khoản); thêm vào là thêm 4 phụ thuộc mật mã mà không dùng dòng nào. Đã ghi thành dòng
+  P6b trong `docs/PLAN.md` để cân nhắc lại khi app có đủ màn.
+- 11/12/2026 - **Không dùng gói `package_info_plus`** chỉ để lấy chuỗi phiên bản; dùng một hằng
+  trong `main.dart` kèm cổng kiểm khớp `pubspec.yaml`. Lý do: `PRODUCT_POLICY.md` mục 5.1 điểm 6.
 
 - 11/12/2026 - **Hero của website là bản chạy thử tương tác**, không phải ảnh chụp app. Lý do: thứ
   tự ADR-0009 là website trước Android nên ở P4 chưa có app để chụp; "bản chạy thử tương tác" là

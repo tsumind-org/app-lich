@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Chặn mọi đường sao lưu và chuyển dữ liệu của hệ điều hành (ADR-0008 mục 2.2:
+  `MUST NOT` bật sao lưu đám mây của hệ điều hành cho dữ liệu app).
+
+  `cloud-backup` là Google Drive backup; `device-transfer` là luồng chuyển sang
+  máy mới. Cả hai đều đưa dữ liệu ra khỏi thiết bị, nên cả hai đều loại trừ toàn
+  bộ. Người dùng muốn mang dữ liệu sang máy khác thì tự xuất tệp (mục 2.2, phần
+  "Hành động người dùng tự làm").
+
+  Tệp này áp cho Android 12 trở lên; `allowBackup="false"` và
+  `fullBackupContent="false"` ở manifest lo các bản cũ hơn.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="root" />
+        <exclude domain="file" />
+        <exclude domain="database" />
+        <exclude domain="sharedpref" />
+        <exclude domain="external" />
+    </device-transfer>
+</data-extraction-rules>

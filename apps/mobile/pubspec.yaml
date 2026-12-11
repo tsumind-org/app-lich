@@ -1,0 +1,36 @@
+name: tsulich
+description: Lịch Việt âm dương xem được khi không có mạng, dữ liệu chỉ ở thiết bị.
+publish_to: none
+
+# versionName + versionCode của Android. Tăng theo `VERSIONING.md`.
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.2
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  # Cầu nối sang lõi Rust. Phiên bản PHẢI khớp crate `flutter_rust_bridge`
+  # trong Cargo.lock, nếu không mã sinh ra và thư viện động không hiểu nhau.
+  flutter_rust_bridge: 2.13.0
+  # Material là gói riêng của flutter.dev từ Flutter 3.50, không còn trong SDK.
+  material_ui: ^1.13.0
+  # Plugin cục bộ do cargokit dựng: nó biên dịch `crates/tsulich-ffi` cho từng
+  # ABI Android rồi gói thư viện động vào APK.
+  rust_lib_tsulich:
+    path: rust_builder
+  # Cài đặt người dùng (D1): chỉ trong thiết bị, không đồng bộ (ADR-0008).
+  shared_preferences: ^2.5.3
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  generate: true

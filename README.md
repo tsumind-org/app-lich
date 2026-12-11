@@ -24,7 +24,7 @@ Lõi lịch và website đã chạy được; app Android đang làm. Phạm vi 
 
 ## Yêu cầu hệ thống
 
-- Android: đang xác định phiên bản tối thiểu ở Phase P5
+- Android: **7.0** trở lên (`minSdk 24`)
 - Website: trình duyệt hỗ trợ WebAssembly
 
 ## Cài đặt
@@ -50,6 +50,15 @@ cargo run --release -p tsulich-core --example panic_qua_bien_api   # lớp chặ
 
 cd apps/web && npm ci && npm run build   # website (tự dựng lõi sang WebAssembly)
 npm run typecheck && npm run check:budget
+
+cd apps/mobile && flutter pub get        # app Android
+flutter analyze --fatal-infos && flutter test
+```
+
+Đổi biên FFI (`crates/tsulich-ffi/src/api/`) thì `MUST` sinh lại cầu nối:
+
+```bash
+./scripts/build-ffi-bridge.sh
 ```
 
 Thay đổi chạm `crates/tsulich-core` `MUST` chạy lại trọn bộ dữ liệu đối chiếu 1900-2100 và

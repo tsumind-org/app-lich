@@ -8,5 +8,7 @@
   "allow_open_in_browser": ["lich.tsumind.com", "tsumind.com"],
   "exceptions": [],
   "os_components": [],
-  "scan_exclude": []
+  "scan_exclude": [
+    "apps/mobile/rust_builder/cargokit/**"
+  ]
 }

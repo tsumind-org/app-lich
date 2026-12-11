@@ -1,0 +1,26 @@
+name: rust_lib_tsulich
+description: Dựng lõi Rust của TsuLich cho app Flutter (cargokit của flutter_rust_bridge).
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.14.2
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  plugin_platform_interface: ^2.1.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      # CHỈ Android. ADR-0009 mục 2.4: Linux, macOS, iOS đã dừng từ 02/12/2026
+      # nên không dựng, không khai ở đây. Thư mục ios/, macos/, linux/, windows/
+      # mà cargokit sinh ra đã được gỡ.
+      android:
+        ffiPlugin: true

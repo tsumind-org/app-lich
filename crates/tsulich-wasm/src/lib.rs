@@ -11,7 +11,7 @@
 
 #![forbid(unsafe_code)]
 
-use tsulich_core::api::{self, CalendarDay};
+use tsulich_core::api::{self, json};
 use wasm_bindgen::prelude::wasm_bindgen;
 
 /// Thông tin một ngày, dạng JSON.
@@ -21,7 +21,7 @@ use wasm_bindgen::prelude::wasm_bindgen;
 #[wasm_bindgen(js_name = dayInfo)]
 pub fn day_info(solar_year: i32, solar_month: u32, solar_day: u32) -> Result<String, String> {
     api::day_info_vietnam(solar_year, solar_month, solar_day)
-        .map(|ngay| day_to_json(&ngay))
+        .map(|ngay| json::calendar_day(&ngay))
         .map_err(|loi| loi.to_string())
 }
 
@@ -29,14 +29,7 @@ pub fn day_info(solar_year: i32, solar_month: u32, solar_day: u32) -> Result<Str
 #[wasm_bindgen(js_name = monthInfo)]
 pub fn month_info(solar_year: i32, solar_month: u32) -> Result<String, String> {
     api::month_info_vietnam(solar_year, solar_month)
-        .map(|cac_ngay| {
-            let than = cac_ngay
-                .iter()
-                .map(day_to_json)
-                .collect::<Vec<String>>()
-                .join(",");
-            format!("[{than}]")
-        })
+        .map(|cac_ngay| json::calendar_days(&cac_ngay))
         .map_err(|loi| loi.to_string())
 }
 
@@ -49,12 +42,7 @@ pub fn lunar_to_solar(
     lunar_leap: bool,
 ) -> Result<String, String> {
     api::lunar_to_solar_vietnam(lunar_year, lunar_month, lunar_day, lunar_leap)
-        .map(|ngay| {
-            format!(
-                r#"{{"year":{},"month":{},"day":{}}}"#,
-                ngay.solar_year, ngay.solar_month, ngay.solar_day
-            )
-        })
+        .map(json::solar_day)
         .map_err(|loi| loi.to_string())
 }
 
@@ -62,18 +50,7 @@ pub fn lunar_to_solar(
 #[wasm_bindgen(js_name = lunarYearInfo)]
 pub fn lunar_year_info(lunar_year: i32) -> Result<String, String> {
     api::lunar_year_info_vietnam(lunar_year)
-        .map(|nam| {
-            format!(
-                r#"{{"lunarYear":{},"leapMonth":{},"monthCount":{},"dayCount":{},"newYear":{{"year":{},"month":{},"day":{}}}}}"#,
-                nam.lunar_year,
-                nam.leap_month,
-                nam.month_count,
-                nam.day_count,
-                nam.new_year_day.solar_year,
-                nam.new_year_day.solar_month,
-                nam.new_year_day.solar_day
-            )
-        })
+        .map(json::lunar_year_summary)
         .map_err(|loi| loi.to_string())
 }
 
@@ -81,23 +58,7 @@ pub fn lunar_year_info(lunar_year: i32) -> Result<String, String> {
 #[wasm_bindgen(js_name = solarTermDays)]
 pub fn solar_term_days(solar_year: i32) -> Result<String, String> {
     api::solar_term_days_vietnam(solar_year)
-        .map(|cac_tiet| {
-            let than = cac_tiet
-                .iter()
-                .map(|tiet| {
-                    format!(
-                        r#"{{"name":{},"major":{},"day":{{"year":{},"month":{},"day":{}}}}}"#,
-                        json_string(&tiet.term_name),
-                        tiet.major_term,
-                        tiet.start_day.solar_year,
-                        tiet.start_day.solar_month,
-                        tiet.start_day.solar_day
-                    )
-                })
-                .collect::<Vec<String>>()
-                .join(",");
-            format!("[{than}]")
-        })
+        .map(|cac_tiet| json::solar_term_days(&cac_tiet))
         .map_err(|loi| loi.to_string())
 }
 
@@ -105,82 +66,13 @@ pub fn solar_term_days(solar_year: i32) -> Result<String, String> {
 #[wasm_bindgen(js_name = supportedYears)]
 #[must_use]
 pub fn supported_years() -> String {
-    let dai = api::supported_years();
-    format!(
-        r#"{{"minYear":{},"maxYear":{}}}"#,
-        dai.min_year, dai.max_year
-    )
-}
-
-/// Đổi một ngày sang JSON.
-fn day_to_json(ngay: &CalendarDay) -> String {
-    format!(
-        concat!(
-            r#"{{"solarYear":{},"solarMonth":{},"solarDay":{},"#,
-            r#""lunarYear":{},"lunarMonth":{},"lunarDay":{},"lunarLeap":{},"#,
-            r#""lunarMonthDayCount":{},"weekday":{},"yearStemBranch":{},"#,
-            r#""monthStemBranch":{},"dayStemBranch":{},"solarTerm":{},"#,
-            r#""solarTermStartsToday":{},"luckyHours":{},"holidays":{},"publicHoliday":{}}}"#
-        ),
-        ngay.solar_year,
-        ngay.solar_month,
-        ngay.solar_day,
-        ngay.lunar_year,
-        ngay.lunar_month,
-        ngay.lunar_day,
-        ngay.lunar_leap,
-        ngay.lunar_month_day_count,
-        json_string(&ngay.weekday_name),
-        json_string(&ngay.year_stem_branch),
-        json_string(&ngay.month_stem_branch),
-        json_string(&ngay.day_stem_branch),
-        json_string(&ngay.solar_term_name),
-        ngay.solar_term_starts_today,
-        json_array(&ngay.lucky_hour_names),
-        json_array(&ngay.holiday_names),
-        ngay.public_holiday
-    )
-}
-
-/// Đóng gói một chuỗi thành chuỗi JSON đã thoát ký tự.
-///
-/// Tên lễ và tên can chi là dữ liệu hằng trong lõi nên không chứa ký tự lạ,
-/// nhưng vẫn thoát đầy đủ: một ngày nào đó bảng dữ liệu sẽ có dấu ngoặc kép.
-fn json_string(gia_tri: &str) -> String {
-    let mut ket_qua = String::with_capacity(gia_tri.len() + 2);
-    ket_qua.push('"');
-
-    for ky_tu in gia_tri.chars() {
-        match ky_tu {
-            '"' => ket_qua.push_str("\\\""),
-            '\\' => ket_qua.push_str("\\\\"),
-            '\n' => ket_qua.push_str("\\n"),
-            '\r' => ket_qua.push_str("\\r"),
-            '\t' => ket_qua.push_str("\\t"),
-            c if c < ' ' => ket_qua.push_str(&format!("\\u{:04x}", c as u32)),
-            c => ket_qua.push(c),
-        }
-    }
-
-    ket_qua.push('"');
-    ket_qua
-}
-
-/// Đóng gói danh sách chuỗi thành mảng JSON.
-fn json_array(cac_gia_tri: &[String]) -> String {
-    let than = cac_gia_tri
-        .iter()
-        .map(|gia_tri| json_string(gia_tri))
-        .collect::<Vec<String>>()
-        .join(",");
-    format!("[{than}]")
+    json::supported_years(api::supported_years())
 }
 
 #[cfg(test)]
 mod tests {
     use super::{
-        day_info, json_string, lunar_to_solar, lunar_year_info, month_info, solar_term_days,
-        supported_years,
+        day_info, lunar_to_solar, lunar_year_info, month_info, solar_term_days, supported_years,
     };
 
     #[test]
@@ -231,13 +123,5 @@ mod tests {
         assert!(json.contains("Lập xuân"));
 
         assert_eq!(supported_years(), r#"{"minYear":1900,"maxYear":2100}"#);
-    }
-
-    #[test]
-    fn thoat_ky_tu_dac_biet_trong_json() {
-        assert_eq!(json_string("a\"b"), r#""a\"b""#);
-        assert_eq!(json_string("a\\b"), r#""a\\b""#);
-        assert_eq!(json_string("dòng\nmới"), r#""dòng\nmới""#);
-        assert_eq!(json_string("Tết"), r#""Tết""#);
     }
 }

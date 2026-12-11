@@ -1,0 +1,8 @@
+# Sinh lớp chuỗi từ tệp ARB. Một locale `vi` duy nhất theo ADR-0021: sản phẩm
+# chỉ làm tiếng Việt, không dò ngôn ngữ hệ thống, không có tệp `en`.
+arb-dir: lib/l10n
+template-arb-file: app_vi.arb
+output-dir: lib/l10n/generated
+output-localization-file: chuoi_tsulich.dart
+output-class: ChuoiTsuLich
+nullable-getter: false

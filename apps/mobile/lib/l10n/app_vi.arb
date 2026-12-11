@@ -1,0 +1,249 @@
+{
+  "@@locale": "vi",
+  "appName": "TsuLich",
+  "@appName": {
+    "description": "Tên ứng dụng, hiện ở thanh tiêu đề và trình chuyển ứng dụng"
+  },
+  "tabMonth": "Lịch tháng",
+  "@tabMonth": {
+    "description": "Nhãn tab lịch tháng"
+  },
+  "tabConvert": "Đổi ngày",
+  "@tabConvert": {
+    "description": "Nhãn tab đổi ngày âm dương"
+  },
+  "tabSettings": "Cài đặt",
+  "@tabSettings": {
+    "description": "Nhãn tab cài đặt"
+  },
+  "goToToday": "Về hôm nay",
+  "@goToToday": {
+    "description": "Nút đưa lịch về tháng hiện tại"
+  },
+  "previousMonth": "Tháng trước",
+  "@previousMonth": {
+    "description": "Nhãn đọc màn hình cho nút lùi một tháng"
+  },
+  "nextMonth": "Tháng sau",
+  "@nextMonth": {
+    "description": "Nhãn đọc màn hình cho nút tiến một tháng"
+  },
+  "monthTitle": "Tháng {month} năm {year}",
+  "@monthTitle": {
+    "description": "Tiêu đề tháng dương lịch",
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "lunarDateFull": "{day} tháng {month}{leap} năm {stemBranch}",
+  "@lunarDateFull": {
+    "description": "Mô tả đầy đủ một ngày âm lịch",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "month": {
+        "type": "int"
+      },
+      "leap": {
+        "type": "String"
+      },
+      "stemBranch": {
+        "type": "String"
+      }
+    }
+  },
+  "lunarDayEarly": "Mùng {day}",
+  "@lunarDayEarly": {
+    "description": "Cách gọi ngày âm từ 1 đến 10",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "lunarDayLate": "Ngày {day}",
+  "@lunarDayLate": {
+    "description": "Cách gọi ngày âm từ 11 trở lên",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "leapSuffix": " nhuận",
+  "@leapSuffix": {
+    "description": "Hậu tố đánh dấu tháng nhuận, có khoảng trắng ở đầu"
+  },
+  "labelDayStemBranch": "Ngày",
+  "@labelDayStemBranch": {
+    "description": "Nhãn dòng can chi của ngày"
+  },
+  "labelMonthStemBranch": "Tháng",
+  "@labelMonthStemBranch": {
+    "description": "Nhãn dòng can chi của tháng"
+  },
+  "labelYearStemBranch": "Năm",
+  "@labelYearStemBranch": {
+    "description": "Nhãn dòng can chi của năm"
+  },
+  "labelSolarTerm": "Tiết khí",
+  "@labelSolarTerm": {
+    "description": "Nhãn dòng tiết khí"
+  },
+  "labelLuckyHours": "Giờ hoàng đạo",
+  "@labelLuckyHours": {
+    "description": "Nhãn khối sáu giờ hoàng đạo"
+  },
+  "labelHolidays": "Ngày lễ",
+  "@labelHolidays": {
+    "description": "Nhãn khối ngày lễ"
+  },
+  "noHolidays": "Không có dịp lễ nào",
+  "@noHolidays": {
+    "description": "Hiện khi ngày đang chọn không có lễ"
+  },
+  "publicHolidayTag": "Ngày nghỉ lễ",
+  "@publicHolidayTag": {
+    "description": "Thẻ đánh dấu ngày nghỉ theo Bộ luật Lao động"
+  },
+  "solarToLunarTitle": "Dương sang âm",
+  "@solarToLunarTitle": {
+    "description": "Tiêu đề khối đổi ngày dương sang âm"
+  },
+  "lunarToSolarTitle": "Âm sang dương",
+  "@lunarToSolarTitle": {
+    "description": "Tiêu đề khối đổi ngày âm sang dương"
+  },
+  "fieldDay": "Ngày",
+  "@fieldDay": {
+    "description": "Nhãn ô nhập ngày"
+  },
+  "fieldMonth": "Tháng",
+  "@fieldMonth": {
+    "description": "Nhãn ô nhập tháng"
+  },
+  "fieldYear": "Năm",
+  "@fieldYear": {
+    "description": "Nhãn ô nhập năm"
+  },
+  "fieldLeapMonth": "Tháng nhuận",
+  "@fieldLeapMonth": {
+    "description": "Nhãn hộp chọn tháng nhuận"
+  },
+  "buttonConvert": "Đổi ngày",
+  "@buttonConvert": {
+    "description": "Nút thực hiện phép đổi ngày"
+  },
+  "buttonPickDate": "Chọn ngày trên lịch",
+  "@buttonPickDate": {
+    "description": "Nút mở bộ chọn ngày"
+  },
+  "errorMissingInput": "Nhập đủ ngày, tháng, năm bằng số.",
+  "@errorMissingInput": {
+    "description": "Lỗi khi người dùng bỏ trống ô nhập"
+  },
+  "errorCannotConvert": "Không đổi được ngày này.",
+  "@errorCannotConvert": {
+    "description": "Lỗi chung khi lõi lịch không trả kết quả"
+  },
+  "supportedRange": "Lõi lịch tính được từ năm {from} đến năm {to}.",
+  "@supportedRange": {
+    "description": "Nói rõ dải năm hỗ trợ",
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsGroupDisplay": "Hiển thị",
+  "@settingsGroupDisplay": {
+    "description": "Tiêu đề nhóm cài đặt hiển thị"
+  },
+  "settingsShowLunarDay": "Hiện ngày âm trong ô lịch",
+  "@settingsShowLunarDay": {
+    "description": "Bật tắt chữ ngày âm nhỏ trong mỗi ô"
+  },
+  "settingsShowHolidayName": "Hiện tên ngày lễ trong ô lịch",
+  "@settingsShowHolidayName": {
+    "description": "Bật tắt tên lễ trong mỗi ô"
+  },
+  "settingsWeekStart": "Tuần bắt đầu từ",
+  "@settingsWeekStart": {
+    "description": "Chọn thứ hai hay chủ nhật là cột đầu"
+  },
+  "weekdayMonday": "Thứ hai",
+  "@weekdayMonday": {
+    "description": "Tên thứ hai"
+  },
+  "weekdaySunday": "Chủ nhật",
+  "@weekdaySunday": {
+    "description": "Tên chủ nhật"
+  },
+  "settingsGroupAbout": "Về ứng dụng",
+  "@settingsGroupAbout": {
+    "description": "Tiêu đề nhóm thông tin ứng dụng"
+  },
+  "settingsVersion": "Phiên bản",
+  "@settingsVersion": {
+    "description": "Nhãn dòng phiên bản"
+  },
+  "settingsPrivacy": "Quyền riêng tư",
+  "@settingsPrivacy": {
+    "description": "Nhãn dòng mở chính sách quyền riêng tư"
+  },
+  "settingsPrivacySubtitle": "Không tài khoản, không quảng cáo, không thu thập dữ liệu.",
+  "@settingsPrivacySubtitle": {
+    "description": "Mô tả ngắn chính sách quyền riêng tư"
+  },
+  "settingsWebsite": "Trang web sản phẩm",
+  "@settingsWebsite": {
+    "description": "Nhãn dòng mở website"
+  },
+  "leaveAppTitle": "Mở trình duyệt?",
+  "@leaveAppTitle": {
+    "description": "Tiêu đề modal xác nhận trước khi ra ngoài app"
+  },
+  "leaveAppBody": "Bạn sắp mở {address} trong trình duyệt, ngoài ứng dụng TsuLich.",
+  "@leaveAppBody": {
+    "description": "Nội dung modal xác nhận ra ngoài app",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "buttonCancel": "Huỷ",
+  "@buttonCancel": {
+    "description": "Nút huỷ trong hộp thoại"
+  },
+  "buttonOpen": "Mở",
+  "@buttonOpen": {
+    "description": "Nút xác nhận mở liên kết ngoài"
+  },
+  "calculating": "Đang tính lịch...",
+  "@calculating": {
+    "description": "Hiện khi lõi lịch đang chạy"
+  },
+  "errorCoreLoad": "Không nạp được lõi lịch: {detail}",
+  "@errorCoreLoad": {
+    "description": "Lỗi khi thư viện lõi không nạp được",
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "buttonRetry": "Thử lại",
+  "@buttonRetry": {
+    "description": "Nút chạy lại sau khi lỗi"
+  }
+}

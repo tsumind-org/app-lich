@@ -1,0 +1,45 @@
+[package]
+name = "tsulich-ffi"
+description = "Cầu nối flutter_rust_bridge: đưa lõi lịch TsuLich vào app Flutter."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+# KHÔNG dùng `[lints] workspace = true` ở crate này. Lý do: gốc workspace đặt
+# `unsafe_code = "forbid"`, mà `forbid` không cho phép `#[allow]` ở bất kỳ đâu -
+# kể cả cho mã do `flutter_rust_bridge_codegen` sinh ra, thứ buộc phải có
+# `unsafe` để đi qua biên C ABI.
+#
+# Ở đây hạ xuống `deny` để ngoại lệ chỉ mở cho đúng một mô-đun
+# (`frb_generated`, xem `src/lib.rs`). Mã người viết trong `src/api/` vẫn bị
+# chặn, và cổng `tests/khong_unsafe_trong_ma_nguoi_viet.rs` chứng minh điều đó.
+[lints.rust]
+unsafe_code = "deny"
+missing_docs = "deny"
+# Mã sinh ra khai nhiều `pub` chỉ dùng trong crate; không sửa tay được.
+unreachable_pub = "allow"
+# `frb_expand` là cờ mà `flutter_rust_bridge_codegen` bật lúc quét mã; khai ở đây
+# để `cargo clippy` không coi nó là cờ lạ.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(frb_expand)"] }
+
+[lints.clippy]
+float_cmp = "deny"
+
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+tsulich-core = { path = "../tsulich-core" }
+# Phiên bản PHẢI khớp gói Dart `flutter_rust_bridge` trong
+# apps/mobile/pubspec.yaml, nếu không mã sinh ra và thư viện động không hiểu nhau.
+flutter_rust_bridge = "=2.13.0"
+
+[dev-dependencies]
+# Chỉ để test hợp đồng JSON của hai cầu nối giống nhau; không vào bản phát hành.
+tsulich-wasm = { path = "../tsulich-wasm" }

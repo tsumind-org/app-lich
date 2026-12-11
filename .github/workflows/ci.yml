@@ -118,3 +118,65 @@ jobs:
       - name: Ảnh Open Graph đúng cỡ
         working-directory: apps/web
         run: node scripts/kiem-og-image.mjs
+
+  flutter:
+    name: App Flutter - phân tích và test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Cache Gradle của `setup-java` (TESTING_QUALITY.md mục 6.1): không cache
+      # thì runner tải lại toàn bộ plugin Gradle mỗi lượt và dễ bị Maven Central
+      # trả 429, lộ ra thành lỗi khó hiểu về `dev.flutter.flutter-plugin-loader`.
+      - name: JDK 21 (Temurin) + cache Gradle
+        uses: actions/setup-java@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            apps/mobile/android/**/*.gradle*
+            apps/mobile/android/gradle.properties
+            apps/mobile/android/gradle/wrapper/gradle-wrapper.properties
+            apps/mobile/pubspec.lock
+
+      - name: Flutter (phiên bản ghim ở apps/mobile/pubspec.yaml)
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Bộ công cụ Rust (lõi đi vào app qua flutter_rust_bridge)
+        run: rustup show
+
+      - name: Cài phụ thuộc Dart
+        working-directory: apps/mobile
+        run: flutter pub get
+
+      # Token giao diện là mã sinh ra từ .standards/tokens; bước này bắt trường
+      # hợp tệp đã commit trôi khỏi nguồn.
+      - name: Token giao diện khớp bộ quy ước
+        run: python3 scripts/build-flutter-tokens.py --kiem
+
+      - name: Chuỗi hiển thị sinh lại được từ tệp ARB
+        working-directory: apps/mobile
+        run: flutter gen-l10n
+
+      - name: Phân tích (cảnh báo và info đều chặn)
+        working-directory: apps/mobile
+        run: flutter analyze --fatal-infos
+
+      - name: Test
+        working-directory: apps/mobile
+        run: flutter test
+
+      # Rà quyền trên manifest ĐÃ GỘP, không phải tệp nguồn: plugin Flutter có
+      # thể tự chèn quyền (LANGUAGE_SELECTION.md mục 5.4 điểm 4).
+      - name: Dựng APK debug
+        working-directory: apps/mobile
+        run: flutter build apk --debug
+
+      - name: Quyền Android đúng như đã khai
+        run: ./scripts/check-android-permissions.sh
