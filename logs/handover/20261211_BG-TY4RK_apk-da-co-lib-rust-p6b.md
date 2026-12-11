@@ -4,7 +4,7 @@
 - **Từ**: agent-tsulich (phiên P6b) - **Đến**: phiên sau
 - **Thời điểm**: 21:05 11/12/2026
 - **Trạng thái**: HOÀN THÀNH
-- **Nhánh git**: `fix/p6b-loi-rust-vao-apk` (ba commit, chưa gộp vào `main`)
+- **Nhánh git**: `fix/p6b-loi-rust-vao-apk`, đã gộp fast-forward vào `main` (bốn commit)
 
 Phiếu này đóng việc đỏ ở `BG-TX8MP` mục 2.
 
