@@ -158,7 +158,7 @@ cd apps/mobile && flutter clean && cd ../.. && cargo clean
 
 Xem bảng ở mục 1.
 
-## 9. Kết quả xử lý (phiên P6b điền, 21:08 11/12/2026)
+## 9. Kết quả xử lý (phiên sửa lỗi APK điền, 21:08 11/12/2026)
 
 Lỗi ở mục 2 **đã sửa**, `./scripts/check-apk-has-core.sh` xanh. Phiếu xử lý: `BG-TY4RK`.
 

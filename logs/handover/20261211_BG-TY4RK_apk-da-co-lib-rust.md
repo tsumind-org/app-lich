@@ -1,7 +1,7 @@
 # PHIẾU BÀN GIAO - lõi Rust đã vào APK, nguyên nhân là tên gói có gạch ngang
 
 - **Mã phiếu**: BG-TY4RK (mã tạm, máy này chưa có sổ phiếu)
-- **Từ**: agent-tsulich (phiên P6b) - **Đến**: phiên sau
+- **Từ**: agent-tsulich (phiên sửa lỗi lõi không vào APK) - **Đến**: phiên sau
 - **Thời điểm**: 21:05 11/12/2026
 - **Trạng thái**: HOÀN THÀNH
 - **Nhánh git**: `fix/p6b-loi-rust-vao-apk`, đã gộp fast-forward vào `main` (bốn commit)
