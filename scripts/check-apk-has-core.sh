@@ -8,9 +8,10 @@
 # `Invalid argument(s): Failed to load dynamic library`. Không có cổng này thì
 # lỗi đó chỉ lộ ra khi chạy trên thiết bị thật.
 #
-# Đo trên máy phát triển 11/12/2026: bản dựng debug có đủ bốn `.so` ở
+# Đo trên máy phát triển 11/12/2026: bản dựng debug có đủ `.so` ở
 # `build/rust_lib_tsulich/build/<target>/debug/` nhưng `jniLibs/` rỗng và APK
-# không có `libtsulich_ffi.so` nào.
+# không có `libtsulich_ffi.so` nào. Nguyên nhân gốc là tên gói Rust có gạch
+# ngang; xem docs/ARCHITECTURE.md mục 11.5 và scripts/check-ffi-lib-name.sh.
 #
 # Cách dùng:
 #   ./scripts/check-apk-has-core.sh                 # tìm APK mới nhất
@@ -65,9 +66,8 @@ fi
 
 echo "APK: $apk"
 
-# Mỗi ABI trong APK phải có thư viện lõi. Lấy danh sách ABI từ chính APK thay vì
-# chép tay: `--target-platform` của Flutter đổi được, và `--split-per-abi` làm
-# mỗi APK chỉ có một ABI.
+# Lấy danh sách ABI từ chính APK thay vì chép tay: `--target-platform` của
+# Flutter đổi được, và `--split-per-abi` làm mỗi APK chỉ có một ABI.
 mapfile -t cac_abi < <(unzip -l "$apk" 2>/dev/null |
   sed -n 's#.* lib/\([^/]*\)/.*#\1#p' | sort -u)
 
@@ -78,8 +78,38 @@ fi
 
 echo "ABI trong APK: ${cac_abi[*]}"
 
-thieu=()
+# Nhưng KHÔNG đòi lõi ở mọi ABI có trong lib/. Lý do đo được ngày 11/12/2026:
+# AAR của gói Flutter bên thứ ba (`libdartjni.so` của `jni`,
+# `libdatastore_shared_counter.so` của `shared_preferences`) ship sẵn nhiều ABI,
+# nên bản dựng debug chỉ nhằm `arm64-v8a` vẫn có thư mục `lib/armeabi-v7a/`.
+# Máy armeabi-v7a không chạy được app đó - engine Flutter không có ở ABI ấy - nên
+# đòi lõi Rust ở đấy là đòi sai, và cargokit cũng không dựng target đó.
+#
+# Mốc phân biệt là `libflutter.so`: ABI nào có engine thì app chạy được ở ABI đó,
+# và ABI nào app chạy được thì `MUST` có lõi lịch.
+mapfile -t abi_chay_duoc < <(unzip -l "$apk" 2>/dev/null |
+  sed -n 's#.* lib/\([^/]*\)/libflutter\.so$#\1#p' | sort -u)
+
+if [[ ${#abi_chay_duoc[@]} -eq 0 ]]; then
+  echo "TRƯỢT: APK không có libflutter.so ở ABI nào - bản dựng hỏng." >&2
+  exit 1
+fi
+
+echo "ABI app chạy được (có libflutter.so): ${abi_chay_duoc[*]}"
+
 for abi in "${cac_abi[@]}"; do
+  thuoc=0
+  for chay in "${abi_chay_duoc[@]}"; do
+    [[ "$abi" == "$chay" ]] && thuoc=1
+  done
+  if [[ $thuoc -eq 0 ]]; then
+    echo "LƯU Ý: $abi chỉ do AAR của gói bên thứ ba mang vào, không có engine" \
+      "Flutter nên app không chạy ở ABI này; không đòi lõi lịch ở đây."
+  fi
+done
+
+thieu=()
+for abi in "${abi_chay_duoc[@]}"; do
   if ! unzip -l "$apk" "lib/$abi/$TEN_THU_VIEN" >/dev/null 2>&1; then
     thieu+=("$abi")
   fi
@@ -96,9 +126,10 @@ if [[ ${#thieu[@]} -gt 0 ]]; then
   echo "     find apps/mobile/build/rust_lib_tsulich/build -name '$TEN_THU_VIEN'" >&2
   echo "  2. jniLibs có được chép không (đây là chỗ đã hỏng ngày 11/12/2026):" >&2
   echo "     find apps/mobile/build/rust_lib_tsulich/jniLibs -type f" >&2
-  echo "  3. libname ở apps/mobile/rust_builder/android/build.gradle khớp tên" >&2
-  echo "     crate ở crates/tsulich-ffi/Cargo.toml (dấu gạch dưới, không gạch ngang)" >&2
+  echo "  3. bốn nơi khai tên thư viện có khớp nhau không - chạy cổng này trước," >&2
+  echo "     nó trả lời trong một giây thay vì một lượt dựng APK:" >&2
+  echo "     ./scripts/check-ffi-lib-name.sh" >&2
   exit 1
 fi
 
-echo "ĐẠT: mọi ABI đều có $TEN_THU_VIEN."
+echo "ĐẠT: mọi ABI app chạy được đều có $TEN_THU_VIEN."
