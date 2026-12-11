@@ -180,3 +180,12 @@ jobs:
 
       - name: Quyền Android đúng như đã khai
         run: ./scripts/check-android-permissions.sh
+
+      # `flutter build apk` thoát 0 ngay cả khi lõi Rust không được chép vào
+      # APK; lúc đó app sập ở lần gọi lõi đầu tiên. Cổng này là chỗ duy nhất
+      # bắt được, vì CI không chạy app trên thiết bị.
+      #
+      # ⚠️ Cổng này ĐANG ĐỎ trên máy phát triển (11/12/2026): cargokit dựng
+      # được bốn `.so` nhưng `jniLibs/` rỗng. Xem phiếu BG-TX8MP mục 2.
+      - name: APK có chứa lõi Rust
+        run: ./scripts/check-apk-has-core.sh

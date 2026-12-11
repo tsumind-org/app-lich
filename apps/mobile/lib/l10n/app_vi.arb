@@ -245,5 +245,128 @@
   "buttonRetry": "Thử lại",
   "@buttonRetry": {
     "description": "Nút chạy lại sau khi lỗi"
+  },
+  "tabDay": "Hôm nay",
+  "@tabDay": {
+    "description": "Nhãn tab màn ngày"
+  },
+  "tabYear": "Năm",
+  "@tabYear": {
+    "description": "Nhãn tab màn năm"
+  },
+  "previousDay": "Ngày trước",
+  "@previousDay": {
+    "description": "Nhãn đọc màn hình cho nút lùi một ngày"
+  },
+  "nextDay": "Ngày sau",
+  "@nextDay": {
+    "description": "Nhãn đọc màn hình cho nút tiến một ngày"
+  },
+  "previousYear": "Năm trước",
+  "@previousYear": {
+    "description": "Nhãn đọc màn hình cho nút lùi một năm"
+  },
+  "nextYear": "Năm sau",
+  "@nextYear": {
+    "description": "Nhãn đọc màn hình cho nút tiến một năm"
+  },
+  "weekTitle": "Tuần {from} - {to}",
+  "@weekTitle": {
+    "description": "Tiêu đề một tuần",
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "yearTitle": "Năm {year}",
+  "@yearTitle": {
+    "description": "Tiêu đề một năm dương lịch",
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "labelLunarYear": "Năm âm lịch",
+  "@labelLunarYear": {
+    "description": "Nhãn khối tóm tắt năm âm"
+  },
+  "labelNewYearDay": "Mùng 1 Tết",
+  "@labelNewYearDay": {
+    "description": "Nhãn dòng ngày mùng 1 Tết"
+  },
+  "labelLeapMonth": "Tháng nhuận",
+  "@labelLeapMonth": {
+    "description": "Nhãn dòng tháng nhuận"
+  },
+  "noLeapMonth": "Năm thường, không có tháng nhuận",
+  "@noLeapMonth": {
+    "description": "Hiện khi năm âm không nhuận"
+  },
+  "leapMonthValue": "Nhuận tháng {month}",
+  "@leapMonthValue": {
+    "description": "Hiện khi năm âm có tháng nhuận",
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "labelDayCount": "Số ngày",
+  "@labelDayCount": {
+    "description": "Nhãn dòng số ngày của năm âm"
+  },
+  "dayCountValue": "{days} ngày, {months} tháng âm",
+  "@dayCountValue": {
+    "description": "Số ngày và số tháng của năm âm",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "labelSolarTerms": "Tiết khí trong năm",
+  "@labelSolarTerms": {
+    "description": "Nhãn khối 24 tiết khí"
+  },
+  "majorTermTag": "Trung khí",
+  "@majorTermTag": {
+    "description": "Thẻ đánh dấu Trung khí"
+  },
+  "labelWeek": "Tuần",
+  "@labelWeek": {
+    "description": "Nhãn dòng tuần"
+  },
+  "solarTermStartsToday": "{term} (bắt đầu hôm nay)",
+  "@solarTermStartsToday": {
+    "description": "Tiết khí bắt đầu đúng ngày đang xem",
+    "placeholders": {
+      "term": {
+        "type": "String"
+      }
+    }
+  },
+  "labelHolidaysInYear": "Ngày lễ trong năm",
+  "@labelHolidaysInYear": {
+    "description": "Nhãn khối ngày lễ của năm"
+  },
+  "shortDate": "{day}/{month}",
+  "@shortDate": {
+    "description": "Ngày tháng dạng ngắn",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
   }
 }

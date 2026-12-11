@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'features/calendar/month_view.dart';
 import 'features/convert/convert_view.dart';
+import 'features/day/day_view.dart';
 import 'features/settings/settings_view.dart';
+import 'features/year/year_view.dart';
 import 'l10n/generated/chuoi_tsulich.dart';
 import 'services/calendar_service.dart';
 import 'settings/display_settings.dart';
@@ -59,7 +61,7 @@ class TsuLichApp extends StatelessWidget {
   }
 }
 
-/// Khung ba tab: lịch tháng, đổi ngày, cài đặt.
+/// Khung năm tab: hôm nay, lịch tháng, năm, đổi ngày, cài đặt.
 class HomeShell extends StatefulWidget {
   /// Tạo khung điều hướng.
   const HomeShell({
@@ -83,30 +85,54 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
-  int _index = 0;
+  /// Mở app vào tab lịch tháng - màn người dùng mở nhiều nhất.
+  static const int _initialIndex = 1;
+
+  int _index = _initialIndex;
+
+  /// Những tab người dùng đã từng mở.
+  ///
+  /// `IndexedStack` dựng **mọi** con của nó ngay lần đầu, nên nếu đưa cả năm màn
+  /// vào thì cả năm cùng gọi lõi lịch lúc mở app - ngân sách khởi động nguội là
+  /// 1,5 giây (`LANGUAGE_SELECTION.md` mục 5.1). Danh sách này giữ cho mỗi màn
+  /// chỉ được dựng khi người dùng mở nó lần đầu, mà vẫn giữ trạng thái sau đó.
+  final Set<int> _visited = <int>{_initialIndex};
 
   @override
   Widget build(BuildContext context) {
     final ChuoiTsuLich strings = ChuoiTsuLich.of(context);
 
-    final List<Widget> screens = <Widget>[
-      MonthView(service: widget.service, settings: widget.settings),
-      ConvertView(service: widget.service),
-      SettingsView(settings: widget.settings, appVersion: widget.appVersion),
-    ];
-
     return Scaffold(
-      // `IndexedStack` giữ trạng thái của từng tab: đổi tab rồi quay lại không
-      // phải tính lại cả tháng lịch.
-      body: IndexedStack(index: _index, children: screens),
+      body: IndexedStack(
+        index: _index,
+        children: List<Widget>.generate(
+          5,
+          (int index) => _visited.contains(index)
+              ? _buildScreen(index)
+              : const SizedBox.shrink(),
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (int value) => setState(() => _index = value),
+        onDestinationSelected: (int value) => setState(() {
+          _index = value;
+          _visited.add(value);
+        }),
         destinations: <NavigationDestination>[
+          NavigationDestination(
+            icon: const Icon(Icons.today_outlined),
+            selectedIcon: const Icon(Icons.today),
+            label: strings.tabDay,
+          ),
           NavigationDestination(
             icon: const Icon(Icons.calendar_month_outlined),
             selectedIcon: const Icon(Icons.calendar_month),
             label: strings.tabMonth,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.calendar_view_month_outlined),
+            selectedIcon: const Icon(Icons.calendar_view_month),
+            label: strings.tabYear,
           ),
           NavigationDestination(
             icon: const Icon(Icons.swap_horiz_outlined),
@@ -121,5 +147,24 @@ class _HomeShellState extends State<HomeShell> {
         ],
       ),
     );
+  }
+
+  /// Dựng màn của một tab.
+  Widget _buildScreen(int index) {
+    switch (index) {
+      case 0:
+        return DayView(service: widget.service);
+      case 1:
+        return MonthView(service: widget.service, settings: widget.settings);
+      case 2:
+        return YearView(service: widget.service);
+      case 3:
+        return ConvertView(service: widget.service);
+      default:
+        return SettingsView(
+          settings: widget.settings,
+          appVersion: widget.appVersion,
+        );
+    }
   }
 }

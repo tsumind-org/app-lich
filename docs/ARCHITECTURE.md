@@ -433,13 +433,23 @@ ký Rust và Dart không thể lệch.
 | --- | --- |
 | `lib/models/` | Kiểu dữ liệu đọc từ JSON của lõi |
 | `lib/services/` | `CalendarService` (interface) và `RustCalendarService` (cài đặt qua cầu nối) |
+| `lib/features/day/` | Màn một ngày: chi tiết, tuần trong năm, đi tới ngày khác |
 | `lib/features/calendar/` | Màn lịch tháng: lưới bảy cột, thẻ chi tiết ngày |
+| `lib/features/year/` | Màn một năm: tóm tắt năm âm, 24 tiết khí |
 | `lib/features/convert/` | Màn đổi ngày hai chiều |
 | `lib/features/settings/` | Màn cài đặt |
 | `lib/theme/` | `design_tokens.dart` (sinh ra) và `app_theme.dart` |
 | `lib/l10n/` | `app_vi.arb`, một locale duy nhất |
 | `lib/widgets/` | Khung ba trạng thái, modal ra ngoài app |
 | `rust_builder/` | Plugin cargokit dựng lõi Rust lúc build APK. Không phải mã sản phẩm |
+
+**Năm tab, dựng chậm.** `IndexedStack` giữ trạng thái của từng tab, nhưng nó dựng **mọi** con ngay
+lần đầu - đưa cả năm màn vào thì cả năm cùng gọi lõi lúc mở app, trong khi ngân sách khởi động nguội
+là 1,5 giây. `HomeShell` vì vậy chỉ dựng tab người dùng đã mở (`_visited`), và giữ nó từ đó về sau.
+Cổng chặn: test `app_test.dart` đếm số lời gọi lõi và khẳng định chỉ màn mở đầu gọi.
+
+**Màn lịch tháng gọi lõi một lần cho cả tháng** rồi tra bảng cho từng ô, không gọi `dayInfo` cho
+từng ngày. Test cũng khẳng định điều này bằng bộ đếm.
 
 Giao diện chỉ biết `CalendarService`, không biết lõi nằm ở thư viện động nào. Nhờ vậy test widget
 chạy được với một bản cài đặt giả (`test/services/fake_calendar_service.dart`) mà không cần nạp thư
@@ -456,15 +466,52 @@ viện Rust - thứ không có trong môi trường test Flutter trên máy ch�
 | Không tài khoản (ADR-0008) | Không có mục tài khoản trong Cài đặt | Test `app_test.dart` |
 | Mọi lối ra ngoài app qua modal (`PRODUCT_POLICY.md` 3.9) | `showLeaveAppDialog` nêu rõ địa chỉ | Test `app_test.dart` |
 | Vùng chạm ≥ 48 dp (`ACCESSIBILITY.md`) | `minimumSize: Size(0, 48)` cho nút | Test `design_tokens_test.dart` |
+| Không viết hoa toàn bộ chữ tiếng Việt (`ACCESSIBILITY.md` mục 6) | Tiêu đề nhóm cài đặt dùng `letterSpacing` + đậm, không `toUpperCase()`; website bỏ `text-transform: uppercase` | Rà tay; dấu tiếng Việt viết hoa bị cắt ở một số phông |
 | Token giao diện không tự đặt màu | Sinh từ `.standards/tokens/design-tokens.json` | `scripts/build-flutter-tokens.py --kiem` + `design_tokens_test.dart` |
 
-### 11.5. Việc còn mở của app
+### 11.5. Lỗi đang mở: lõi Rust không vào APK
 
+Đo ngày 11/12/2026, bản dựng debug:
+
+| Bước | Kết quả |
+| --- | --- |
+| cargokit biên dịch lõi | **Xong** - bốn `.so` ở `build/rust_lib_tsulich/build/<target>/debug/` |
+| Chép sang `jniLibs/` | **Không** - `build/rust_lib_tsulich/jniLibs/debug/` rỗng |
+| Thư viện trong APK | **Không có** `libtsulich_ffi.so` ở ABI nào |
+| `flutter build apk` | **Thoát 0** - không báo gì |
+
+Hệ quả: app cài được, mở được, rồi sập ở lần gọi lõi lịch đầu tiên với
+`Invalid argument(s): Failed to load dynamic library`. Vì `flutter build` không báo lỗi, chỉ có hai
+cách phát hiện: chạy trên thiết bị, hoặc một cổng đọc chính APK.
+
+Cổng đó là `scripts/check-apk-has-core.sh`, đã viết và **đang đỏ** đúng như mong đợi. Nó lấy danh
+sách ABI từ chính APK (vì `--target-platform` và `--split-per-abi` đổi được) và đòi mỗi ABI có
+`libtsulich_ffi.so`.
+
+Hướng điều tra, theo thứ tự rẻ tới đắt:
+
+1. `apps/mobile/rust_builder/android/build.gradle`: `manifestDir = "../../../../crates/tsulich-ffi"`
+   là đường dẫn tương đối bốn cấp từ `rust_builder/android/`. cargokit dựng được, nên đường dẫn
+   đúng - nhưng kiểm lại không mất gì.
+2. Thứ tự task Gradle: cargokit gắn việc chép `.so` vào một task của `com.android.library`. Plugin
+   Android 8.9.1 và Gradle 9.5 mới hơn bản cargokit này đi kèm, nên tên task có thể đã đổi. Chạy
+   `./gradlew :rust_lib_tsulich:tasks --all` trong `apps/mobile/android` để xem task nào tồn tại.
+3. `libname = "tsulich_ffi"` phải khớp tên crate sau khi Cargo đổi `-` thành `_`. Crate là
+   `tsulich-ffi`, thư viện là `libtsulich_ffi.so`, nên khớp.
+4. Phương án lùi nếu cargokit không theo được Gradle 9: thêm một task Gradle của riêng repo, chép
+   từ `build/rust_lib_tsulich/build/<target>/<profile>/` sang `src/main/jniLibs/<abi>/`. Việc này
+   rẻ và không phụ thuộc cargokit, nhưng mất phần cargokit lo giúp (chọn target, cài target, cache).
+
+### 11.6. Việc còn mở của app
+
+0. **Lõi Rust chưa vào APK** - mục 11.5. Đây là việc chặn mọi việc còn lại của app.
 1. **Chưa chạy trên thiết bị hoặc giả lập thật.** Máy này chưa chấp nhận giấy phép Android SDK
    (việc pháp lý, thuộc chủ dự án) và người dùng chưa thuộc nhóm `kvm` nên không mở được giả lập.
    `LANGUAGE_SELECTION.md` mục 5.4 điểm 2 (`MUST`) đòi ít nhất một lần chạy thật trên Android trước
    khi qua bước Android; đó là Phase P8.
-2. **Màn ngày, tuần, năm; widget màn hình chính; nhắc việc** thuộc Phase P6.
+2. **Widget màn hình chính và nhắc việc tại chỗ** thuộc phần còn lại của Phase P6: cả hai cần chạy
+   thật trên thiết bị để kiểm (widget cần `AppWidgetProvider` của Android, nhắc việc cần
+   `AlarmManager`), nên chúng đi sau việc ở điểm 1.
 3. **Khoá ký phát hành** thuộc Phase P9; bản release hiện ký bằng khoá debug và `MUST NOT` phát hành.
 4. **Ngân sách khởi động nguội ≤ 1,5 giây và APK ≤ 25 MB mỗi ABI** chưa đo được vì chưa chạy thiết
    bị thật. Đo ở P8.

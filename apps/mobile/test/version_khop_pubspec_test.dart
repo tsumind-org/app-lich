@@ -20,8 +20,8 @@ String docPhienBanPubspec() {
 
   for (final String dong in tep.readAsLinesSync()) {
     if (dong.startsWith('version:')) {
-      final String gia_tri = dong.substring('version:'.length).trim();
-      return gia_tri.split('+').first;
+      final String giaTri = dong.substring('version:'.length).trim();
+      return giaTri.split('+').first;
     }
   }
 

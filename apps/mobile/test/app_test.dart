@@ -29,14 +29,48 @@ Future<FakeCalendarService> dungApp(WidgetTester tester) async {
   return service;
 }
 
+/// Nhắm một tab trong thanh điều hướng.
+///
+/// `find.text('Năm')` một mình là mơ hồ: chuỗi đó còn là nhãn dòng can chi năm
+/// trong thẻ chi tiết ngày.
+Finder tab(String nhan) => find.descendant(
+  of: find.byType(NavigationBar),
+  matching: find.text(nhan),
+);
+
 void main() {
-  testWidgets('mở app vào tab lịch tháng', (WidgetTester tester) async {
+  testWidgets('mở app vào tab lịch tháng, có đủ năm tab', (
+    WidgetTester tester,
+  ) async {
     await dungApp(tester);
 
-    expect(find.text('Lịch tháng'), findsOneWidget);
-    expect(find.text('Đổi ngày'), findsOneWidget);
-    expect(find.text('Cài đặt'), findsOneWidget);
+    for (final String nhan in <String>[
+      'Hôm nay',
+      'Lịch tháng',
+      'Năm',
+      'Đổi ngày',
+      'Cài đặt',
+    ]) {
+      expect(tab(nhan), findsOneWidget, reason: 'thiếu tab $nhan');
+    }
     expect(find.byType(NavigationBar), findsOneWidget);
+
+    // Màn mở đầu là lịch tháng: tiêu đề của nó phải có mặt.
+    expect(find.text('Tháng 12 năm 2026'), findsOneWidget);
+  });
+
+  testWidgets('đi được sang tab hôm nay và tab năm', (
+    WidgetTester tester,
+  ) async {
+    await dungApp(tester);
+
+    await tester.tap(tab('Hôm nay'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tuần'), findsOneWidget);
+
+    await tester.tap(tab('Năm'));
+    await tester.pumpAndSettle();
+    expect(find.text('Năm âm lịch'), findsOneWidget);
   });
 
   testWidgets('đổi sang tab cài đặt và quay lại không tính lại tháng', (
@@ -45,12 +79,12 @@ void main() {
     final FakeCalendarService service = await dungApp(tester);
     expect(service.monthInfoCalls, 1);
 
-    await tester.tap(find.text('Cài đặt'));
+    await tester.tap(tab('Cài đặt'));
     await tester.pumpAndSettle();
     expect(find.text('Phiên bản'), findsOneWidget);
     expect(find.text('0.1.0'), findsOneWidget);
 
-    await tester.tap(find.text('Lịch tháng'));
+    await tester.tap(tab('Lịch tháng'));
     await tester.pumpAndSettle();
 
     // `IndexedStack` giữ trạng thái, nên không gọi lại lõi.
@@ -61,7 +95,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await dungApp(tester);
-    await tester.tap(find.text('Cài đặt'));
+    await tester.tap(tab('Cài đặt'));
     await tester.pumpAndSettle();
 
     // ADR-0008: sản phẩm không có tài khoản.
@@ -76,7 +110,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await dungApp(tester);
-    await tester.tap(find.text('Cài đặt'));
+    await tester.tap(tab('Cài đặt'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Trang web sản phẩm'));
@@ -93,18 +127,37 @@ void main() {
     expect(find.text('Mở trình duyệt?'), findsNothing);
   });
 
+  testWidgets('chỉ màn mở đầu gọi lõi lúc khởi động, không phải cả năm màn', (
+    WidgetTester tester,
+  ) async {
+    final FakeCalendarService service = await dungApp(tester);
+
+    // Chỉ màn lịch tháng được dựng, và nó gọi lõi đúng một lần cho cả tháng
+    // rồi tra bảng cho từng ô - không gọi `dayInfo` cho từng ngày.
+    expect(service.monthInfoCalls, 1);
+    expect(service.dayInfoCalls, 0, reason: 'màn lịch tháng tra bảng, không gọi từng ngày');
+    expect(service.lunarYearInfoCalls, 0, reason: 'màn năm chưa mở');
+    expect(service.solarTermDaysCalls, 0, reason: 'màn năm chưa mở');
+
+    // Mở màn năm thì mới gọi.
+    await tester.tap(tab('Năm'));
+    await tester.pumpAndSettle();
+    expect(service.lunarYearInfoCalls, 1);
+    expect(service.solarTermDaysCalls, 1);
+  });
+
   testWidgets('đổi cài đặt tuần bắt đầu từ chủ nhật', (
     WidgetTester tester,
   ) async {
     await dungApp(tester);
-    await tester.tap(find.text('Cài đặt'));
+    await tester.tap(tab('Cài đặt'));
     await tester.pumpAndSettle();
 
     expect(find.text('Tuần bắt đầu từ'), findsOneWidget);
     await tester.tap(find.text('Chủ nhật').last);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Lịch tháng'));
+    await tester.tap(tab('Lịch tháng'));
     await tester.pumpAndSettle();
 
     // Cột đầu của lưới đổi thành CN.

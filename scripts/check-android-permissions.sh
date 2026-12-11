@@ -22,10 +22,24 @@ set -euo pipefail
 goc="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$goc"
 
-# Danh sách quyền được phép. TsuLich xem lịch hoàn toàn cục bộ nên danh sách này
-# RỖNG; thêm một dòng vào đây `MUST` kèm lý do trong docs/ARCHITECTURE.md và một
-# dòng trong hồ sơ Data safety của Play Console.
-QUYEN_CHO_PHEP=()
+# Quyền được phép trong bản PHÁT HÀNH. TsuLich xem lịch hoàn toàn cục bộ, nên
+# danh sách này gần như rỗng; thêm một dòng vào đây `MUST` kèm lý do trong
+# docs/ARCHITECTURE.md và một dòng trong hồ sơ Data safety của Play Console.
+#
+# `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` là quyền **tự khai của chính app**
+# (tiền tố là applicationId), do `androidx.core` thêm vào khi app đăng ký
+# BroadcastReceiver động. Nó không xin gì của hệ và không hiện trên Play Console;
+# gỡ nó làm app sập trên Android 13 trở lên.
+QUYEN_CHO_PHEP=(
+  "com.tsumind.tsulich.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+)
+
+# Quyền chỉ được phép ở bản DEBUG. Flutter tool cần INTERNET để hot reload và
+# đặt điểm dừng; nó khai ở android/app/src/debug/AndroidManifest.xml nên KHÔNG
+# vào bản phát hành. Cổng vẫn in LƯU Ý để không ai quên điều đó.
+QUYEN_CHO_PHEP_DEBUG=(
+  "android.permission.INTERNET"
+)
 
 in_cach_dung() {
   sed -n '3,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
@@ -101,10 +115,18 @@ else
   mapfile -t quyen_thay < <(doc_quyen_tu_manifest "$nguon")
 fi
 
+# Manifest của bản debug nằm dưới .../debug/...; nhận ra để áp đúng danh sách.
+la_debug=0
+if [[ "$nguon" == *debug* ]]; then
+  la_debug=1
+fi
+
 echo "Nguồn: $nguon"
+echo "Bản dựng: $([[ $la_debug -eq 1 ]] && echo debug || echo phát hành)"
 echo "Số quyền khai: ${#quyen_thay[@]}"
 
 thua=()
+mien_debug=()
 for quyen in "${quyen_thay[@]+"${quyen_thay[@]}"}"; do
   duoc_phep=0
   for cho_phep in "${QUYEN_CHO_PHEP[@]+"${QUYEN_CHO_PHEP[@]}"}"; do
@@ -113,10 +135,29 @@ for quyen in "${quyen_thay[@]+"${quyen_thay[@]}"}"; do
       break
     fi
   done
+
+  if [[ $duoc_phep -eq 0 && $la_debug -eq 1 ]]; then
+    for cho_phep in "${QUYEN_CHO_PHEP_DEBUG[@]+"${QUYEN_CHO_PHEP_DEBUG[@]}"}"; do
+      if [[ "$quyen" == "$cho_phep" ]]; then
+        duoc_phep=1
+        mien_debug+=("$quyen")
+        break
+      fi
+    done
+  fi
+
   if [[ $duoc_phep -eq 0 ]]; then
     thua+=("$quyen")
   fi
 done
+
+if [[ ${#mien_debug[@]} -gt 0 ]]; then
+  echo "LƯU Ý: ${#mien_debug[@]} quyền chỉ của bản debug, KHÔNG vào bản phát hành:"
+  for quyen in "${mien_debug[@]}"; do
+    echo "  - $quyen"
+  done
+  echo "Rà lại trên manifest của bản phát hành trước khi nộp cửa hàng."
+fi
 
 if [[ ${#thua[@]} -gt 0 ]]; then
   echo

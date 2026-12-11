@@ -6,8 +6,9 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Thêm
 
-- App Android `apps/mobile/` (Flutter 3.50.2 + Dart `strict`): khung ba tab, màn lịch tháng với
-  lưới bảy cột và thẻ chi tiết ngày, màn đổi ngày hai chiều, màn cài đặt. Một locale `vi` duy nhất.
+- App Android `apps/mobile/` (Flutter 3.50.2 + Dart `strict`): khung năm tab (hôm nay, lịch tháng,
+  năm, đổi ngày, cài đặt), lưới lịch bảy cột, thẻ chi tiết ngày, tóm tắt năm âm kèm 24 tiết khí.
+  Một locale `vi` duy nhất. Tab dựng chậm để giữ ngân sách khởi động nguội.
 - Cầu nối `flutter_rust_bridge` (`crates/tsulich-ffi/`) và script sinh lại cầu nối có cổng kiểm ba
   phiên bản phải khớp nhau (`scripts/build-ffi-bridge.sh`).
 - Token giao diện sinh từ `.standards/tokens` thành mã Dart (`scripts/build-flutter-tokens.py`), kèm

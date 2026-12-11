@@ -22,6 +22,15 @@ class FakeCalendarService implements CalendarService {
   /// Số lần [monthInfo] đã được gọi, để test khẳng định không tính lại thừa.
   int monthInfoCalls = 0;
 
+  /// Số lần [dayInfo] đã được gọi.
+  int dayInfoCalls = 0;
+
+  /// Số lần [lunarYearInfo] đã được gọi.
+  int lunarYearInfoCalls = 0;
+
+  /// Số lần [solarTermDays] đã được gọi.
+  int solarTermDaysCalls = 0;
+
   void _maybeFail() {
     final String? message = failWith;
     if (message != null) {
@@ -41,6 +50,7 @@ class FakeCalendarService implements CalendarService {
   @override
   Future<CalendarDay> dayInfo(DateTime solarDate) async {
     _maybeFail();
+    dayInfoCalls += 1;
     return _day(solarDate.day, solarDate.month, solarDate.year);
   }
 
@@ -78,6 +88,7 @@ class FakeCalendarService implements CalendarService {
   @override
   Future<LunarYearSummary> lunarYearInfo(int lunarYear) async {
     _maybeFail();
+    lunarYearInfoCalls += 1;
     return LunarYearSummary(
       lunarYear: lunarYear,
       leapMonth: 0,
@@ -90,6 +101,7 @@ class FakeCalendarService implements CalendarService {
   @override
   Future<List<SolarTermDay>> solarTermDays(int solarYear) async {
     _maybeFail();
+    solarTermDaysCalls += 1;
     return <SolarTermDay>[
       SolarTermDay(
         name: 'Tiểu hàn',

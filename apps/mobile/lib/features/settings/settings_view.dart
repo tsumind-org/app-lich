@@ -129,11 +129,14 @@ class _GroupHeader extends StatelessWidget {
         Spacing.x4,
         Spacing.x1,
       ),
+      // KHÔNG viết hoa toàn bộ: dấu tiếng Việt bị cắt ở một số phông và trình
+      // đọc màn hình đọc từng chữ cái (`ACCESSIBILITY.md` mục 6).
       child: Text(
-        title.toUpperCase(),
+        title,
         style: theme.textTheme.labelSmall?.copyWith(
-          letterSpacing: 0.8,
+          letterSpacing: 0.4,
           fontWeight: FontWeight.w700,
+          color: theme.colorScheme.primary,
         ),
       ),
     );

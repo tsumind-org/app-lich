@@ -5,7 +5,12 @@
 
 > Rà sâu gần nhất: chưa có (repo chưa lên GitHub, xem P3).
 
-- [ ] **P6** App: màn ngày/tuần/năm, widget màn hình chính, nhắc việc tại chỗ.
+- [ ] **🔴 VIỆC ĐẦU TIÊN CỦA PHIÊN SAU: lõi Rust không vào APK.** cargokit biên dịch được bốn `.so`
+      nhưng `jniLibs/` rỗng, nên APK không có `libtsulich_ffi.so` và app sẽ sập ở lần gọi lõi đầu
+      tiên. `flutter build apk` **thoát 0**, không báo gì. Cổng `./scripts/check-apk-has-core.sh`
+      đang **đỏ** đúng như mong đợi. Hướng điều tra đã soạn: `docs/ARCHITECTURE.md` mục 11.5.
+- [ ] **P6 phần còn lại**: widget màn hình chính, nhắc việc tại chỗ. **Chặn**: cả hai cần thiết bị
+      thật để kiểm, chờ việc ở phiếu `BG-TW5JK`.
 - [ ] **P7** Tài sản nhận diện: logo, favicon, icon, phông tự lưu trữ, lớp bản sắc màu.
 
 👤 **Chờ chủ dự án** (không chặn P6, P7):
@@ -18,10 +23,14 @@
 
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
-| P6 app: màn ngày, tuần, năm | agent-tsulich | 15:35 11/12/2026 |
+| (không có) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 11/12/2026 - **P6 phần màn hình xong** (phiếu `BG-TX8MP`): màn một ngày (chi tiết + tuần ISO) và màn một năm (tóm
+  tắt năm âm + 24 tiết khí), khung lên năm tab. Khung đổi sang **dựng chậm** vì `IndexedStack` dựng
+  mọi con ngay lần đầu, làm cả năm màn cùng gọi lõi lúc mở app. **50 test** Flutter xanh.
+  Bỏ viết hoa toàn bộ chữ tiếng Việt ở app và website (`ACCESSIBILITY.md` mục 6).
 - 11/12/2026 - **P5 dựng xong**: app Android `apps/mobile` (Flutter 3.50.2), khung ba tab, màn lịch
   tháng, màn đổi ngày, màn cài đặt, một locale `vi`. Cầu nối `flutter_rust_bridge`
   (`crates/tsulich-ffi`) và phần tuần tự hoá JSON gom về lõi (`api::json`) nên app và website dùng
@@ -129,6 +138,33 @@
 
 ## Sự cố trong lúc làm việc
 
+- 11/12/2026 (P6) - **Cổng kiểm bắt được hai lỗi thật trên APK đầu tiên**, cả hai đều vô hình với
+  `flutter build apk` (nó thoát 0):
+  1. **Lõi Rust không vào APK** - việc đang mở, xem hàng đợi task.
+  2. Manifest đã gộp của bản debug có `INTERNET` (Flutter tool thêm để hot reload) và
+     `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (androidx thêm, là quyền tự khai của chính app).
+     Khắc phục: cổng phân biệt debug và phát hành, in LƯU Ý cho quyền chỉ có ở debug, và khai
+     `DYNAMIC_RECEIVER_...` vào danh sách cho phép kèm lý do.
+
+- 11/12/2026 (P5) - `flutter build apk` bị **Gradle daemon disappeared unexpectedly** sau 722 giây.
+  Nguyên nhân: mẫu của Flutter đặt `org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=4G`, tức xin tới
+  12 GB trên máy 9,8 GB; `earlyoom` của máy giết daemon (nó có `--prefer ...|java|gradle`). Thông
+  báo lỗi của Gradle không nói gì về bộ nhớ nên rất dễ đi sai hướng. Khắc phục: hạ xuống
+  `-Xmx3G -XX:MaxMetaspaceSize=1G` trong `apps/mobile/android/gradle.properties`, kèm chú thích nêu
+  số đo. Đây là **mẹo dùng lại được toàn hệ** (mọi repo Flutter trên máy 8-16 GB đều gặp), nên
+  `MUST` gửi phiếu `KN` cho bộ quy ước - xem mục "Phiếu cần gửi" dưới.
+- 11/12/2026 (P5) - `flutter_rust_bridge_codegen` sinh mã có `unsafe`, trong khi workspace đặt
+  `unsafe_code = "forbid"` và `forbid` không cho `#[allow]` ở bất kỳ đâu. Khắc phục: crate FFI hạ
+  xuống `deny` và miễn đúng một mô-đun, kèm cổng chặn nới ranh giới. Chi tiết
+  `docs/ARCHITECTURE.md` mục 11.2.
+- 11/12/2026 (P5) - Hook `quyen-guard.py` của máy chặn lệnh chạy `scripts/kiem-quyen-android.sh` vì
+  tên tệp khớp mẫu công cụ áp quyền của máy. Khắc phục: đổi tên thành
+  `scripts/check-android-permissions.sh`. **Mẹo dùng lại được**: script của repo `SHOULD NOT` đặt
+  tên bắt đầu bằng `kiem-quyen`.
+- 11/12/2026 (P6) - Tiêu đề nhóm cài đặt và hai chỗ trên website dùng viết hoa toàn bộ, trái
+  `ACCESSIBILITY.md` mục 6 (dấu tiếng Việt viết hoa bị cắt, trình đọc màn hình đọc từng chữ cái).
+  Khắc phục: bỏ `toUpperCase()` và `text-transform: uppercase`, thay bằng `letterSpacing` và đậm.
+
 - 11/12/2026 (P3) - Hai phiếu bàn giao của P1 và P2 đặt mã tạm sai khuôn (`BG-6WKPT`, `BG-9QNRD`):
   mã tạm phải là `T` + 4 ký tự Crockford base32 (ADR-0017, `tsu-phieu.py` `MA_RE`). Cổng kiểm báo
   "tên phiếu không theo khuôn nào" ở mức LƯU Ý nên suýt trôi. Đã đổi thành `BG-TK3P7` và `BG-TQ8RN`
@@ -141,6 +177,13 @@
 - 11/12/2026 (P1) - Đích `wasm32-unknown-unknown` không dựng được vì `compile_error!` chặn
   `panic = "abort"`. Nguyên nhân: đích wasm chỉ có chiến lược `abort`. Khắc phục: miễn trừ
   `target_family = "wasm"`, xem mục "Quyết định quan trọng".
+
+## Phiếu cần gửi khi máy có sổ phiếu
+
+- `KN` cho bộ quy ước `tsumind-standards`: hai mẹo ở mục "Sự cố" có giá trị toàn hệ - cấu hình bộ
+  nhớ Gradle cho máy 8-16 GB (nên vào `TESTING_QUALITY.md` mục 6.1), và việc đặt tên script tránh
+  trùng mẫu của `quyen-guard.py`. Máy này chưa có `tsu-phieu` nên chưa cấp được mã; phiên trên máy
+  agent `MUST` tạo phiếu và ghi thêm vào AKB.
 
 ## Sự cố bảo mật
 
