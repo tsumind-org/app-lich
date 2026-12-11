@@ -136,6 +136,24 @@ máy agent `MUST` làm ba việc:
      thêm một điểm 5 vào mục đó, kèm mẫu cổng `scripts/check-apk-has-core.sh`.
    - Script repo không đặt tên bắt đầu bằng `kiem-quyen` (hook máy chặn).
 
-## 7. Trạng thái cổng kiểm
+## 7. Bản dựng CỐ Ý giữ lại
+
+`DISK_AND_WSL_SAFETY.md` mục 6 đòi dọn bản build khi đóng phiên. Phiên này giữ lại hai thư mục, có
+lý do:
+
+| Thư mục | Cỡ | Vì sao giữ |
+| --- | --- | --- |
+| `apps/mobile/build/` | 2,2 GB | **Là bằng chứng của lỗi ở mục 2**: `rust_lib_tsulich/build/<target>/debug/*.so` có đủ bốn tệp, `rust_lib_tsulich/jniLibs/` rỗng. Xoá đi thì phiên sau phải dựng lại 1494 giây trước khi thấy lại điều đó |
+| `target/` | 1,0 GB | Cache của Cargo; dựng lại tốn khoảng 15 phút cho cả bốn ABI Android |
+
+Ổ đĩa còn 290 GB trống nên không gấp. Xoá được an toàn bất cứ lúc nào bằng:
+
+```bash
+cd apps/mobile && flutter clean && cd ../.. && cargo clean
+```
+
+`apps/web/node_modules` (221 MB) giữ theo lệ thường; `npm ci` dựng lại được từ `package-lock.json`.
+
+## 8. Trạng thái cổng kiểm
 
 Xem bảng ở mục 1.
