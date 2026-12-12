@@ -41,6 +41,23 @@ PNG_BAT_BUOC = {
 #: Tệp SVG bắt buộc.
 SVG_BAT_BUOC = [WEB / "favicon.svg", BRAND / "dau-hieu-tsulich.svg"]
 
+#: Icon app Android: mật độ -> (cỡ icon legacy, cỡ lớp adaptive 108dp).
+RES = GOC / "apps" / "mobile" / "android" / "app" / "src" / "main" / "res"
+MAT_DO_ANDROID = {
+    "mdpi": (48, 108),
+    "hdpi": (72, 162),
+    "xhdpi": (96, 216),
+    "xxhdpi": (144, 324),
+    "xxxhdpi": (192, 432),
+}
+
+#: Ảnh bắt buộc của hồ sơ Google Play (`PRODUCT_POLICY.md` mục 5).
+PLAY = GOC / "assets" / "store" / "play"
+PNG_PLAY = {
+    PLAY / "anh-noi-bat-1024x500.png": (1024, 500),
+    PLAY / "icon-512.png": (512, 512),
+}
+
 
 def co_png(duong_dan: pathlib.Path) -> tuple[int, int]:
     """Đọc chiều rộng và cao từ khối IHDR, không cần Pillow."""
@@ -113,6 +130,60 @@ def main() -> int:
                 "(BRAND_ASSETS.md mục 15.1): tên sản phẩm đặt cạnh logo bằng chữ giao diện"
             )
 
+    # Icon app Android: đủ bốn tệp ở cả năm mật độ, đúng cỡ, kèm khai adaptive.
+    if RES.is_dir():
+        for ten_mat_do, (co_legacy, co_adaptive) in MAT_DO_ANDROID.items():
+            thu_muc = RES / f"mipmap-{ten_mat_do}"
+            mong_doi = {
+                "ic_launcher.png": co_legacy,
+                "ic_launcher_round.png": co_legacy,
+                "ic_launcher_foreground.png": co_adaptive,
+                "ic_launcher_monochrome.png": co_adaptive,
+            }
+            for ten, canh in mong_doi.items():
+                tep = thu_muc / ten
+                if not tep.is_file():
+                    loi.append(f"thiếu {tep.relative_to(GOC)} - sinh lại bằng scripts/sinh-tai-san-nhan-dien.py")
+                    continue
+                try:
+                    thuc_te = co_png(tep)
+                except (ValueError, struct.error) as sai:
+                    loi.append(f"{tep.relative_to(GOC)}: {sai}")
+                    continue
+                if thuc_te != (canh, canh):
+                    loi.append(
+                        f"{tep.relative_to(GOC)} là {thuc_te[0]}x{thuc_te[1]}, phải là {canh}x{canh}"
+                    )
+
+        for ten in ("ic_launcher.xml", "ic_launcher_round.xml"):
+            tep = RES / "mipmap-anydpi-v26" / ten
+            if not tep.is_file():
+                loi.append(f"thiếu {tep.relative_to(GOC)} - không có khai adaptive icon")
+                continue
+            noi_dung = tep.read_text(encoding="utf-8")
+            for the in ("<background", "<foreground", "<monochrome"):
+                if the not in noi_dung:
+                    loi.append(
+                        f"{tep.relative_to(GOC)} thiếu {the}> - Android 13+ cần lớp monochrome "
+                        "cho icon theo chủ đề"
+                    )
+
+    # Ảnh hồ sơ Google Play.
+    for tep, mong_doi in PNG_PLAY.items():
+        if not tep.is_file():
+            loi.append(f"thiếu {tep.relative_to(GOC)} - sinh lại bằng scripts/sinh-anh-cua-hang.py")
+            continue
+        try:
+            thuc_te = co_png(tep)
+        except (ValueError, struct.error) as sai:
+            loi.append(f"{tep.relative_to(GOC)}: {sai}")
+            continue
+        if thuc_te != mong_doi:
+            loi.append(
+                f"{tep.relative_to(GOC)} là {thuc_te[0]}x{thuc_te[1]}, "
+                f"phải là {mong_doi[0]}x{mong_doi[1]}"
+            )
+
     if loi:
         print(f"TRƯỢT tài sản nhận diện ({len(loi)} lỗi):", file=sys.stderr)
         for dong in loi:
@@ -125,8 +196,9 @@ def main() -> int:
         return 1
 
     print(
-        "ĐẠT: favicon.ico đủ 7 lớp, favicon-96x96 / apple-touch-icon / og-image / "
-        "bản gốc 1024 đúng cỡ, hai tệp SVG không có chữ."
+        "ĐẠT: favicon.ico đủ 7 lớp; favicon-96x96 / apple-touch-icon / og-image / bản gốc 1024 "
+        "đúng cỡ; hai tệp SVG không có chữ; 20 tệp icon Android đủ 5 mật độ kèm khai adaptive "
+        "có lớp monochrome; hai ảnh hồ sơ Google Play đúng cỡ."
     )
     return 0
 

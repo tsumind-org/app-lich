@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màu của widget. Lấy từ lớp nền TsuMIND (tokens/tokens.css) và lớp bản sắc
+     đỏ Tết của TsuLich; giữ khớp tay vì widget vẽ bằng RemoteViews, không đọc
+     được token Dart. Bản nền tối ở res/values-night/colors.xml. -->
+<resources>
+    <color name="widget_nen">#F8FAFC</color>
+    <color name="widget_vien">#D5DBE3</color>
+    <color name="widget_chu">#0A0A0A</color>
+    <color name="widget_chu_phu">#475569</color>
+    <color name="widget_nhan">#B3261E</color>
+</resources>

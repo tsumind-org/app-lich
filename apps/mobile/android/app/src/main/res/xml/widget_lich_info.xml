@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Khai widget. `updatePeriodMillis="0"`: không hẹn giờ định kỳ, vì widget chỉ
+     cần vẽ lại khi SANG NGÀY MỚI - mà việc đó hệ thống đã báo sẵn bằng
+     ACTION_DATE_CHANGED. Hẹn giờ định kỳ là đánh thức máy vô ích. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_lich"
+    android:previewLayout="@layout/widget_lich"
+    android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen"
+    android:description="@string/widget_mo_ta" />

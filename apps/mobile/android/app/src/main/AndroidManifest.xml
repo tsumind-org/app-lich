@@ -2,9 +2,9 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!--
-      KHÔNG khai <uses-permission> nào. TsuLich không cần quyền nào để xem lịch:
-      mọi phép tính chạy cục bộ, không mạng, không tệp, không cảm biến
-      (ADR-0008, docs/ARCHITECTURE.md mục 7).
+      Chỉ HAI quyền, cả hai cho phần nhắc việc tại chỗ (xem khối ngay dưới).
+      Xem lịch KHÔNG cần quyền nào: mọi phép tính chạy cục bộ, không mạng,
+      không tệp, không cảm biến (ADR-0008, docs/ARCHITECTURE.md mục 7).
 
       Plugin Flutter có thể tự chèn quyền vào manifest đã gộp
       (LANGUAGE_SELECTION.md mục 5.4 điểm 4). Cổng chặn:
@@ -13,10 +13,27 @@
       <uses-permission android:name="..." tools:node="remove" /> và ghi lý do ở
       docs/ARCHITECTURE.md.
     -->
+    <!--
+      POST_NOTIFICATIONS (Android 13+): hiện lời nhắc ngày rằm, mùng 1 và ngày
+      lễ. App xin quyền khi người dùng BẬT tính năng, không xin lúc khởi động.
+      Từ chối thì chỉ phần nhắc việc không hoạt động, phần còn lại nguyên vẹn.
+
+      RECEIVE_BOOT_COMPLETED: báo thức của AlarmManager mất hết khi máy tắt
+      nguồn; đây là cách duy nhất đặt lại chúng mà không bắt người dùng mở app.
+
+      KHÔNG xin SCHEDULE_EXACT_ALARM: lời nhắc mức ngày không cần chính xác tới
+      phút, nên dùng setWindow 15 phút - vừa không phải khai riêng với Google
+      Play, vừa đỡ hao pin.
+      Chi tiết: docs/ARCHITECTURE.md mục 11.7.
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:label="TsuLich"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules">
@@ -47,6 +64,42 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!--
+          Widget màn hình chính. `exported="false"`: chỉ hệ điều hành gửi được
+          broadcast tới nó (APPWIDGET_UPDATE, DATE_CHANGED... đều là broadcast
+          được bảo vệ), nên không cần mở cho app khác.
+          Không khai quyền nào: widget chỉ đọc kho riêng của chính app.
+        -->
+        <receiver
+            android:name=".WidgetLich"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_lich_info" />
+        </receiver>
+
+        <!--
+          Nhận báo thức nhắc việc và tín hiệu khởi động lại máy.
+          `exported="false"`: BOOT_COMPLETED là broadcast được bảo vệ của hệ,
+          còn báo thức do chính app đặt - không app nào khác cần gửi tới đây.
+        -->
+        <receiver
+            android:name=".NhacViecReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.tsumind.tsulich.NHAC_VIEC" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

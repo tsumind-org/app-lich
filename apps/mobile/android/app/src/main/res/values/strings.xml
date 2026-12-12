@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chuỗi của phần Android thuần (widget, nhắc việc). Chuỗi trong app Flutter
+     nằm ở lib/l10n/. Sản phẩm chỉ có tiếng Việt (ADR-0021) nên không có thư mục
+     values-<ngôn ngữ> nào khác. -->
+<resources>
+    <string name="widget_ten">Lịch hôm nay</string>
+    <string name="widget_mo_ta">Ngày âm, can chi và ngày lễ của hôm nay</string>
+    <string name="widget_chua_co_du_lieu">Chưa có dữ liệu cho hôm nay</string>
+    <string name="widget_mo_app">Mở TsuLich một lần để cập nhật</string>
+
+    <string name="nhac_viec_kenh_ten">Nhắc ngày rằm, mùng 1 và ngày lễ</string>
+    <string name="nhac_viec_kenh_mo_ta">Báo trước ngày rằm, mùng 1 âm lịch và ngày lễ Việt Nam. Mọi lời nhắc tính trong máy, không gửi dữ liệu đi đâu.</string>
+</resources>
