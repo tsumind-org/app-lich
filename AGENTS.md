@@ -89,6 +89,8 @@ không ai khác ghi được - gặp lỗi kiểu "người khác ghi được" 
 | Lệch ở đâu | Vì sao | Kế hoạch |
 | --- | --- | --- |
 | `.tsu/project.json` id = `PRJ-0101`, không tuần tự từ `0008` | Bản đồ máy `~/.local/share/tsumind/projects-map.tsv` chưa tồn tại; quét 41 kho gương không repo nào có `.tsu/project.json` ⇒ cấp tuần tự sẽ trùng mã máy chính cấp sau này, mà mã là bất biến | Phiếu `XD` gửi phiên điều phối hợp nhất bản đồ khi máy chính áp ADR-0010. Chi tiết: `docs/ARCHITECTURE.md` mục 9 |
+| Lớp bản sắc màu `tsulich` viết tay trong `apps/web/src/styles/global.css`, không ở `tokens/products/` | `DESIGN_SYSTEM.md` 1.2 đặt lớp này ở repo bộ quy ước mà repo con `MUST NOT` sửa `.standards/`; chờ phiếu thì website mang màu xanh trùng mọi sản phẩm khác | Phiếu `HD-TZ3MC` đã gửi `tsumind-standards` 12/12/2026. Khối tạm viết đúng khuôn `build-tokens.mjs` sinh ra, nên lớp chính thức về là **xoá khối** - đã ghi việc vào `logs/STATE.md`. Chi tiết: `docs/ARCHITECTURE.md` mục 10.4 |
+| Ảnh website là WebP + PNG, không có AVIF | Máy dựng không có bộ mã hoá AVIF (`avifenc` không có, Pillow không có plugin AVIF) | `PRODUCT_POLICY.md` mục 5 cho "AVIF/WebP + PNG dự phòng" nên bản hiện tại đã hợp lệ; thêm AVIF khi máy dựng có bộ mã hoá, chỉ sửa `scripts/build-web-images.py` |
 | Chưa bật ruleset bắt buộc người duyệt trên `main` | Máy chỉ có **một** tài khoản GitHub hoạt động; ADR-0011 đòi người duyệt khác người push cuối ⇒ một tài khoản thì không gộp được PR | Chủ dự án chọn một trong ba hướng ở `docs/PLAN.md` mục "Điểm chặn đang mở" trước P3 |
 
 ### B.5. Việc riêng của repo cần biết trước khi sửa
@@ -102,3 +104,11 @@ không ai khác ghi được - gặp lỗi kiểu "người khác ghi được" 
   trùng từ khoá Dart (`on`, `in`, `is`, `default`, `class`, `new`...); plugin Flutter tự chèn quyền vào
   manifest đã gộp - `MUST` rà trước phát hành.
 - Test Rust chạy trên Linux **không** phát hiện bẫy nền tảng Android. P8 bắt buộc chạy thật trên thiết bị.
+- **Ảnh và tài sản nhận diện đều sinh bằng script, `MUST NOT` sửa tay**: ảnh website từ
+  `scripts/build-web-images.py` (nguồn `assets/store/android/`), dấu hiệu và favicon từ
+  `scripts/sinh-tai-san-nhan-dien.py`, ảnh chia sẻ từ `apps/web/scripts/sinh-og-image.py`. Sửa tay
+  một tệp sinh ra là lần chạy lại tiếp theo ghi đè mất, và cổng `scripts/check-brand-assets.py`
+  không bắt được chuyện đó.
+- Chụp ảnh app mới: chạy giả lập, bật chế độ trình diễn của SystemUI (đồng hồ 10:00, pin đầy, ẩn
+  thông báo), cắt bỏ thanh trạng thái và thanh điều hướng (y 130 tới 2274 trên khung 1080x2400), rồi
+  **xem lại từng ảnh** - giả lập hay ANR và hộp thoại của hệ sẽ lọt vào ảnh.

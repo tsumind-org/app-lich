@@ -317,12 +317,12 @@ phiên điều phối đối chiếu toàn hệ, và `MUST NOT` trùng bố cụ
 
 | Mục | Giá trị |
 | --- | --- |
-| Kiểu hero | **Bản chạy thử tương tác**: lịch tháng thật nằm ngay đầu trang, cạnh thẻ chi tiết ngày hôm nay. Không ảnh chụp, không video nền |
+| Kiểu hero | **Bản chạy thử tương tác**: lịch tháng thật nằm ngay đầu trang, cạnh thẻ chi tiết ngày hôm nay. Không ảnh chụp trong hero, không video nền (chủ dự án chốt mẫu C ngày 12/12/2026) |
 | Hoạ tiết chữ ký | **Vòng đồng tâm** (`vong-dong-tam`) vẽ bằng CSS ở góc hero, nhắc chu kỳ tuần trăng |
 | Bố cục chữ ký | **Trình diễn** (`trinh-dien`) - sản phẩm tự là hình minh hoạ |
-| Thứ tự khối | hero (lịch + chi tiết ngày) → năm âm lịch hiện tại (Tết, tháng nhuận, số ngày, tiết khí) → làm được gì → nền tảng → quyền riêng tư → câu hỏi thường gặp |
+| Thứ tự khối | hero (lịch + chi tiết ngày) → năm âm lịch hiện tại (Tết, tháng nhuận, số ngày, tiết khí) → làm được gì (4 khối xếp so le chữ - ảnh chụp app) → nền tảng (3 ảnh app, sáng và tối) → quyền riêng tư → câu hỏi thường gặp |
 | Điểm nhấn | Lịch dùng được **ngay, không cần bấm gì**, kể cả khi tắt JavaScript |
-| Trang | `/`, `/doi-ngay`, `/am-lich`, `/privacy`, `/terms`, `404`, `sitemap.xml` |
+| Trang | `/`, `/doi-ngay`, `/am-lich`, `/nhat-ky`, `/privacy`, `/terms`, `404`, `sitemap.xml` |
 
 Cặp `trinh-dien` + `vong-dong-tam` chưa sản phẩm nào trong hệ dùng (đã đối chiếu 15 tệp
 `.standards/tokens/products/`: `compass` dùng `do-luong` + `vong-dong-tam`, `cwico` và `lotus` và
@@ -348,12 +348,12 @@ apps/web/src/wasm/   (lớp keo JS + tệp .wasm, KHÔNG commit - là bản dự
   `modulepreload` trỏ tới tệp wasm.
 - Website vì thế `MUST` được dựng lại theo lịch (CI hằng tháng) để tháng dựng sẵn không bị cũ.
 
-### 10.2. Ngân sách đo được (bản dựng 11/12/2026)
+### 10.2. Ngân sách đo được (bản dựng 12/12/2026)
 
 | Chỉ số | Ngân sách | Đo được |
 | --- | --- | --- |
 | JavaScript ban đầu, trang chủ | ≤ 170 KB gzip | **2,0 KB** |
-| Tổng mọi tệp JS của bản dựng | ≤ 170 KB gzip | **5,6 KB** |
+| Tổng mọi tệp JS của bản dựng | ≤ 170 KB gzip | **5,7 KB** |
 | Lõi WebAssembly (nạp theo nhu cầu) | không vào ngân sách JS | 28,5 KB gzip |
 | CSS | - | 5,6 KB gzip |
 | HTML trang chủ | - | 5,3 KB gzip |
@@ -373,19 +373,91 @@ LCP và CLS chưa đo bằng Lighthouse trên máy thật (chưa có bản tri�
   (`default-src 'none'` là mặc định, `connect-src 'self'`).
 - Phông chữ: dùng bộ phông hệ thống của lớp nền. Phông tự lưu trữ thuộc Phase P7 cùng tài sản nhận
   diện; `MUST NOT` nạp từ Google Fonts hay CDN nào (ADR-0008).
+- Ảnh: `img-src 'self' data:` - mọi ảnh trên trang là tệp của chính trang, không ảnh nhúng từ đâu.
 
-### 10.4. Hai việc còn mở của website
+### 10.4. Lớp bản sắc màu: lớp tạm trong repo, nguồn chân lý ở bộ quy ước
 
-1. **Lớp bản sắc riêng.** Màu hiện tại là lớp nền của hệ. Lớp riêng (`hue` đỏ Tết, `shape`, phông
-   tiêu đề) nằm ở `tokens/products/tsulich.json` của **repo bộ quy ước**, mà repo con `MUST NOT` tự
-   sửa `.standards/`. Đường đi: chủ dự án chọn mẫu qua tệp HTML mẫu (`AGENT_PROTOCOL.md` mục 6.5
-   điểm 4a) ⇒ phiếu `HD` cho phiên điều phối ⇒ PR ở `tsumind-standards`. Website đã đặt
-   `data-product="tsulich"` nên nhận lớp đó tự động ngay khi có.
-2. **Ảnh và video của app.** `PRODUCT_POLICY.md` mục 5 đòi hero có ảnh chụp thật hoặc video app
-   đang chạy, mỗi tính năng một ảnh, và một video 30-90 giây. Hiện **chưa có app để chụp** (thứ tự
-   ADR-0009 là website trước Android). Hero tạm dùng bản chạy thử tương tác - đúng một trong các
-   kiểu hero mà mục 5.1 điểm 2 cho phép. Phase sau P6 `MUST` quay lại bổ sung ảnh/video và ghi vào
-   `docs/PLAN.md`.
+Chủ dự án chọn **đỏ Tết `#B3261E`** (mẫu M1) ngày 12/12/2026 qua tệp HTML mẫu
+(`AGENT_PROTOCOL.md` mục 6.5 điểm 4a).
+
+`DESIGN_SYSTEM.md` mục 1.2 đặt lớp bản sắc ở `tokens/products/<id>.json` của **repo bộ quy ước**, mà
+repo con `MUST NOT` sửa `.standards/`. Nên website đang chạy một **lớp tạm viết tay** trong
+`apps/web/src/styles/global.css`, viết đúng khuôn mà `build-tokens.mjs` sinh ra
+(`:root[data-product="tsulich"]` và biến thể `[data-theme="dark"]`).
+
+| Việc | Ai làm | Khi nào |
+| --- | --- | --- |
+| Thêm `tokens/products/tsulich.json` kèm bảng màu đã đo | phiên bộ quy ước, phiếu `HD-TZ3MC` | đã gửi 12/12/2026 |
+| Xoá khối lớp tạm trong `global.css` | phiên sản phẩm | ngay khi `.standards/tokens/products.css` có `data-product="tsulich"` |
+| Chạy lại `scripts/build-flutter-tokens.py` để app đổi màu theo | phiên P7 | sau khi lớp chính thức về |
+
+Đỏ của bản sắc `MUST` tách khỏi đỏ báo lỗi: lớp nền tối của hệ có `--danger: #F87171`, nên `primary`
+nền tối chọn `#FF8A7E` - lệch đủ để không ai đọc nút chính thành cảnh báo.
+
+### 10.5. Ảnh chụp app: một bản gốc, một script, dùng lại cho cửa hàng
+
+`PRODUCT_POLICY.md` mục 5 đòi ảnh thật của app đang chạy, mỗi tính năng một ảnh, ảnh Sáng/Tối theo
+giao diện đang chọn, định dạng nén hiện đại kèm PNG dự phòng, có `width`/`height`, `loading="lazy"`
+cho ảnh ngoài khung hình đầu.
+
+```
+giả lập Android (tsulich_a36_x86_64, chế độ trình diễn: đồng hồ 10:00, pin đầy, không thông báo)
+        │  adb exec-out screencap, cắt bỏ thanh trạng thái và thanh điều hướng
+assets/store/android/*.png        1080x2144, bản gốc, dùng lại cho hồ sơ Google Play
+        │  scripts/build-web-images.py  (LANCZOS về 540, WebP q82 + PNG 256 màu)
+apps/web/public/anh/*.webp|png    540x1072, ảnh website
+        │  src/components/AppShot.astro  (<picture> + khung điện thoại vẽ bằng CSS)
+trang chủ
+```
+
+- Ảnh **sáng và tối** cùng tên, khác tiền tố (`sang-`, `toi-`). `AppShot.astro` chọn bằng
+  `media="(prefers-color-scheme: dark)"` - đúng truy vấn mà `public/giao-dien.js` dùng để đặt
+  `data-theme`, nên ảnh và giao diện không thể lệch nhau.
+- Máy dựng **không có bộ mã hoá AVIF** (không `avifenc`, Pillow không có plugin), nên bộ đôi là
+  **WebP + PNG** chứ không phải AVIF + PNG. Tổng 10 ảnh: 237 KB WebP, 444 KB PNG dự phòng; ảnh nằm
+  ngoài khung hình đầu và nạp chậm nên không vào ngân sách JavaScript.
+- Khung điện thoại **vẽ bằng CSS** (`.phone`), không dùng ảnh khung máy của hãng nào.
+- `check-logo-nen.py` chạy với `--bo-qua 'apps/web/public/anh/*'`: thư mục đó là ảnh chụp màn hình,
+  không phải logo; ảnh chụp đương nhiên có nền đặc nên cổng sẽ báo nhầm cả 20 tệp.
+
+### 10.6b. Dấu hiệu nhận diện và bộ tài sản bắt buộc
+
+Chủ dự án chọn dấu hiệu **"ô lịch khuyết trăng"** (mẫu D2) ngày 12/12/2026: tờ lịch hai gáy, bên
+trong là vầng trăng khuyết - dương lịch và âm lịch trong một hình.
+
+`BRAND_ASSETS.md` mục 7 đòi **một bản gốc, một script, mọi bản sinh ra từ đó**. Máy này không có
+trình dựng SVG (không `cairosvg`, không `rsvg-convert`), nên bản gốc **không phải tệp SVG** mà là
+**hình học khai trong `scripts/sinh-tai-san-nhan-dien.py`** (hằng `HINH_HOC`); script sinh ra cả tệp
+SVG lẫn mọi tệp PNG từ đúng bộ số đó, nên hai bên không thể trôi khỏi nhau.
+
+| Sinh ra | Cỡ |
+| --- | --- |
+| `assets/brand/dau-hieu-tsulich.svg` | vector, bản gốc của sản phẩm |
+| `assets/brand/dau-hieu-tsulich-1024.png` | 1024, nguồn raster để sinh icon |
+| `apps/web/public/favicon.svg` | vector |
+| `apps/web/public/favicon.ico` | **nhiều lớp** 16/24/32/48/64/128/256 |
+| `apps/web/public/favicon-96x96.png` | 96 |
+| `apps/web/public/apple-touch-icon.png` | 180, nền đặc |
+| `apps/web/public/og-image.png` | 1200x630, nạp dấu hiệu từ chính script trên |
+
+Cổng `scripts/check-brand-assets.py` (chỉ thư viện chuẩn, chạy trong CI) đọc thẳng phần đầu tệp:
+`.ico` phải đủ bảy lớp, PNG phải đúng cỡ, SVG không được có `<text>`. Bản kiểm mẫu trong bộ quy ước
+chỉ dò tên tệp nên vẫn xanh với một ảnh 256 đổi đuôi - đúng thứ mục 6 cấm.
+
+Icon app Android (`ic_launcher`, bản maskable) **chưa sinh**: thuộc P7, cần cả vùng an toàn của
+Android adaptive theo mục 15.2 điểm 3.
+
+### 10.6. Việc còn mở của website
+
+1. **Video giới thiệu 30-90 giây** (`PRODUCT_POLICY.md` mục 5). Chưa làm được: máy không có `ffmpeg`
+   nên không xuất được bản WebM cạnh MP4, và video `MUST` tự lưu trữ trên R2 hoặc GitHub Release -
+   cả hai đều cần repo GitHub đã có (phiếu `BG-TM4VX`). Để P9 cùng bước triển khai.
+2. **Đo LCP và CLS thật** bằng Lighthouse sau khi triển khai (P9).
+3. **CI dựng lại website hằng tháng** để tháng dựng sẵn không cũ - thêm `schedule` vào workflow
+   triển khai khi làm P9. Chưa thêm bây giờ vì chưa có bước triển khai, dựng lại mà không triển khai
+   thì không tới được người dùng.
+4. **Phông tự lưu trữ** (P7): trang đang dùng bộ phông hệ thống của lớp nền; `MUST NOT` nạp từ
+   Google Fonts hay CDN nào (ADR-0008).
 
 
 ## 11. App Android `apps/mobile`

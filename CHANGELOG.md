@@ -6,11 +6,27 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Sửa
 
+- Tên ngày lễ trong ô lịch tháng bị cắt mất phần sau mà không có dấu ba chấm, nên
+  "Ngày thành lập Quân đội nhân dân Việt Nam" hiện ra đúng một chữ "Ngày" như thể đó là tên thật.
+  Giờ hiện một dòng kèm dấu ba chấm; bấm vào ô là thấy đủ tên ở thẻ chi tiết ngày.
 - App Android sập ngay khi mở phần lịch: bản dựng thiếu thư viện lõi lịch nên lần tra ngày đầu tiên
   không có gì để gọi. Bản dựng giờ đã mang lõi cho mọi kiến trúc máy mà app chạy được.
 
 ### Thêm
 
+- Website có **trang nhật ký phiên bản** `/nhat-ky`, dựng thẳng từ `CHANGELOG.md` lúc build nên
+  không có bản nội dung thứ hai phải cập nhật tay.
+- Website có **ảnh chụp thật của app Android đang chạy**: bốn khối tính năng xếp so le chữ - ảnh và
+  ba ảnh ở khối nền tảng, đều có bản nền sáng và nền tối đổi theo giao diện của máy. Bộ ảnh gốc ở
+  `assets/store/android/` dùng lại được cho hồ sơ Google Play.
+- **Dấu hiệu nhận diện TsuLich** "ô lịch khuyết trăng" và bộ tài sản bắt buộc của website
+  (`favicon.ico` bảy lớp, `favicon-96x96.png`, `apple-touch-icon.png`, `og-image.png` mới), sinh từ
+  một bản gốc bằng `scripts/sinh-tai-san-nhan-dien.py`.
+- **Màu bản sắc đỏ Tết** cho website, kèm biến thể nền tối tách khỏi màu báo lỗi.
+- Hai cổng kiểm mới trong CI: `scripts/check-brand-assets.py` (đọc phần đầu tệp, bắt được cả
+  `favicon.ico` là ảnh 256 đổi đuôi) và `check-logo-nen.py` của bộ quy ước.
+- `scripts/build-web-images.py`: sinh ảnh website từ ảnh chụp gốc (WebP kèm PNG dự phòng, một cỡ
+  540 cho màn hình 2x).
 - Cổng chặn tên thư viện lõi (`scripts/check-ffi-lib-name.sh`): đối chiếu bốn nơi khai tên và trả
   lời trong một giây, thay vì chỉ lộ ra sau một lượt dựng APK.
 - App Android `apps/mobile/` (Flutter 3.50.2 + Dart `strict`): khung năm tab (hôm nay, lịch tháng,

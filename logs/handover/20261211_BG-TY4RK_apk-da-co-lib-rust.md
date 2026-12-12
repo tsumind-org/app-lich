@@ -183,4 +183,12 @@ thư mục `lib/x86_64/` của app đã cài rỗng là **đúng**, không phả
 
 ## 9. Kết quả xử lý (agent nhận điền sau khi thực hiện)
 
--
+- 12/12/2026, phiên P4c (hoàn thiện website) nhận phiếu: **không có việc nào của phiếu này còn phải
+  làm**. Ba cảnh báo ở mục 5 đã tuân thủ nguyên vẹn (không đổi `package.name`, không chạm
+  `cargokit/`, `-Xmx3G` giữ nguyên).
+- Dùng lại bản dựng mà phiếu giữ ở mục 7: giả lập `tsulich_a36_x86_64` + APK debug để **chụp 10 ảnh
+  thật của app** cho website. Nhờ đó khép luôn việc "ảnh và video app" còn mở của phiếu `BG-TV2HC`
+  (phần ảnh; phần video để P9 vì cần nơi tự lưu trữ).
+- Phát hiện thêm một lỗi hiển thị khi chụp ảnh: nhãn ngày lễ trong ô lịch bị cắt không dấu ba chấm.
+  Đã sửa trong cùng phiên (`apps/mobile/lib/features/calendar/month_grid.dart`), 50 test Flutter
+  xanh, `flutter analyze --fatal-infos` sạch. Chi tiết: phiếu `BG-TZ8NQ`.

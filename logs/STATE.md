@@ -7,7 +7,10 @@
 
 - [ ] **P6 phần còn lại**: widget màn hình chính, nhắc việc tại chỗ. **Chặn**: cả hai cần thiết bị
       thật để kiểm, chờ việc ở phiếu `BG-TW5JK`.
-- [ ] **P7** Tài sản nhận diện: logo, favicon, icon, phông tự lưu trữ, lớp bản sắc màu.
+- [ ] **P7 phần còn lại**: icon app Android (`ic_launcher` + maskable, vùng an toàn mục 15.2), phông
+      tự lưu trữ, ảnh hồ sơ cửa hàng 1024x500. Phần website đã xong 12/12/2026 trong P4c.
+- [ ] **Xoá lớp bản sắc tạm** trong `apps/web/src/styles/global.css` ngay khi phiếu `HD-TZ3MC` xong
+      ở repo bộ quy ước (lúc đó `.standards/tokens/products.css` đã có `data-product="tsulich"`).
 
 👤 **Chờ chủ dự án** (không chặn P6, P7):
 1. Phiếu `BG-TM4VX` mục 2.1 - tạo repo GitHub, đẩy `main`, bật giám sát, áp ruleset; chọn hướng cho
@@ -24,6 +27,23 @@
 | (không có) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 12/12/2026 - **P4c hoàn thiện website** (`lich.tsumind.com`). Chủ dự án chốt ba lựa chọn giao diện
+  qua một tệp HTML mẫu (`AGENT_PROTOCOL.md` mục 6.5 điểm 4a): bố cục **C** (giữ hero lịch tương
+  tác, ảnh app ở khối riêng), màu **M1 đỏ Tết**, dấu hiệu **D2 ô lịch khuyết trăng**.
+  Làm xong trong phiên: **10 ảnh chụp thật** từ app đang chạy trên giả lập (5 màn x nền sáng/tối,
+  cắt bỏ thanh hệ điều hành, chế độ trình diễn cho thanh trạng thái sạch) đặt ở
+  `assets/store/android/` - dùng lại được cho hồ sơ Google Play; `scripts/build-web-images.py` sinh
+  bản web 540 (WebP + PNG dự phòng, 237 KB + 444 KB); bốn khối tính năng xếp **so le chữ - ảnh**,
+  khối nền tảng ba ảnh sáng/tối; trang **`/nhat-ky`** dựng thẳng từ `CHANGELOG.md` (khối bắt buộc
+  còn thiếu của `PRODUCT_POLICY.md` mục 5.1 điểm 4); **bộ tài sản nhận diện đủ** mục 12.1
+  (`favicon.ico` 7 lớp, `favicon-96x96`, `apple-touch-icon`, `og-image` mới) sinh từ một bản gốc
+  bằng `scripts/sinh-tai-san-nhan-dien.py`; lớp bản sắc đỏ Tết (tạm, chờ phiếu `HD-TZ3MC`).
+  **Số đo**: JavaScript ban đầu vẫn **2,0 KB** gzip, tổng JS 5,7 KB, `astro check` **0 lỗi**, cổng
+  ngân sách đạt, `check-brand-assets.py` và `check-logo-nen.py` đạt, `check-nen-tang-dung.py` 0 vi
+  phạm. Hai cổng mới đã thêm vào `standards.yml`.
+  Sửa thêm một lỗi app phát hiện khi chụp ảnh (xem mục "Sự cố"): **50 test** Flutter xanh,
+  `flutter analyze --fatal-infos` sạch.
 
 - 11/12/2026 - **App chạy thật trên Android lần đầu** (giả lập `tsulich_a36_x86_64`, Android 36,
   x86_64, có KVM). Đây là yêu cầu `MUST` của `LANGUAGE_SELECTION.md` mục 5.4 điểm 2, nay **đã
@@ -89,6 +109,28 @@
   Hai commit tách riêng `.standards/` theo `SYNC.md` mục 3.2. Phiếu `BG-T6EW2`.
 
 ## Quyết định quan trọng
+
+- 12/12/2026 - **Lớp bản sắc màu viết tạm trong repo sản phẩm**, đúng khuôn mà `build-tokens.mjs`
+  sinh ra (`:root[data-product="tsulich"]`). Lý do: nguồn chân lý `MUST` là
+  `tokens/products/tsulich.json` ở repo bộ quy ước, mà repo con `MUST NOT` sửa `.standards/`; chờ
+  phiếu `HD-TZ3MC` xong thì website vẫn mang màu xanh trùng mọi sản phẩm khác. Viết đúng khuôn nên
+  khi lớp chính thức về chỉ việc **xoá khối tạm**, không chỗ nào khác phải sửa. Đã ghi vào
+  `AGENTS.md` mục B.4 làm điểm lệch chuẩn có kế hoạch.
+- 12/12/2026 - **Bản gốc của dấu hiệu là hình học khai trong `scripts/sinh-tai-san-nhan-dien.py`,
+  không phải tệp SVG.** Lý do: máy không có trình dựng SVG (không `cairosvg`, không `rsvg-convert`)
+  nên tệp PNG buộc phải vẽ lại bằng Pillow; để tệp SVG làm bản gốc thì hai đường vẽ sẽ trôi khỏi
+  nhau mà không cổng nào thấy. Script sinh **cả** SVG lẫn mọi PNG từ cùng một bộ số.
+- 12/12/2026 - **Ảnh website là WebP + PNG dự phòng, không có AVIF.** Lý do: máy dựng không có bộ mã
+  hoá AVIF (`avifenc` không có, Pillow không có plugin), và `PRODUCT_POLICY.md` mục 5 chấp nhận
+  "AVIF/WebP + PNG dự phòng". Thêm AVIF sau chỉ cần sửa một script.
+- 12/12/2026 - **Trang `/nhat-ky` dựng từ `CHANGELOG.md`** chứ không viết lại nội dung cho người
+  dùng. Lý do: hai bản nội dung sẽ lệch nhau ngay lần phát hành thứ hai. Đổi lại, trước khi phát
+  hành bản đầu, trang mang đúng giọng kỹ thuật của `CHANGELOG.md` - chấp nhận được vì trang nói rõ
+  đây là phần "đã xong trong mã nguồn".
+- 12/12/2026 - **Không thêm `schedule` dựng lại website hằng tháng bây giờ.** Lý do: chưa có bước
+  triển khai (chờ repo GitHub + Cloudflare), dựng lại mà không triển khai thì tháng dựng sẵn mới
+  không tới được người dùng. Để cùng workflow triển khai ở P9, đã ghi ở `docs/ARCHITECTURE.md`
+  mục 10.6.
 
 - 11/12/2026 - **Tên gói crate FFI dùng gạch dưới (`tsulich_ffi`), thư mục vẫn `crates/tsulich-ffi/`.**
   Lý do: cargokit dùng `package.name` nguyên văn làm tên tệp `.so`, nên gạch ngang là lỗi im lặng.
@@ -169,6 +211,22 @@
 
 ## Sự cố trong lúc làm việc
 
+- 12/12/2026 (P4c) - **Tên ngày lễ trong ô lịch bị cắt, nhìn như tên thật.** Phát hiện khi chụp ảnh
+  app cho website: ô ngày 22/12 hiện đúng chữ "Ngày", ô 25/12 hiện "Lễ". Nguyên nhân: `Text` đặt
+  `maxLines: 2` trong một ô chỉ cao đủ một dòng, nên chữ xuống dòng rồi dòng dưới bị cắt **không
+  kèm dấu ba chấm** - khác hẳn cắt một dòng. Khắc phục: `maxLines: 1`, `softWrap: false`,
+  `overflow: ellipsis`. Kiểm chứng bằng chính ảnh chụp lại trên giả lập: "Ngày …", "Lễ Gi…".
+  **Mẹo dùng lại được**: trong ô lưới cao cố định, `maxLines` lớn hơn số dòng vừa khung là cắt im
+  lặng; `MUST` để `maxLines` đúng bằng số dòng khung chứa được.
+- 12/12/2026 (P4c) - `check-logo-nen.py` **báo nhầm 20 ảnh chụp màn hình** là "logo còn nền màu".
+  Đúng theo luật của nó (bốn góc đục cùng màu), nhưng ảnh chụp app thì đương nhiên có nền đặc.
+  Khắc phục: chạy với `--bo-qua 'apps/web/public/anh/*'` (mẫu khớp **đường dẫn tương đối đầy đủ**,
+  không phải tên tệp), kèm một dòng lý do ở `docs/ARCHITECTURE.md` mục 10.5 như cổng đòi.
+- 12/12/2026 (P4c) - Giả lập đang bận (vừa dựng APK xong) thì SystemUI và Quickstep **ANR liên
+  tục**, hộp thoại "isn't responding" đè lên app và lọt vào ảnh chụp. Khắc phục: bấm "Wait", dừng
+  `com.android.launcher3`, chờ đủ lâu rồi chụp lại; luôn **xem lại ảnh vừa chụp** trước khi đưa vào
+  repo.
+
 - 11/12/2026 (P6) - **Cổng kiểm bắt được hai lỗi thật trên APK đầu tiên**, cả hai đều vô hình với
   `flutter build apk` (nó thoát 0):
   1. **Lõi Rust không vào APK** - đã khắc phục cùng ngày, xem mục "Đã hoàn thành". Giả thuyết
@@ -212,6 +270,12 @@
   `target_family = "wasm"`, xem mục "Quyết định quan trọng".
 
 ## Phiếu cần gửi khi máy có sổ phiếu
+
+- **Đã đặt 12/12/2026** (mã tạm, chờ đổi sang mã chính thức khi máy có sổ phiếu):
+  - `HD-TZ3MC` ở `~/projects/tsumind/std-standards/logs/handover/` - thêm lớp bản sắc
+    `tokens/products/tsulich.json` (đỏ Tết), kèm bảng màu đã đo của cả nền sáng và nền tối.
+  - Mục **6b** bổ sung vào phiếu `WEB-TR7KQ` ở `~/projects/tsudev/logs/handover/` - sản phẩm đã có
+    dấu hiệu, màu bản sắc và ảnh đại diện mới (`og-image.png?v=2`).
 
 - `KN` cho bộ quy ước `tsumind-standards`: ba mẹo ở mục "Sự cố" có giá trị toàn hệ - cấu hình bộ
   nhớ Gradle cho máy 8-16 GB (nên vào `TESTING_QUALITY.md` mục 6.1), việc đặt tên script tránh
