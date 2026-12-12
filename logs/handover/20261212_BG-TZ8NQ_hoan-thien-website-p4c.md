@@ -122,4 +122,10 @@ commit khi xử lý.
 
 ## 8. Kết quả xử lý (agent nhận điền sau khi thực hiện)
 
--
+- 13/12/2026, phiên P6 + P7 nhận phiếu. Bốn việc của mục 3 đã làm xong trong phiên tiếp theo:
+  icon app Android, phông tự lưu trữ, ảnh hồ sơ Google Play (ảnh nổi bật 1024x500 + icon 512), và
+  bộ máy widget + nhắc việc. Chi tiết: phiếu `BG-U3PQW`.
+- Hai việc của mục 3 **vẫn mở** vì chặn ở ngoài phạm vi phiên: xoá lớp bản sắc tạm (chờ
+  `HD-TZ3MC`), và video giới thiệu (máy không có `ffmpeg`, chưa có nơi tự lưu trữ).
+- Mọi cảnh báo mục 5 đã tuân thủ. Riêng điều "chụp ảnh app mới thì xem lại từng ảnh" lại đúng một
+  lần nữa trong phiên này.

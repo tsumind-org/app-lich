@@ -58,7 +58,8 @@ jobs:
       - name: Logo không nền, không chữ
         run: |
           python3 -I .standards/scripts/check-logo-nen.py assets/brand apps/web/public \
-            --bo-qua 'apps/web/public/anh/*' --css apps/web/src
+            apps/mobile/android/app/src/main/res \
+            --bo-qua 'apps/web/public/anh/*' --bo-qua 'assets/store/*' --css apps/web/src
 
       # Lõi khai không gọi mạng ngoài E1-E5 của ADR-0008. Cổng này chặn mọi đích
       # đến xuất hiện trong mã mà chưa khai ở `network-egress.json`.

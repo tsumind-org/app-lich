@@ -5,20 +5,20 @@
 
 > Rà sâu gần nhất: chưa có (repo chưa lên GitHub, xem P3).
 
-- [ ] **P6 phần còn lại**: widget màn hình chính, nhắc việc tại chỗ. **Chặn**: cả hai cần thiết bị
-      thật để kiểm, chờ việc ở phiếu `BG-TW5JK`.
-- [ ] **P7 phần còn lại**: icon app Android (`ic_launcher` + maskable, vùng an toàn mục 15.2), phông
-      tự lưu trữ, ảnh hồ sơ cửa hàng 1024x500. Phần website đã xong 12/12/2026 trong P4c.
+- [x] ~~**P6**~~ - **xong 13/12/2026**: widget màn hình chính và nhắc việc tại chỗ.
+- [x] ~~**P7**~~ - **xong 12/12/2026**: phần website làm trong P4c, phần còn lại (icon app Android,
+      phông tự lưu trữ, ảnh hồ sơ Google Play) làm ngay sau đó.
 - [ ] **Xoá lớp bản sắc tạm** trong `apps/web/src/styles/global.css` ngay khi phiếu `HD-TZ3MC` xong
       ở repo bộ quy ước (lúc đó `.standards/tokens/products.css` đã có `data-product="tsulich"`).
 
-👤 **Chờ chủ dự án** (không chặn P6, P7):
+👤 **Chờ chủ dự án** (không chặn việc đang làm):
 1. Phiếu `BG-TM4VX` mục 2.1 - tạo repo GitHub, đẩy `main`, bật giám sát, áp ruleset; chọn hướng cho
    điểm chặn ADR-0011 (khuyên dùng hướng 1: cấp token cho tài khoản `tsumind-tsudev`).
 2. ~~Phiếu `BG-TW5JK` mục 2~~ - **xong 11/12/2026**: giấy phép Android SDK đã nhận
    (`flutter doctor` báo Android toolchain ✓) và tài khoản đã vào nhóm `kvm`.
 3. **Máy thật để kiểm `arm64-v8a`.** Giả lập x86_64 đã chạy được, nhưng chưa chứng minh hai nhánh
-   ARM của lõi. Cắm một máy Android qua USB có bật gỡ lỗi là đủ.
+   ARM của lõi. Cắm một máy Android qua USB có bật gỡ lỗi là đủ. Đây cũng là thứ duy nhất còn chặn
+   **P8** (đo ngân sách khởi động nguội và cỡ APK trên bản release).
 
 ## Đang thực hiện
 
@@ -27,6 +27,36 @@
 | (không có) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 13/12/2026 - **P6 xong** (widget màn hình chính + nhắc việc tại chỗ), khép Phase P6.
+
+  **Widget**: ô lịch hôm nay (ngày dương lớn, thứ, ngày âm, can chi, tên ngày lễ), đổi theo nền
+  sáng hoặc tối của máy, bấm vào mở app. Widget chạy trong tiến trình **launcher** nên không gọi
+  được lõi Rust; app tính sẵn 60 ngày rồi đẩy qua `MethodChannel` vào kho riêng, widget chỉ tra.
+  Hết quãng đó thì widget **nhắc mở app** chứ không tự suy ra ngày âm. `updatePeriodMillis="0"` -
+  không hẹn giờ định kỳ, vì `ACTION_DATE_CHANGED` của hệ đã báo sẵn khi sang ngày mới.
+
+  **Nhắc việc**: báo trước ngày mùng 1, ngày rằm và ngày lễ Việt Nam; chọn được báo trước 0-3 ngày
+  và giờ nhắc. Một báo thức mỗi lần (mốc gần nhất), nổ xong thì đặt tiếp mốc sau - danh sách dài
+  bao nhiêu cũng được mà không chạm giới hạn báo thức của hệ. Xin `POST_NOTIFICATIONS` đúng lúc
+  người dùng **bật** tính năng, không xin lúc khởi động.
+
+  **Số đo**: `flutter analyze --fatal-infos` **sạch**, **66 test** Flutter xanh (thêm 16 test mới
+  cho hai tính năng), `check-android-permissions.sh` đạt với đúng hai quyền đã khai.
+
+- 12/12/2026 - **P7 xong** (tài sản nhận diện). Nối tiếp P4c trong cùng ngày:
+  **Icon app Android** sinh từ chính bản gốc dấu hiệu, 20 tệp PNG + 2 XML + 1 tệp màu: adaptive
+  (lớp trước + lớp đơn sắc cho icon theo chủ đề Android 13+), legacy, launcher tròn, đủ năm mật độ.
+  Vùng an toàn **đo bằng máy** theo `BRAND_ASSETS.md` mục 15.2 điểm 3: quét từng điểm ảnh có
+  `alpha >= 32` tìm điểm xa tâm nhất rồi thu hình vừa bán kính 33/108 cạnh - không nhân hằng số
+  đoán. `check-logo-nen.py` kiểm 10 icon có mặt nạ: **0 vi phạm**.
+  **Phông tự lưu trữ**: Be Vietnam Pro nét 400/500/600/700, subset `latin` + `vietnamese`, chép từ
+  website chính; `@font-face` dự phòng có `size-adjust` và ba override đo thật; ba tệp của khung
+  hình đầu được `preload`; kèm nguyên văn giấy phép OFL 1.1 và chuỗi băm từng tệp.
+  **Ảnh hồ sơ Google Play**: ảnh nổi bật 1024x500 và icon 512x512 (`scripts/sinh-anh-cua-hang.py`),
+  ảnh chụp điện thoại dùng lại bộ của website.
+  Cổng `check-brand-assets.py` mở rộng: kiểm đủ 20 tệp icon Android đúng cỡ, khai adaptive có lớp
+  `monochrome`, và hai ảnh Google Play đúng cỡ.
 
 - 12/12/2026 - **P4c hoàn thiện website** (`lich.tsumind.com`). Chủ dự án chốt ba lựa chọn giao diện
   qua một tệp HTML mẫu (`AGENT_PROTOCOL.md` mục 6.5 điểm 4a): bố cục **C** (giữ hero lịch tương
@@ -109,6 +139,35 @@
   Hai commit tách riêng `.standards/` theo `SYNC.md` mục 3.2. Phiếu `BG-T6EW2`.
 
 ## Quyết định quan trọng
+
+- 13/12/2026 - **Nhắc việc ở P6 không có lời nhắc người dùng tự đặt.** Lý do: lời nhắc tự đặt mang
+  chữ người dùng gõ (tên giỗ, việc riêng) tức dữ liệu **D2**, mà `docs/ARCHITECTURE.md` mục 6 bắt
+  buộc mã hoá bằng kho khoá hệ điều hành - việc đó chủ dự án đã chốt để sang **P11** cùng sổ tay
+  ghi chú. Ba loại mốc hiện có (mùng 1, rằm, ngày lễ) đều do lõi tính ra, không chữ nào của người
+  dùng, nên vẫn D1. Bộ máy báo thức và thông báo dựng sẵn ở đây, P11 chỉ việc thêm nguồn mốc.
+- 13/12/2026 - **Không xin `SCHEDULE_EXACT_ALARM`**, dùng `AlarmManager.setWindow` cửa sổ 15 phút.
+  Lý do: lời nhắc mức ngày lệch vài phút không ai thấy, đổi lại khỏi phải khai riêng với Google
+  Play (nơi quyền này bị gỡ khỏi app không có lý do chính đáng) và đỡ hao pin. Thêm danh sách
+  `QUYEN_CAM` vào `check-android-permissions.sh` để không ai vô tình kéo quyền đó vào sau này.
+- 13/12/2026 - **Một báo thức mỗi lần, không phải một báo thức mỗi mốc.** Lý do: Android giới hạn
+  số báo thức đang chờ của một app; đặt 120 ngày mốc một lượt là chạm trần và hệ im lặng bỏ bớt.
+  Receiver nổ xong tự đặt mốc kế tiếp từ danh sách đã lưu.
+- 13/12/2026 - **Widget đọc dữ liệu app ghi sẵn, không gọi lõi.** Lý do: widget chạy trong tiến
+  trình launcher, nơi không có Flutter engine nên không có cầu nối Rust. Đánh đổi: widget chỉ đúng
+  trong quãng app đã ghi - và quãng đó hết thì nó **nhắc mở app**, không đoán.
+
+- 12/12/2026 - **Phông thân bài dùng Be Vietnam Pro, không dùng Inter như token ghi.** Lý do: hệ
+  sinh thái không tự lưu trữ Inter ở đâu cả, mà website chính `tsumind.com` đã ghi đè sang
+  Be Vietnam Pro trong `packages/ui/src/tokens.css` và tự host nó nhiều tháng. Làm đúng chữ trong
+  token thì phải nạp Google Fonts - thứ CSP production chặn. Phiếu `XD-TZ9FD` đã gửi bộ quy ước để
+  chốt lại một nguồn. Chi tiết: `docs/ARCHITECTURE.md` mục 10.7.
+- 12/12/2026 - **Nền icon app Android màu trắng, dấu hiệu đỏ** (giống `apple-touch-icon`), không
+  phải nền đỏ chữ trắng. Lý do: lớp `monochrome` của Android 13+ được hệ tô lại theo chủ đề người
+  dùng, nên hình phải đọc được khi chỉ còn một màu - dấu hiệu nét rỗng trên nền sáng giữ được đường
+  bao, nền đặc thì không.
+- 12/12/2026 - **Bỏ nét chữ 800 trên website** (`.day-detail__number`), hạ xuống 700. Lý do: tệp
+  phông đậm nhất đang có là 700; để 800 thì trình duyệt làm đậm giả, nét dày không đều và dấu tiếng
+  Việt dính vào chữ.
 
 - 12/12/2026 - **Lớp bản sắc màu viết tạm trong repo sản phẩm**, đúng khuôn mà `build-tokens.mjs`
   sinh ra (`:root[data-product="tsulich"]`). Lý do: nguồn chân lý `MUST` là
@@ -274,8 +333,13 @@
 - **Đã đặt 12/12/2026** (mã tạm, chờ đổi sang mã chính thức khi máy có sổ phiếu):
   - `HD-TZ3MC` ở `~/projects/tsumind/std-standards/logs/handover/` - thêm lớp bản sắc
     `tokens/products/tsulich.json` (đỏ Tết), kèm bảng màu đã đo của cả nền sáng và nền tối.
-  - Mục **6b** bổ sung vào phiếu `WEB-TR7KQ` ở `~/projects/tsudev/logs/handover/` - sản phẩm đã có
-    dấu hiệu, màu bản sắc và ảnh đại diện mới (`og-image.png?v=2`).
+  - `XD-TZ9FD` ở `~/projects/tsumind/std-standards/logs/handover/` - token ghi phông `Inter` trong
+    khi cả hệ chạy `Be Vietnam Pro`; kèm phát hiện website chính thiếu bản sao giấy phép OFL cạnh
+    tệp phông dù `README.md` của thư mục đó nói là có.
+  - `WEB-U2KDN` ở `~/projects/tsudev/logs/handover/` (13/12/2026) - **xin tích hợp TsuLich vào
+    `tsumind.com/apps`**: định danh, tagline, ảnh đại diện `og-image.png?v=2`, dấu hiệu, màu bản
+    sắc, trạng thái nền tảng, và hai việc đang chặn ở phía sản phẩm. Phiếu này **thay thế**
+    `WEB-TR7KQ` (đã đánh dấu trong chính phiếu cũ).
 
 - `KN` cho bộ quy ước `tsumind-standards`: ba mẹo ở mục "Sự cố" có giá trị toàn hệ - cấu hình bộ
   nhớ Gradle cho máy 8-16 GB (nên vào `TESTING_QUALITY.md` mục 6.1), việc đặt tên script tránh

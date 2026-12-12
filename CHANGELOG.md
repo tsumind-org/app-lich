@@ -14,6 +14,19 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Thêm
 
+- **Widget màn hình chính**: ô lịch hôm nay có ngày dương, ngày âm, can chi và tên ngày lễ, đổi
+  theo nền sáng hoặc tối của máy. Bấm vào mở app. Widget không tự đoán ngày âm: hết quãng dữ liệu
+  mà app ghi sẵn thì nó nhắc mở app một lần.
+- **Nhắc việc tại chỗ**: báo trước ngày mùng 1, ngày rằm và ngày lễ Việt Nam, chọn được báo trước
+  mấy ngày và giờ nhắc. Lời nhắc tính trong máy, không tài khoản, không gửi gì ra ngoài; app xin
+  quyền thông báo đúng lúc người dùng bật tính năng chứ không xin lúc khởi động.
+- **Icon app Android** sinh từ cùng bản gốc dấu hiệu: bộ adaptive (lớp trước, lớp đơn sắc cho icon
+  theo chủ đề của Android 13+), bộ legacy và bộ launcher tròn, đủ năm mật độ điểm ảnh. Vùng an toàn
+  đo bằng máy chứ không nhân hằng số đoán.
+- **Phông tự lưu trữ** Be Vietnam Pro cho website (nét 400/500/600/700, subset latin và tiếng
+  Việt), kèm phông dự phòng khớp metric nên chữ không đổi bề rộng lúc phông thật tới, và kèm nguyên
+  văn giấy phép OFL 1.1.
+- **Ảnh hồ sơ Google Play**: ảnh nổi bật 1024x500 và icon 512x512 (`scripts/sinh-anh-cua-hang.py`).
 - Website có **trang nhật ký phiên bản** `/nhat-ky`, dựng thẳng từ `CHANGELOG.md` lúc build nên
   không có bản nội dung thứ hai phải cập nhật tay.
 - Website có **ảnh chụp thật của app Android đang chạy**: bốn khối tính năng xếp so le chữ - ảnh và

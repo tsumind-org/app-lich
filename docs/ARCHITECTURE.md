@@ -371,8 +371,12 @@ LCP và CLS chưa đo bằng Lighthouse trên máy thật (chưa có bản tri�
   `form-action 'none'`, `Permissions-Policy` tắt hết cảm biến.
 - Không biểu mẫu gửi dữ liệu, không cookie, không script hay phông chữ của bên thứ ba
   (`default-src 'none'` là mặc định, `connect-src 'self'`).
-- Phông chữ: dùng bộ phông hệ thống của lớp nền. Phông tự lưu trữ thuộc Phase P7 cùng tài sản nhận
-  diện; `MUST NOT` nạp từ Google Fonts hay CDN nào (ADR-0008).
+- Phông chữ: **tự lưu trữ** ở `apps/web/public/fonts/` (Be Vietnam Pro, nét 400/500/600/700, subset
+  `latin` + `vietnamese`), khai ở `src/styles/fonts.css`. `MUST NOT` nạp từ Google Fonts hay CDN nào
+  (ADR-0008) - `style-src` của production chặn host ngoài nên bản `@import` sẽ im lặng không nạp gì.
+  Ba tệp của khung hình đầu được `preload`; `@font-face` dự phòng có `size-adjust` và ba override đo
+  thật nên chữ không đổi bề rộng lúc phông thật tới. Chi tiết và mâu thuẫn `Inter` với
+  `Be Vietnam Pro` của bộ quy ước: mục 10.7.
 - Ảnh: `img-src 'self' data:` - mọi ảnh trên trang là tệp của chính trang, không ảnh nhúng từ đâu.
 
 ### 10.4. Lớp bản sắc màu: lớp tạm trong repo, nguồn chân lý ở bộ quy ước
@@ -420,7 +424,7 @@ trang chủ
 - `check-logo-nen.py` chạy với `--bo-qua 'apps/web/public/anh/*'`: thư mục đó là ảnh chụp màn hình,
   không phải logo; ảnh chụp đương nhiên có nền đặc nên cổng sẽ báo nhầm cả 20 tệp.
 
-### 10.6b. Dấu hiệu nhận diện và bộ tài sản bắt buộc
+### 10.6. Dấu hiệu nhận diện, bộ tài sản bắt buộc và icon app
 
 Chủ dự án chọn dấu hiệu **"ô lịch khuyết trăng"** (mẫu D2) ngày 12/12/2026: tờ lịch hai gáy, bên
 trong là vầng trăng khuyết - dương lịch và âm lịch trong một hình.
@@ -444,10 +448,44 @@ Cổng `scripts/check-brand-assets.py` (chỉ thư viện chuẩn, chạy trong 
 `.ico` phải đủ bảy lớp, PNG phải đúng cỡ, SVG không được có `<text>`. Bản kiểm mẫu trong bộ quy ước
 chỉ dò tên tệp nên vẫn xanh với một ảnh 256 đổi đuôi - đúng thứ mục 6 cấm.
 
-Icon app Android (`ic_launcher`, bản maskable) **chưa sinh**: thuộc P7, cần cả vùng an toàn của
-Android adaptive theo mục 15.2 điểm 3.
+Bộ icon app Android cũng sinh từ chính bản gốc đó (20 tệp PNG + 2 tệp XML + 1 tệp màu):
 
-### 10.6. Việc còn mở của website
+| Lớp | Tệp | Ghi chú |
+| --- | --- | --- |
+| Legacy (API < 26) | `mipmap-*/ic_launcher.png` 48-192 | ô vuông bo góc nền trắng, launcher vẽ nguyên tệp |
+| Launcher tròn (API 25) | `mipmap-*/ic_launcher_round.png` | ô tròn nền trắng |
+| Adaptive lớp trước | `mipmap-*/ic_launcher_foreground.png` 108-432 | nền trong suốt, thu vừa vùng an toàn |
+| Adaptive lớp đơn sắc | `mipmap-*/ic_launcher_monochrome.png` | icon theo chủ đề của Android 13+ |
+| Khai adaptive | `mipmap-anydpi-v26/ic_launcher*.xml` | `background` + `foreground` + `monochrome` |
+| Màu nền | `values/ic_launcher_background.xml` | `#FFFFFF` |
+
+**Vùng an toàn đo bằng máy, không đoán** (`BRAND_ASSETS.md` mục 15.2 điểm 3): script vẽ dấu hiệu một
+lần ở cỡ 256, quét từng điểm ảnh có `alpha >= 32` để tìm điểm xa tâm nhất, rồi thu hình sao cho bán
+kính nội dung đúng bằng 33/108 cạnh - vòng tròn mà mặt nạ của mọi launcher đều chừa lại. Ngưỡng 32
+trùng ngưỡng mà cổng `check-logo-nen.py` dùng, nên hai bên không thể hiểu khác nhau về "có nội dung".
+
+### 10.7. Phông thân bài: token ghi `Inter`, cả hệ chạy `Be Vietnam Pro`
+
+| Nơi | Phông |
+| --- | --- |
+| `.standards/tokens/tokens.css` v4.1.0 | `Inter` |
+| `DESIGN_SYSTEM.md` mục 4 dòng đầu | `Inter` |
+| Website chính `tsumind.com` (`packages/ui/src/tokens.css`) | **`Be Vietnam Pro`** |
+| Tệp phông hệ sinh thái tự lưu trữ | **chỉ có** Be Vietnam Pro và JetBrains Mono, không tệp Inter nào |
+
+TsuLich theo **bản đang chạy thật** của hệ: ghi đè `--font-family` sang Be Vietnam Pro trong
+`global.css`, kèm chú thích nêu mâu thuẫn. Lý do: làm đúng chữ trong token thì phải nạp một họ phông
+mà không nơi nào trong hệ tự lưu trữ, tức quay lại Google Fonts - thứ mà CSP của production chặn.
+Be Vietnam Pro cũng là phông **thiết kế gốc cho tiếng Việt**: tổ hợp hai dấu (Ầ Ặ Ữ Ể) đúng vị trí.
+
+Phiếu `XD-TZ9FD` đã gửi bộ quy ước để chốt một nguồn; phiếu đó cũng báo website chính **thiếu bản
+sao giấy phép OFL** cạnh tệp phông, dù `README.md` của thư mục đó nói là có.
+
+Giấy phép của bản TsuLich: `apps/web/public/fonts/OFL-BeVietnamPro.txt` - nguyên văn OFL 1.1 kèm
+chuỗi băm SHA-256 từng tệp và một ghi chú trung thực rằng dòng bản quyền của thượng nguồn chưa trích
+được trên máy không mạng.
+
+### 10.8. Việc còn mở của website
 
 1. **Video giới thiệu 30-90 giây** (`PRODUCT_POLICY.md` mục 5). Chưa làm được: máy không có `ffmpeg`
    nên không xuất được bản WebM cạnh MP4, và video `MUST` tự lưu trữ trên R2 hoặc GitHub Release -
@@ -632,7 +670,63 @@ cổng.
 Ba nhánh của cổng đều đã thử âm ngày 11/12/2026 bằng APK thật đã gỡ bớt tệp: thiếu lõi ở ABI có
 engine (đỏ), ABI không engine và không lõi (xanh kèm LƯU Ý), và không ABI nào có engine (đỏ).
 
-### 11.6. Việc còn mở của app
+### 11.6. Widget màn hình chính
+
+Widget chạy trong tiến trình của **launcher**, không phải của app, nên nó
+`MUST NOT` và không thể gọi lõi Rust: lõi đi qua cầu nối của Flutter, mà Flutter
+engine chỉ sống khi app mở.
+
+```
+app mở  →  lõi Rust tính 60 ngày  →  MethodChannel  →  SharedPreferences riêng
+                                                            │
+                                      AppWidgetProvider đọc và vẽ ô widget
+```
+
+- Dữ liệu là JSON `{"YYYY-MM-DD": {ngayDuong, thu, amLich, canChi, ngayLe}}`.
+- Hết quãng 60 ngày, widget hiện lời nhắc **mở app** chứ `MUST NOT` tự suy ra
+  ngày âm. Sai một ngày là người dùng mất Tết.
+- `updatePeriodMillis="0"`: không hẹn giờ định kỳ. Widget chỉ cần vẽ lại khi
+  sang ngày mới, mà `ACTION_DATE_CHANGED` của hệ đã báo sẵn - hẹn giờ là đánh
+  thức máy vô ích.
+- Màu widget khai tay ở `res/values/colors.xml` và bản `-night`: `RemoteViews`
+  không đọc được token Dart. Đây là **bản sao có chủ đích**, đã ghi ở `AGENTS.md`
+  mục B.4.
+
+### 11.7. Nhắc việc tại chỗ
+
+Phạm vi ở P6 cố ý **không có lời nhắc người dùng tự đặt**. Lời nhắc tự đặt mang
+chữ người dùng gõ (tên giỗ, việc riêng), tức **D2** mà mục 6 bắt buộc mã hoá
+bằng kho khoá hệ điều hành - việc đó thuộc **P11** cùng sổ tay ghi chú. Ba loại
+mốc hiện có đều do **lõi lịch tính ra**, không chữ nào của người dùng, nên vẫn
+là D1 và không phát sinh nghĩa vụ mã hoá.
+
+| Nhắc gì | Nguồn |
+| --- | --- |
+| Ngày mùng 1 âm lịch | `lunarDay == 1` của lõi |
+| Ngày rằm | `lunarDay == 15` của lõi |
+| Ngày lễ Việt Nam | danh sách `holidays` của lõi |
+
+**Một báo thức mỗi lần, không phải một báo thức mỗi mốc.** App tính sẵn danh
+sách mốc của 120 ngày rồi ghi vào kho riêng; Kotlin đặt báo thức cho mốc gần
+nhất, khi nó nổ thì hiện thông báo rồi đặt tiếp mốc sau. Danh sách dài bao nhiêu
+cũng được mà không chạm giới hạn số báo thức của hệ.
+
+**Hai quyền, và một quyền cố ý không xin:**
+
+| Quyền | Vì sao |
+| --- | --- |
+| `POST_NOTIFICATIONS` | Android 13+ bắt buộc để hiện thông báo. App xin khi người dùng **bật** tính năng, không xin lúc khởi động |
+| `RECEIVE_BOOT_COMPLETED` | báo thức của `AlarmManager` mất hết khi tắt nguồn; đây là cách duy nhất đặt lại mà không bắt người dùng mở app |
+| ~~`SCHEDULE_EXACT_ALARM`~~ | **không xin**: lời nhắc mức ngày không cần chính xác tới phút. Dùng `setWindow` cửa sổ 15 phút - đỡ hao pin và không phải khai riêng với Google Play, nơi quyền này bị gỡ khỏi app không có lý do chính đáng |
+
+Cổng `scripts/check-android-permissions.sh` có thêm danh sách **`QUYEN_CAM`**:
+`SCHEDULE_EXACT_ALARM` và `USE_EXACT_ALARM` xuất hiện trong manifest đã gộp là
+đỏ ngay, kể cả khi một gói bên thứ ba chèn vào.
+
+Hồ sơ Data safety của Google Play **vẫn khai "không thu thập dữ liệu"**: cả hai
+quyền đều không đọc dữ liệu nào của người dùng.
+
+### 11.8. Việc còn mở của app
 
 1. ~~Chưa chạy trên thiết bị hoặc giả lập thật.~~ **Đã chạy 11/12/2026** trên giả lập
    `tsulich_a36_x86_64` (Android 36, x86_64, KVM). Chủ dự án đã nhận giấy phép Android SDK và cấp
@@ -643,9 +737,7 @@ engine (đỏ), ABI không engine và không lõi (xanh kèm LƯU Ý), và khôn
 
    Còn thiếu: **chạy trên máy thật**. Giả lập x86_64 không chứng minh được nhánh `arm64-v8a` và
    `armeabi-v7a` của lõi chạy đúng, dù hai nhánh ấy đã có trong APK.
-2. **Widget màn hình chính và nhắc việc tại chỗ** thuộc phần còn lại của Phase P6: cả hai cần chạy
-   thật trên thiết bị để kiểm (widget cần `AppWidgetProvider` của Android, nhắc việc cần
-   `AlarmManager`).
+2. ~~Widget màn hình chính và nhắc việc tại chỗ.~~ **Xong 13/12/2026**, xem mục 11.6 và 11.7.
 3. **Khoá ký phát hành** thuộc Phase P9; bản release hiện ký bằng khoá debug và `MUST NOT` phát hành.
 4. **Ngân sách khởi động nguội ≤ 1,5 giây và APK ≤ 25 MB mỗi ABI** vẫn chưa đo được. Số đo trên giả
    lập ngày 11/12/2026 (26,4 giây tới khung đầu) **không dùng được**: đó là bản debug chạy JIT trên
