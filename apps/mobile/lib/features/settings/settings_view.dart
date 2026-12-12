@@ -8,21 +8,32 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/chuoi_tsulich.dart';
+import '../../services/calendar_service.dart';
 import '../../settings/display_settings.dart';
+import '../../settings/reminder_settings.dart';
 import '../../theme/design_tokens.dart';
 import '../../widgets/leave_app_dialog.dart';
+import 'reminder_section.dart';
 
 /// Màn hình cài đặt.
 class SettingsView extends StatelessWidget {
   /// Tạo màn cài đặt.
   const SettingsView({
     required this.settings,
+    required this.reminders,
+    required this.service,
     required this.appVersion,
     super.key,
   });
 
   /// Cài đặt hiển thị của người dùng.
   final DisplaySettings settings;
+
+  /// Cài đặt nhắc việc.
+  final ReminderSettings reminders;
+
+  /// Nguồn số liệu lịch, để tính lại mốc nhắc khi cài đặt đổi.
+  final CalendarService service;
 
   /// Phiên bản app, hiện ở mục "Về ứng dụng".
   final String appVersion;
@@ -73,6 +84,9 @@ class SettingsView extends StatelessWidget {
                 showSelectedIcon: false,
               ),
             ),
+            const Divider(),
+            const _GroupHeader(title: 'Nhắc việc'),
+            ReminderSection(settings: reminders, service: service),
             const Divider(),
             _GroupHeader(title: strings.settingsGroupAbout),
             ListTile(

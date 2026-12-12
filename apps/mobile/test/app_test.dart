@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tsulich/app.dart';
 import 'package:tsulich/settings/display_settings.dart';
+import 'package:tsulich/settings/reminder_settings.dart';
 
 import 'services/fake_calendar_service.dart';
 
@@ -21,9 +22,19 @@ Future<FakeCalendarService> dungApp(WidgetTester tester) async {
   );
   await settings.load();
 
+  final ReminderSettings reminders = ReminderSettings(
+    await SharedPreferences.getInstance(),
+  );
+  await reminders.load();
+
   final FakeCalendarService service = FakeCalendarService();
   await tester.pumpWidget(
-    TsuLichApp(service: service, settings: settings, appVersion: '0.1.0'),
+    TsuLichApp(
+      service: service,
+      settings: settings,
+      reminders: reminders,
+      appVersion: '0.1.0',
+    ),
   );
   await tester.pumpAndSettle();
   return service;

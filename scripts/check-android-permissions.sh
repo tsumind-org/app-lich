@@ -32,6 +32,20 @@ cd "$goc"
 # gỡ nó làm app sập trên Android 13 trở lên.
 QUYEN_CHO_PHEP=(
   "com.tsumind.tsulich.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  # Hai quyền của phần nhắc việc tại chỗ (P6). Lý do đầy đủ: AndroidManifest.xml
+  # và docs/ARCHITECTURE.md mục 11.7. Cả hai đều KHÔNG đọc dữ liệu nào của người
+  # dùng, nên hồ sơ Data safety vẫn khai "không thu thập dữ liệu".
+  "android.permission.POST_NOTIFICATIONS"
+  "android.permission.RECEIVE_BOOT_COMPLETED"
+)
+
+# Quyền TUYỆT ĐỐI KHÔNG được xuất hiện, kể cả khi một gói bên thứ ba chèn vào.
+# SCHEDULE_EXACT_ALARM và USE_EXACT_ALARM phải khai riêng với Google Play và hệ
+# gỡ chúng khỏi app không có lý do chính đáng; lời nhắc mức ngày của TsuLich
+# dùng setWindow nên không cần (docs/ARCHITECTURE.md mục 11.7).
+QUYEN_CAM=(
+  "android.permission.SCHEDULE_EXACT_ALARM"
+  "android.permission.USE_EXACT_ALARM"
 )
 
 # Quyền chỉ được phép ở bản DEBUG. Flutter tool cần INTERNET để hot reload và
@@ -150,6 +164,25 @@ for quyen in "${quyen_thay[@]+"${quyen_thay[@]}"}"; do
     thua+=("$quyen")
   fi
 done
+
+# Quyền cấm: có mặt là đỏ ngay, kể cả khi nó nằm trong danh sách cho phép.
+cam=()
+for quyen in "${quyen_thay[@]+"${quyen_thay[@]}"}"; do
+  for khong in "${QUYEN_CAM[@]+"${QUYEN_CAM[@]}"}"; do
+    if [[ "$quyen" == "$khong" ]]; then
+      cam+=("$quyen")
+    fi
+  done
+done
+
+if [[ ${#cam[@]} -gt 0 ]]; then
+  echo "ĐỎ: ${#cam[@]} quyền thuộc danh sách CẤM:" >&2
+  for quyen in "${cam[@]}"; do
+    echo "  - $quyen" >&2
+  done
+  echo "Xem QUYEN_CAM trong script này và docs/ARCHITECTURE.md mục 11.7." >&2
+  exit 1
+fi
 
 if [[ ${#mien_debug[@]} -gt 0 ]]; then
   echo "LƯU Ý: ${#mien_debug[@]} quyền chỉ của bản debug, KHÔNG vào bản phát hành:"

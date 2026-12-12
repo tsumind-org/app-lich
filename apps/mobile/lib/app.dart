@@ -11,6 +11,7 @@ import 'features/year/year_view.dart';
 import 'l10n/generated/chuoi_tsulich.dart';
 import 'services/calendar_service.dart';
 import 'settings/display_settings.dart';
+import 'settings/reminder_settings.dart';
 import 'theme/app_theme.dart';
 
 /// Ứng dụng TsuLich.
@@ -19,6 +20,7 @@ class TsuLichApp extends StatelessWidget {
   const TsuLichApp({
     required this.service,
     required this.settings,
+    required this.reminders,
     required this.appVersion,
     super.key,
   });
@@ -28,6 +30,9 @@ class TsuLichApp extends StatelessWidget {
 
   /// Cài đặt hiển thị của người dùng.
   final DisplaySettings settings;
+
+  /// Cài đặt nhắc việc.
+  final ReminderSettings reminders;
 
   /// Phiên bản app, hiện ở màn cài đặt.
   final String appVersion;
@@ -55,6 +60,7 @@ class TsuLichApp extends StatelessWidget {
       home: HomeShell(
         service: service,
         settings: settings,
+        reminders: reminders,
         appVersion: appVersion,
       ),
     );
@@ -67,6 +73,7 @@ class HomeShell extends StatefulWidget {
   const HomeShell({
     required this.service,
     required this.settings,
+    required this.reminders,
     required this.appVersion,
     super.key,
   });
@@ -76,6 +83,9 @@ class HomeShell extends StatefulWidget {
 
   /// Cài đặt hiển thị.
   final DisplaySettings settings;
+
+  /// Cài đặt nhắc việc.
+  final ReminderSettings reminders;
 
   /// Phiên bản app.
   final String appVersion;
@@ -163,6 +173,8 @@ class _HomeShellState extends State<HomeShell> {
       default:
         return SettingsView(
           settings: widget.settings,
+          reminders: widget.reminders,
+          service: widget.service,
           appVersion: widget.appVersion,
         );
     }
