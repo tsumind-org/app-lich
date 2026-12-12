@@ -1,7 +1,24 @@
+/* Phông tự lưu trữ (`@font-face`). Mọi `@import` phải đứng đầu tệp CSS. */
+@import './fonts.css';
+
 /* Lớp nền dùng chung của hệ TsuMIND. Nguồn chân lý là `.standards/tokens/`;
    hai tệp dưới đây là bản chép do `scripts/build-web-data.sh` tạo, không sửa tay. */
 @import '../../build/tokens/tokens.css';
 @import '../../build/tokens/products.css';
+
+/* Phông thân bài: lớp token v4.1.0 của bộ quy ước ghi `Inter`, nhưng hệ sinh
+   thái KHÔNG tự lưu trữ Inter ở đâu cả - website chính `tsumind.com` tự host
+   Be Vietnam Pro và `packages/ui/src/tokens.css` của nó cũng đã ghi đè
+   `--font-family` sang Be Vietnam Pro. Theo bản đang chạy thật thì cả hệ dùng
+   một phông; theo chữ trong token thì trang này nạp một họ phông không ai có.
+   Đã gửi phiếu `XD-TZ9FD` cho bộ quy ước để chốt lại một nguồn.
+   Be Vietnam Pro cũng là phông thiết kế GỐC cho tiếng Việt: tổ hợp hai dấu
+   (Ầ Ặ Ữ Ể) đặt đúng vị trí, điều `DESIGN_SYSTEM.md` mục 4 đòi thử trước. */
+:root {
+  --font-family: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', 'SF Pro Text', 'Segoe UI', 'Roboto',
+    system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-family);
+}
 
 /* ============================================================
    Bản sắc TsuLich
@@ -455,10 +472,12 @@ svg {
   gap: 0.75rem;
 }
 
+/* Nét đậm nhất có tệp phông thật là 700. Đặt 800 thì trình duyệt làm đậm giả -
+   nét dày không đều và dấu tiếng Việt dính vào chữ. */
 .day-detail__number {
   font-family: var(--font-display);
   font-size: clamp(2.6rem, 9vw, 3.6rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   margin: 0;
 }

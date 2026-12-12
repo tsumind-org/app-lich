@@ -46,6 +46,14 @@ const OG_VERSION = '2';
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
 
+    <!-- Phông của khung hình đầu: nét 400 (thân bài) và nét 700 (tiêu đề trang,
+         số ngày lớn) ở hai subset mà tiếng Việt cần. `DESIGN_SYSTEM.md` mục 4
+         cho phép 2-4 tệp; nạp thêm nữa là chen chỗ của chính nội dung trang.
+         `crossorigin` là bắt buộc cho phông, thiếu nó trình duyệt nạp hai lần. -->
+    <link rel="preload" href="/fonts/be-vietnam-pro-400-vietnamese.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/be-vietnam-pro-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/be-vietnam-pro-700-vietnamese.woff2" as="font" type="font/woff2" crossorigin />
+
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="TsuLich" />
     <meta property="og:locale" content="vi_VN" />
