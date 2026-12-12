@@ -719,6 +719,14 @@ sách mốc của 120 ngày rồi ghi vào kho riêng; Kotlin đặt báo thức
 nhất, khi nó nổ thì hiện thông báo rồi đặt tiếp mốc sau. Danh sách dài bao nhiêu
 cũng được mà không chạm giới hạn số báo thức của hệ.
 
+**Hai hàm tra khác nhau, dùng nhầm là hiện sai lời nhắc.** `mocKeTiep` (mốc đầu
+tiên có `khi > now`) dùng để **đặt** báo thức. `mocDenHan` (mốc muộn nhất có
+`khi <= now` và chưa quá 12 giờ) dùng để **hiện** thông báo. Lúc báo thức nổ,
+`now` đã bằng hoặc muộn hơn `khi` của chính mốc đó, nên `mocKeTiep` bỏ qua nó và
+trả mốc sau - người dùng sẽ đọc "rằm tháng 12" vào đúng hôm trước rằm tháng 11.
+Ngưỡng 12 giờ để máy tắt nguồn vài ngày rồi bật lại không nhắc lại một loạt mốc
+đã vô nghĩa.
+
 **Hai quyền, và một quyền cố ý không xin:**
 
 | Quyền | Vì sao |

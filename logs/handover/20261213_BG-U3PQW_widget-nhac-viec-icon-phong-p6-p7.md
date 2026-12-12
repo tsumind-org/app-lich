@@ -4,7 +4,7 @@
 - **Từ**: agent-tsulich (phiên P6 + P7) - **Đến**: phiên sau
 - **Thời điểm**: 01:30 13/12/2026
 - **Trạng thái**: HOÀN THÀNH
-- **Nhánh git**: `feat/p7-icon-app-va-phong` (bốn commit)
+- **Nhánh git**: `feat/p7-icon-app-va-phong` (sáu commit)
 
 Phiếu này khép **Phase P6** và **Phase P7**. Phiếu trước: `BG-TZ8NQ` (P4c website).
 
@@ -65,6 +65,7 @@ Be Vietnam Pro nét 400/500/600/700, subset `latin` + `vietnamese`, kèm `@font-
 | --- | --- |
 | `flutter analyze --fatal-infos` | **Sạch**, 0 vấn đề |
 | `flutter test` | **Xanh**, **66 test** (thêm 16 test mới) |
+| `./gradlew :app:testDebugUnitTest` | **Xanh**, **10 test Kotlin** (bộ test đơn vị Kotlin đầu tiên của repo) |
 | `flutter build apk --debug` | **Dựng được**, bốn ABI |
 | `./scripts/check-android-permissions.sh` | **ĐẠT** - 4 quyền: 2 của app, 1 của androidx, 1 chỉ ở debug |
 | `python3 -I scripts/check-brand-assets.py` | **ĐẠT** - gồm 20 tệp icon Android và 2 ảnh Play |
@@ -72,7 +73,7 @@ Be Vietnam Pro nét 400/500/600/700, subset `latin` + `vietnamese`, kèm `@font-
 | `npm run build` + `check:budget` (apps/web) | **ĐẠT** - JS ban đầu vẫn 2,0 KB gzip |
 | `check-nen-tang-dung.py` (web + app + README) | **0 vi phạm** trên 45 tệp |
 | `check-network-egress.sh` | **ĐẠT** |
-| `./scripts/check-standards.sh` | **Đạt** (17 lưu ý, đều là mã phiếu tạm) |
+| `./scripts/check-standards.sh` | **Đạt** (18 lưu ý, đều là mã phiếu tạm) |
 | `gitleaks detect` | **Không rò rỉ** |
 
 Bằng chứng ảnh chụp thật của icon trên hệ điều hành (`BRAND_ASSETS.md` mục 15.2 điểm 5):
@@ -80,15 +81,21 @@ Bằng chứng ảnh chụp thật của icon trên hệ điều hành (`BRAND_A
 
 ## 2. Việc dang dở + bước tiếp theo CỤ THỂ
 
-- [ ] **Kiểm widget và nhắc việc trên giả lập đang chạy**: APK đã dựng xong và cổng quyền đã đạt,
-      nhưng **chưa đặt thử widget lên màn hình chính** và **chưa thấy một thông báo nhắc việc thật
-      nổ**. Cách kiểm nhanh:
+- [x] ~~Kiểm widget trên giả lập~~ - **xong 13/12/2026**: widget đặt được lên màn hình chính, hiện
+      đúng dữ liệu lõi ở cả nền sáng và nền tối; bộ chọn hiện tên "Lịch hôm nay", cỡ 4x2, bản xem
+      thử có nội dung. Ảnh: `docs/brand/anh-chup/widget-nen-sang.png` và `widget-nen-toi.png`.
+      Hai lỗi tìm ra trong lúc kiểm (bản xem thử trống, receiver hiện nhầm lời nhắc) đã sửa.
+- [ ] **Nhìn một thông báo nhắc việc nổ thật.** Đã kiểm được: hộp thoại xin quyền hiện đúng lúc
+      bật tính năng; sau khi cho phép, `dumpsys alarm` cho thấy một báo thức `RTC_WAKEUP` đúng mốc
+      `2026-12-22 07:00:00.000 window=+15m`. Chưa kiểm được phần `notify` vì phải đẩy đồng hồ máy
+      ảo tới sát giờ đó, mà KVM mất quyền giữa phiên (xem mục 5). Cách làm khi có lại KVM:
       ```bash
-      adb shell am start -n com.tsumind.tsulich/.MainActivity   # để app ghi dữ liệu widget
-      adb shell dumpsys alarm | grep -A3 tsulich                # xem báo thức đã đặt chưa
-      adb shell cmd appwidget list                               # (nếu bản Android có lệnh này)
+      adb shell su 0 date 122206562026.00   # 22/12/2026 06:56
+      # chờ ~5 phút, hoặc đặt giờ nhắc trong app về sát giờ hiện tại rồi chờ
+      adb shell cmd statusbar expand-notifications
       ```
-      Đặt widget thì phải thao tác tay trên launcher (giữ màn hình chính → Widgets → TsuLich).
+      `adb shell am broadcast` **không dùng được** để thử: receiver là `exported="false"` nên shell
+      (uid khác) bị hệ chặn im lặng, `am` vẫn in `result=0`.
 - [ ] **Xoá lớp bản sắc tạm** trong `apps/web/src/styles/global.css` khi phiếu `HD-TZ3MC` xong, rồi
       chạy lại `scripts/build-flutter-tokens.py` để **app** cũng đổi sang đỏ Tết, **và** cập nhật
       `android/app/src/main/res/values/colors.xml` của widget (5 màu, khai tay có chủ đích).
@@ -125,12 +132,18 @@ Không có.
 - **Phông**: lớp token ghi `Inter` nhưng hệ không tự lưu trữ Inter ở đâu. Repo này theo bản đang
   chạy thật (`Be Vietnam Pro`) và ghi đè trong CSS của mình. `MUST NOT` quay về `Inter` cho tới khi
   phiếu `XD-TZ9FD` chốt và có bộ woff2 kèm theo.
+- **`MUST NOT` dùng `chonMocKeTiep` để hiện thông báo.** Lúc báo thức nổ, `now` đã bằng hoặc muộn
+  hơn `khi` của chính mốc đó, nên hàm này trả mốc SAU và người dùng đọc sai lời nhắc. Dùng
+  `chonMocDenHan`. Đây là lỗi đã gặp thật ngày 13/12/2026; 10 test Kotlin canh chỗ này.
+- **KVM có thể mất quyền giữa phiên**: `systemd-logind` chuyển ACL của `/dev/kvm` sang `lightdm`
+  khi phiên đồ hoạ rời trạng thái `active`. Mở khoá màn hình là xong; muốn hết hẳn thì đăng xuất
+  rồi đăng nhập lại một lần để nhận nhóm `kvm` (đã có trong `/etc/group`).
 - Mọi cảnh báo của `BG-TY4RK` mục 5 và `BG-TZ8NQ` mục 5 vẫn còn hiệu lực.
 
 ## 6. Trạng thái cổng kiểm
 
 - [x] `./scripts/check-standards.sh` đạt
-- [x] Lint và test đạt (66 test Flutter, `analyze --fatal-infos` sạch)
+- [x] Lint và test đạt (66 test Flutter, 10 test Kotlin, `analyze --fatal-infos` sạch)
 - [x] Cổng quyền, tài sản nhận diện, logo, ngân sách web, nền tảng, egress đều đạt
 - [x] `git status` sạch ngoài phạm vi bàn giao
 

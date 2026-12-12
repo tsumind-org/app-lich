@@ -172,6 +172,12 @@ jobs:
         working-directory: apps/mobile
         run: flutter test
 
+      # Phần Android thuần (widget, nhắc việc) nằm ngoài tầm của `flutter test`.
+      # Bộ test này chạy trên JVM, không cần thiết bị hay giả lập.
+      - name: Test đơn vị Kotlin
+        working-directory: apps/mobile/android
+        run: ./gradlew :app:testDebugUnitTest --console=plain
+
       # Chạy TRƯỚC khi dựng: cổng này trả lời trong một giây, còn cổng APK ở
       # dưới chỉ trả lời sau cả lượt dựng. Cả hai bắt cùng một lỗi (tên gói Rust
       # có gạch ngang ⇒ lõi không vào APK, xem docs/ARCHITECTURE.md mục 11.5).

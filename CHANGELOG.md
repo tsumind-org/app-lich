@@ -6,6 +6,9 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Sửa
 
+- Lời nhắc hiện sai: khi báo thức nổ, app lấy mốc **kế tiếp** thay vì mốc vừa đến hạn, nên người
+  dùng sẽ đọc "rằm tháng 12" vào đúng hôm trước rằm tháng 11.
+- Widget hiện một ô trắng trơn trong bộ chọn widget, và mang tên app thay vì tên widget.
 - Tên ngày lễ trong ô lịch tháng bị cắt mất phần sau mà không có dấu ba chấm, nên
   "Ngày thành lập Quân đội nhân dân Việt Nam" hiện ra đúng một chữ "Ngày" như thể đó là tên thật.
   Giờ hiện một dòng kèm dấu ba chấm; bấm vào ô là thấy đủ tên ở thẻ chi tiết ngày.

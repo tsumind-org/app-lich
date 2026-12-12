@@ -31,6 +31,13 @@ android {
         versionName = flutter.versionName
     }
 
+    // Test đơn vị chạy trên JVM của máy dựng, không cần thiết bị.
+    // `isReturnDefaultValues` để lớp `android.*` chưa cài đặt trả giá trị mặc
+    // định thay vì ném lỗi; test ở đây cố ý chỉ chạm logic thuần.
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     buildTypes {
         release {
             // Khoá ký thật nằm ngoài phạm vi agent (SECURITY_BASELINE nhóm D-06)
@@ -49,6 +56,14 @@ android {
             )
         }
     }
+}
+
+dependencies {
+    // Chỉ cho test đơn vị JVM: không vào APK.
+    testImplementation("junit:junit:4.13.2")
+    // Bản `org.json` thật: bản trong android.jar của test đơn vị chỉ là khung
+    // rỗng, mọi phương thức ném UnsupportedOperationException.
+    testImplementation("org.json:json:20250517")
 }
 
 kotlin {

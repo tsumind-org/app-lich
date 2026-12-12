@@ -41,8 +41,21 @@
   bao nhiêu cũng được mà không chạm giới hạn báo thức của hệ. Xin `POST_NOTIFICATIONS` đúng lúc
   người dùng **bật** tính năng, không xin lúc khởi động.
 
-  **Số đo**: `flutter analyze --fatal-infos` **sạch**, **66 test** Flutter xanh (thêm 16 test mới
-  cho hai tính năng), `check-android-permissions.sh` đạt với đúng hai quyền đã khai.
+  **Số đo**: `flutter analyze --fatal-infos` **sạch**, **66 test** Flutter xanh (thêm 16 test mới),
+  **10 test Kotlin** xanh (bộ test đơn vị Kotlin đầu tiên của repo),
+  `check-android-permissions.sh` đạt với đúng hai quyền đã khai.
+
+  **Kiểm thật trên giả lập** (Android 36 x86_64): widget đặt được lên màn hình chính và hiện đúng
+  dữ liệu lõi (13/12/2026 ⇒ mùng 5 tháng 11 năm Bính Ngọ, ngày Tân Dậu) ở cả nền sáng và nền tối -
+  ảnh ở `docs/brand/anh-chup/widget-nen-*.png`; bộ chọn widget hiện tên "Lịch hôm nay", cỡ 4x2 và
+  bản xem thử có nội dung; hộp thoại xin quyền thông báo hiện **đúng lúc bật** tính năng; sau khi
+  cho phép, `dumpsys alarm` cho thấy **một** báo thức `RTC_WAKEUP` đúng mốc
+  `2026-12-22 07:00:00.000 window=+15m` (rằm tháng 11 là 23/12, báo trước một ngày).
+
+  **Chưa kiểm được**: một thông báo nhắc việc **nổ thật**. Cần đẩy đồng hồ máy ảo tới sát giờ nhắc,
+  mà giả lập không khởi động lại được vì KVM mất quyền giữa phiên (xem mục "Sự cố"). Đường nhắc đã
+  được phủ bằng 10 test Kotlin, nhưng phần `NotificationCompat.notify` thì `MUST` nhìn thấy một lần
+  trước khi phát hành.
 
 - 12/12/2026 - **P7 xong** (tài sản nhận diện). Nối tiếp P4c trong cùng ngày:
   **Icon app Android** sinh từ chính bản gốc dấu hiệu, 20 tệp PNG + 2 XML + 1 tệp màu: adaptive
@@ -269,6 +282,28 @@
   `docs/ARCHITECTURE.md` mục 9.
 
 ## Sự cố trong lúc làm việc
+
+- 13/12/2026 (P6) - **KVM mất quyền giữa phiên.** `systemd-logind` chuyển ACL của `/dev/kvm` sang
+  `lightdm` khi phiên đồ hoạ của `tsudev` rời trạng thái `active` (màn hình khoá), nên giả lập
+  không khởi động được nữa: `ProbeKVM: This user doesn't have permissions to use KVM`.
+  `/etc/group` đã có `kvm:x:993:tsudev` nhưng `id -nG` của tiến trình đang chạy chưa thấy nhóm đó -
+  nhóm chỉ áp lúc đăng nhập. **Cách gỡ**: mở khoá màn hình (ACL quay lại), hoặc đăng xuất rồi đăng
+  nhập lại một lần để nhận nhóm `kvm` vĩnh viễn.
+
+- 13/12/2026 (P6) - **Receiver nhắc việc hiện nhầm lời nhắc kế tiếp.** Tìm ra khi đọc lại mã lúc
+  kiểm trên giả lập: lúc báo thức nổ thì `now` đã bằng hoặc muộn hơn `khi` của chính mốc đó, nên
+  `mocKeTiep` (lọc `khi > now`) bỏ qua nó và trả mốc SAU. Người dùng sẽ đọc "Rằm tháng 12" vào đúng
+  hôm trước rằm tháng 11. Khắc phục: tách thành hai hàm - `mocKeTiep` để **đặt** báo thức,
+  `mocDenHan` (mốc muộn nhất có `khi <= now`, chưa quá 12 giờ) để **hiện** thông báo.
+  **Mẹo dùng lại được**: mọi bộ hẹn giờ "đặt mốc kế tiếp" đều có hai câu hỏi khác nhau - "mốc nào
+  sắp tới" và "mốc nào vừa đến hạn". Dùng chung một hàm cho cả hai là lệch đúng một mốc.
+  Đã tách phần chọn mốc thành hai hàm thuần (`chonMocKeTiep`, `chonMocDenHan`) và thêm **bộ test
+  đơn vị Kotlin đầu tiên** của repo (`app/src/test/kotlin/.../NhacViecChonMocTest.kt`, 10 test) để
+  lỗi này không quay lại. Phần Kotlin trước đó không có test nào - đó là lý do nó lọt.
+- 13/12/2026 (P6) - `adb shell am broadcast` **không gửi được tới receiver `exported="false"`**:
+  shell là uid khác nên hệ chặn im lặng (`am` vẫn in `result=0`). Không phải lỗi của app - đó chính
+  là điều `exported="false"` phải làm. Muốn kiểm báo thức thật thì đổi đồng hồ máy ảo tới sát giờ
+  nhắc, đừng tìm cách bắn broadcast.
 
 - 13/12/2026 (P6) - **Widget hiện ô trắng trơn trong bộ chọn widget**, và tên hiện là "TsuLich"
   thay vì tên widget. Phát hiện khi đặt thử widget trên giả lập - cổng kiểm và test đều không bắt

@@ -42,14 +42,22 @@ object NhacViec {
     /** Kênh thông báo. Đổi id là người dùng mất cài đặt kênh cũ, nên giữ nguyên. */
     const val KENH_ID = "tsulich_nhac_viec"
 
+    /** Tín hiệu báo thức nổ. */
+    const val ACTION_NHAC = "com.tsumind.tsulich.NHAC_VIEC"
+
     /** Mã yêu cầu của `PendingIntent`; một mã duy nhất vì chỉ đặt một báo thức. */
     private const val MA_BAO_THUC = 1
 
     /** Cửa sổ nổ của báo thức: mười lăm phút. */
     private const val CUA_SO_MS = 15L * 60L * 1000L
 
-    /** Tín hiệu báo thức nổ. */
-    const val ACTION_NHAC = "com.tsumind.tsulich.NHAC_VIEC"
+    /**
+     * Mốc đã qua bao lâu thì thôi không nhắc nữa: mười hai giờ.
+     *
+     * Máy tắt nguồn vài ngày rồi bật lại sẽ làm một loạt mốc thành quá khứ.
+     * Nhắc "rằm tháng trước" lúc đó là vô nghĩa và gây khó chịu.
+     */
+    private const val QUA_HAN_MS = 12L * 60L * 60L * 1000L
 
     /**
      * Ghi danh sách mốc mới rồi đặt lại báo thức.
@@ -81,40 +89,74 @@ object NhacViec {
      */
     fun datMocKeTiep(context: Context) {
         val quanLy = quanLyBaoThuc(context)
-        val ke_tiep = mocKeTiep(context)
+        val keTiep = mocKeTiep(context)
 
-        if (ke_tiep == null) {
+        if (keTiep == null) {
             quanLy.cancel(pendingIntent(context))
             return
         }
 
         quanLy.setWindow(
             AlarmManager.RTC_WAKEUP,
-            ke_tiep.getLong("khi"),
+            keTiep.getLong("khi"),
             CUA_SO_MS,
             pendingIntent(context),
         )
     }
 
     /** Mốc gần nhất còn ở tương lai, hoặc `null` khi danh sách đã dùng hết. */
-    fun mocKeTiep(context: Context): JSONObject? {
-        val json = context.getSharedPreferences(KHO, Context.MODE_PRIVATE)
-            .getString(KHOA_MOC, null) ?: return null
+    fun mocKeTiep(context: Context): JSONObject? =
+        chonMocKeTiep(doc(context), System.currentTimeMillis())
 
-        val bay_gio = System.currentTimeMillis()
+    /**
+     * Mốc **vừa đến hạn**: muộn nhất trong những mốc đã qua, và chưa quá hạn.
+     *
+     * Đây là thứ receiver phải hiện khi báo thức nổ, KHÔNG phải [mocKeTiep].
+     */
+    fun mocDenHan(context: Context): JSONObject? =
+        chonMocDenHan(doc(context), System.currentTimeMillis())
+
+    /**
+     * Mốc dùng để **đặt** báo thức: mốc đầu tiên còn ở tương lai.
+     *
+     * Hàm thuần, không chạm hệ điều hành - đó là lý do nó tách khỏi
+     * [mocKeTiep] và test được trên JVM
+     * (`test/.../NhacViecChonMocTest.kt`).
+     */
+    fun chonMocKeTiep(danhSach: List<JSONObject>, bayGio: Long): JSONObject? =
+        danhSach.firstOrNull { it.optLong("khi") > bayGio }
+
+    /**
+     * Mốc dùng để **hiện** thông báo: mốc muộn nhất đã tới hạn và chưa quá hạn.
+     *
+     * Lúc báo thức nổ, `bayGio` đã bằng hoặc muộn hơn `khi` của chính mốc đó,
+     * nên [chonMocKeTiep] bỏ qua nó và trả mốc SAU - người dùng sẽ đọc "rằm
+     * tháng 12" vào đúng hôm trước rằm tháng 11. Đây là lỗi đã gặp thật ngày
+     * 13/12/2026, xem `logs/STATE.md`.
+     */
+    fun chonMocDenHan(danhSach: List<JSONObject>, bayGio: Long): JSONObject? =
+        danhSach.lastOrNull { moc ->
+            val khi = moc.optLong("khi")
+            khi <= bayGio && bayGio - khi <= QUA_HAN_MS
+        }
+
+    /** Bóc danh sách mốc từ chuỗi JSON; rỗng khi dữ liệu hỏng. */
+    fun boc(json: String?): List<JSONObject> {
+        if (json.isNullOrEmpty()) {
+            return emptyList()
+        }
         return try {
             val mang = JSONArray(json)
-            for (i in 0 until mang.length()) {
-                val moc = mang.optJSONObject(i) ?: continue
-                if (moc.optLong("khi") > bay_gio) {
-                    return moc
-                }
-            }
-            null
+            (0 until mang.length()).mapNotNull { mang.optJSONObject(it) }
         } catch (loi: JSONException) {
-            null
+            emptyList()
         }
     }
+
+    /** Đọc danh sách mốc đã lưu; rỗng khi chưa có hoặc dữ liệu hỏng. */
+    private fun doc(context: Context): List<JSONObject> = boc(
+        context.getSharedPreferences(KHO, Context.MODE_PRIVATE).getString(KHOA_MOC, null),
+    )
 
     /** Tạo kênh thông báo. Gọi được nhiều lần, lần sau không làm gì. */
     fun taoKenh(context: Context) {
@@ -145,7 +187,7 @@ object NhacViec {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val thong_bao: Notification = NotificationCompat.Builder(context, KENH_ID)
+        val thongBao: Notification = NotificationCompat.Builder(context, KENH_ID)
             .setSmallIcon(R.mipmap.ic_launcher_monochrome)
             .setContentTitle(tieuDe)
             .setContentText(noiDung)
@@ -160,7 +202,7 @@ object NhacViec {
         // báo lại vì chính người dùng đã chọn vậy.
         if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             try {
-                NotificationManagerCompat.from(context).notify(tieuDe.hashCode(), thong_bao)
+                NotificationManagerCompat.from(context).notify(tieuDe.hashCode(), thongBao)
             } catch (loi: SecurityException) {
                 // Quyền bị thu hồi giữa chừng: bỏ qua, lần nhắc sau sẽ thử lại.
             }
@@ -189,7 +231,10 @@ class NhacViecReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             NhacViec.ACTION_NHAC -> {
-                val moc = NhacViec.mocKeTiep(context)
+                // `mocDenHan`, KHÔNG phải `mocKeTiep`: lúc báo thức nổ thì mốc
+                // của chính nó đã thành quá khứ (bằng hoặc sớm hơn `now`), nên
+                // `mocKeTiep` sẽ trả mốc SAU và hiện sai lời nhắc.
+                val moc = NhacViec.mocDenHan(context)
                 if (moc != null) {
                     NhacViec.hien(
                         context,
