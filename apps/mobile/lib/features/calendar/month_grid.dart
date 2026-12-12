@@ -216,6 +216,12 @@ class _DayCell extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                // Ô lịch chỉ cao đủ một dòng nhãn. `maxLines: 2` làm chữ
+                // xuống dòng rồi bị cắt mất dòng dưới mà KHÔNG có dấu ba chấm,
+                // nên "Ngày thành lập Quân đội nhân dân Việt Nam" hiện ra đúng
+                // một chữ "Ngày" - trông như tên lễ thật. Một dòng kèm dấu ba
+                // chấm thì người đọc biết là tên còn dài, và bấm vào ô là thấy
+                // đủ tên ở thẻ chi tiết ngày.
                 if (showHolidayName && holiday != null)
                   Expanded(
                     child: Text(
@@ -223,7 +229,8 @@ class _DayCell extends StatelessWidget {
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: theme.colorScheme.error,
                       ),
-                      maxLines: 2,
+                      maxLines: 1,
+                      softWrap: false,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
