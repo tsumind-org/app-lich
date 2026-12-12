@@ -19,6 +19,11 @@
 3. **Máy thật để kiểm `arm64-v8a`.** Giả lập x86_64 đã chạy được, nhưng chưa chứng minh hai nhánh
    ARM của lõi. Cắm một máy Android qua USB có bật gỡ lỗi là đủ. Đây cũng là thứ duy nhất còn chặn
    **P8** (đo ngân sách khởi động nguội và cỡ APK trên bản release).
+4. **Mở khoá màn hình, hoặc đăng xuất rồi đăng nhập lại một lần.** `systemd-logind` đã chuyển ACL
+   của `/dev/kvm` sang `lightdm` nên giả lập không khởi động được nữa. `/etc/group` đã có
+   `kvm:x:993:tsudev`; đăng nhập lại một lần là nhận nhóm đó vĩnh viễn, khỏi phụ thuộc ACL.
+   Việc đang chờ nó: nhìn một thông báo nhắc việc nổ thật (phiếu `BG-U3PQW` mục 2).
+5. **Khoá ký phát hành** (nhóm D-06, ngoài phạm vi agent) - chặn toàn bộ **P9**.
 
 ## Đang thực hiện
 
