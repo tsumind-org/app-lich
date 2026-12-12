@@ -1,0 +1,104 @@
+---
+/**
+ * Nhật ký phiên bản - khối bắt buộc của website sản phẩm
+ * (`PRODUCT_POLICY.md` mục 5.1 điểm 4).
+ *
+ * Nội dung dựng từ `CHANGELOG.md` ở gốc repo lúc build (xem `src/lib/nhat-ky.ts`),
+ * nên không có bản nội dung thứ hai phải cập nhật tay.
+ */
+import Base from '../layouts/Base.astro';
+import changelog from '../../build/data/changelog.md?raw';
+import { docNhatKy, boMaNoiDong } from '../lib/nhat-ky';
+
+const releases = docNhatKy(changelog);
+const daPhatHanh = releases.filter((ban) => !ban.unreleased);
+const chuaPhatHanh = releases.find((ban) => ban.unreleased);
+
+const description =
+  'Nhật ký phiên bản TsuLich: những gì đã làm xong, những gì đang làm, và ngày của từng bản ' +
+  'phát hành. Ghi đúng trạng thái thật, không hứa ngày.';
+---
+
+<Base title="Nhật ký phiên bản" description={description} path="/nhat-ky">
+  <section class="section">
+    <div class="shell prose">
+      <h1>Nhật ký phiên bản</h1>
+      {
+        daPhatHanh.length === 0 ? (
+          <p>
+            Chưa có bản phát hành công khai nào. Website này là phần đã dùng được; bản Android đang
+            được làm và sẽ xuất hiện ở đây kèm ngày phát hành thật, không phải ngày hứa.
+          </p>
+        ) : (
+          <p>Mới nhất trên cùng. Ngày ghi theo dạng ngày/tháng/năm.</p>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    chuaPhatHanh && (
+      <section class="section">
+        <div class="shell">
+          <div class="release">
+            <div class="release__head">
+              <h2>Đang làm, chưa phát hành</h2>
+              <p class="note">Đã xong trong mã nguồn, sẽ nằm trong bản phát hành đầu tiên.</p>
+            </div>
+            <div class="release__body">
+              {chuaPhatHanh.groups.map((nhom) => (
+                <div class="release__group">
+                  <h3>{nhom.kind}</h3>
+                  <ul class="list-compact">
+                    {nhom.items.map((muc) => (
+                      <li>{boMaNoiDong(muc)}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    daPhatHanh.map((ban) => (
+      <section class="section">
+        <div class="shell">
+          <div class="release">
+            <div class="release__head">
+              <h2>Bản {ban.version}</h2>
+              {ban.date && <p class="note">{ban.date}</p>}
+            </div>
+            <div class="release__body">
+              {ban.groups.map((nhom) => (
+                <div class="release__group">
+                  <h3>{nhom.kind}</h3>
+                  <ul class="list-compact">
+                    {nhom.items.map((muc) => (
+                      <li>{boMaNoiDong(muc)}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section">
+    <div class="shell prose">
+      <h2>Cách đánh số</h2>
+      <p>
+        TsuLich dùng số phiên bản ba phần: phần đầu đổi khi có thay đổi lớn, phần giữa khi thêm tính
+        năng, phần cuối khi chỉ sửa lỗi. Bản phát hành đầu tiên sẽ kèm bản kê phiên bản ký số để app
+        tự kiểm được bản cập nhật có đúng của TsuMIND hay không; phần ký đang được làm cùng với bản
+        đóng gói.
+      </p>
+    </div>
+  </section>
+</Base>

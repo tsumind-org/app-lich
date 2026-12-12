@@ -1,0 +1,56 @@
+---
+/*
+ * Ảnh chụp thật của app Android, đặt trong khung điện thoại vẽ bằng CSS.
+ *
+ * `PRODUCT_POLICY.md` mục 5 đòi: ảnh Sáng/Tối theo giao diện đang chọn, định
+ * dạng nén hiện đại kèm PNG dự phòng, `width`/`height` cố định để trang không
+ * nhảy bố cục, `alt` tả đúng nội dung, và `loading="lazy"` cho mọi ảnh không
+ * nằm ở khung hình đầu.
+ *
+ * Giao diện của trang đi theo hệ điều hành (`public/giao-dien.js` đặt
+ * `data-theme` từ `prefers-color-scheme`), nên `<picture>` chọn ảnh bằng đúng
+ * truy vấn đó - hai nơi không thể lệch nhau.
+ *
+ * Nguồn ảnh: `assets/store/android/`, sinh ra bởi `scripts/build-web-images.py`.
+ */
+interface Props {
+  /** Tên ảnh, không gồm tiền tố giao diện. Ví dụ `2-lich-thang`. */
+  name: string;
+  /** Mô tả ảnh cho trình đọc màn hình. */
+  alt: string;
+  /** `auto` đổi ảnh theo giao diện máy; `sang`/`toi` khoá một bản. */
+  theme?: 'auto' | 'sang' | 'toi';
+  /** Khung nhỏ hơn, dùng khi xếp ba ảnh cạnh nhau. */
+  small?: boolean;
+  /** Ảnh ở khung hình đầu thì đặt `false` để không nạp chậm. */
+  lazy?: boolean;
+}
+
+const { name, alt, theme = 'auto', small = false, lazy = true } = Astro.props;
+
+const sang = `/anh/sang-${name}`;
+const toi = `/anh/toi-${name}`;
+const chinh = theme === 'toi' ? toi : sang;
+---
+
+<div class:list={['phone', { 'phone--sm': small }]}>
+  <picture>
+    {
+      theme === 'auto' && (
+        <>
+          <source media="(prefers-color-scheme: dark)" type="image/webp" srcset={`${toi}.webp`} />
+          <source media="(prefers-color-scheme: dark)" type="image/png" srcset={`${toi}.png`} />
+        </>
+      )
+    }
+    <source type="image/webp" srcset={`${chinh}.webp`} />
+    <img
+      src={`${chinh}.png`}
+      width="540"
+      height="1072"
+      alt={alt}
+      loading={lazy ? 'lazy' : 'eager'}
+      decoding="async"
+    />
+  </picture>
+</div>

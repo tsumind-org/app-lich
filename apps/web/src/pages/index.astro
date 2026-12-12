@@ -4,12 +4,14 @@
  *
  * Kiểu hero: **bản chạy thử tương tác** - lịch thật nằm ngay đầu trang, không
  * phải ảnh chụp. Đây là điểm phân biệt bố cục với các website khác trong hệ
- * (`PRODUCT_POLICY.md` mục 5.1 điểm 3); ảnh và video của app Android sẽ thêm
- * vào sau khi app có bản chạy được (P6-P7), xem `docs/ARCHITECTURE.md` mục 10.
+ * (`PRODUCT_POLICY.md` mục 5.1 điểm 3). Chủ dự án chốt mẫu C ngày 12/12/2026:
+ * giữ nguyên hero, ảnh chụp thật của app Android nằm ở khối tính năng (xếp so
+ * le chữ - ảnh) và khối "App Android" riêng. Xem `docs/ARCHITECTURE.md` mục 10.
  */
 import Base from '../layouts/Base.astro';
 import DayDetail from '../components/DayDetail.astro';
 import MonthGrid from '../components/MonthGrid.astro';
+import AppShot from '../components/AppShot.astro';
 import thangHienTai from '../../build/data/thang-hien-tai.json';
 import namHienTai from '../../build/data/nam-hien-tai.json';
 import mocDung from '../../build/data/moc-dung.json';
@@ -30,31 +32,47 @@ const monthTitle = solarMonthTitle(buildDay.solarYear, buildDay.solarMonth);
 const lunarNewYear = year.lunarYear.newYear;
 const leapMonth = year.lunarYear.leapMonth;
 
-/** Các tính năng chính, mỗi khối một việc người dùng làm được. */
+/*
+ * Các tính năng chính. `PRODUCT_POLICY.md` mục 5 đòi mỗi tính năng một ảnh thật
+ * của app đang chạy; `shot` là tên ảnh trong `public/anh/` (bản sáng và bản tối
+ * cùng tên, khác tiền tố).
+ */
 const features = [
   {
     title: 'Lịch tháng âm dương',
     body:
       'Mỗi ô có ngày dương lớn, ngày âm nhỏ bên dưới, ngày lễ in đỏ. Bấm một ngày để xem can chi, ' +
       'tiết khí và giờ hoàng đạo của ngày đó.',
+    points: ['Mùng 1 ghi cả tháng âm', 'Chủ nhật và ngày nghỉ lễ in đỏ', 'Tuần bắt đầu từ thứ hai hoặc chủ nhật'],
+    shot: '2-lich-thang',
+    alt: 'Màn lịch tháng của app TsuLich: lưới tháng 12 năm 2026, mỗi ô có ngày dương và ngày âm',
+  },
+  {
+    title: 'Một ngày, đủ thông tin',
+    body:
+      'Can chi năm, tháng, ngày; tiết khí tính theo kinh độ mặt trời chứ không tra bảng cố định; ' +
+      'sáu giờ hoàng đạo và ngày lễ của hôm đó.',
+    points: ['Ngày âm kèm tên năm can chi', 'Tiết khí và tuần trong năm', 'Giờ hoàng đạo ghi rõ khung giờ'],
+    shot: '1-hom-nay',
+    alt: 'Màn hôm nay của app TsuLich: ngày âm, can chi, tiết khí và sáu giờ hoàng đạo',
   },
   {
     title: 'Đổi ngày hai chiều',
     body:
       'Đổi dương sang âm và âm sang dương trong dải 1900-2100, có cả tháng nhuận. Dùng đúng lõi ' +
       'tính toán của app, nên hai bên không bao giờ ra hai kết quả.',
+    points: ['Có ô đánh dấu tháng nhuận', 'Ngoài dải thì báo lỗi rõ ràng, không tính bừa', 'Không gửi dữ liệu đi đâu'],
+    shot: '4-doi-ngay',
+    alt: 'Màn đổi ngày của app TsuLich: đổi 12/12/2026 ra mùng 4 tháng 11 năm Bính Ngọ',
   },
   {
-    title: 'Can chi, tiết khí, giờ hoàng đạo',
+    title: 'Cả năm âm lịch trong một màn',
     body:
-      'Can chi năm, tháng, ngày và giờ theo chu kỳ 60. Hai mươi bốn tiết khí tính theo kinh độ mặt ' +
-      'trời, không phải tra bảng cố định.',
-  },
-  {
-    title: 'Ngày lễ Việt Nam',
-    body:
-      'Ngày nghỉ lễ theo Bộ luật Lao động và các dịp truyền thống: Tết Nguyên đán, Rằm tháng ' +
-      'Giêng, Tết Đoan ngọ, Vu Lan, Trung thu, ông Công ông Táo.',
+      'Ngày mùng 1 Tết, năm có tháng nhuận hay không, số ngày của năm âm, và đủ 24 tiết khí kèm ' +
+      'nhãn Trung khí.',
+    points: ['Tết và tháng nhuận của năm bất kỳ', 'Đủ 24 tiết khí kèm ngày dương', 'Chuyển năm bằng một nút'],
+    shot: '3-nam',
+    alt: 'Màn năm của app TsuLich: tóm tắt năm âm lịch 2026 và danh sách 24 tiết khí',
   },
 ] as const;
 
@@ -79,7 +97,9 @@ const faq = [
   },
   {
     q: 'Có app cho điện thoại chưa?',
-    a: 'Bản Android đang được làm. Trang này sẽ có nút tải ngay khi bản đầu tiên phát hành.',
+    a:
+      'Bản Android đang được làm và đã chạy được - ảnh trên trang này chụp từ chính bản đó. Chưa ' +
+      'phát hành nên chưa có nút tải; ngày phát hành sẽ ghi ở trang nhật ký phiên bản.',
   },
 ] as const;
 
@@ -104,6 +124,14 @@ const jsonLd = JSON.stringify({
   operatingSystem: 'Web, Android',
   description,
   url: 'https://lich.tsumind.com',
+  // `CERTIFICATION.md` mục 2.2 điểm 2 đòi `downloadUrl`. Bản Android chưa phát
+  // hành, nên đường tải duy nhất đang có là chính trang này: mở là dùng được,
+  // không phải cài gì.
+  downloadUrl: 'https://lich.tsumind.com',
+  screenshot: [
+    'https://lich.tsumind.com/anh/sang-2-lich-thang.png',
+    'https://lich.tsumind.com/anh/sang-1-hom-nay.png',
+  ],
   inLanguage: 'vi-VN',
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
@@ -171,23 +199,46 @@ const jsonLd = JSON.stringify({
   <section class="section">
     <div class="shell">
       <h2>Làm được gì</h2>
-      <div class="grid">
-        {
-          features.map((feature) => (
-            <article class="card">
+      <p class="note">Ảnh chụp thật từ app Android đang chạy, đổi theo giao diện sáng hoặc tối của máy bạn.</p>
+      {
+        features.map((feature) => (
+          <article class="feature">
+            <div class="feature__body">
               <h3>{feature.title}</h3>
               <p>{feature.body}</p>
-            </article>
-          ))
-        }
-      </div>
+              <ul class="feature__list">
+                {feature.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            </div>
+            <div class="feature__shot">
+              <AppShot name={feature.shot} alt={feature.alt} />
+            </div>
+          </article>
+        ))
+      }
     </div>
   </section>
 
   <section class="section">
     <div class="shell">
       <h2>Nền tảng</h2>
-      <ul class="list-plain">
+      <div class="phone-row">
+        <figure>
+          <AppShot name="2-lich-thang" alt="App TsuLich nền sáng, màn lịch tháng" theme="sang" small />
+          <figcaption>Nền sáng</figcaption>
+        </figure>
+        <figure>
+          <AppShot name="2-lich-thang" alt="App TsuLich nền tối, màn lịch tháng" theme="toi" small />
+          <figcaption>Nền tối, đi theo giao diện của máy</figcaption>
+        </figure>
+        <figure>
+          <AppShot name="5-cai-dat" alt="Màn cài đặt của app TsuLich" theme="sang" small />
+          <figcaption>Cài đặt: hiện ngày âm, hiện tên ngày lễ, tuần bắt đầu từ thứ mấy</figcaption>
+        </figure>
+      </div>
+      <ul class="list-plain" style="margin-top: 1.5rem">
         {
           platforms.map((platform) => (
             <li class="card">
@@ -198,8 +249,8 @@ const jsonLd = JSON.stringify({
         }
       </ul>
       <p class="note">
-        Ảnh chụp và video của app sẽ thêm vào trang này khi bản Android đầu tiên chạy được trên
-        thiết bị thật.
+        Bản Android chưa phát hành nên chưa có nút tải. Ngày phát hành thật sẽ xuất hiện ở
+        <a href="/nhat-ky">nhật ký phiên bản</a>, không hứa trước.
       </p>
     </div>
   </section>

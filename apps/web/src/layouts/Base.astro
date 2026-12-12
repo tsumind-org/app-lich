@@ -29,7 +29,12 @@ const menu = [
   { href: '/', label: 'Lịch tháng' },
   { href: '/doi-ngay', label: 'Đổi ngày' },
   { href: '/am-lich', label: 'Lịch âm Việt Nam' },
+  { href: '/nhat-ky', label: 'Nhật ký' },
 ];
+
+/* Phiên bản ảnh chia sẻ: đổi mỗi lần `og-image.png` đổi, vì Zalo và Messenger
+   giữ bộ nhớ đệm ảnh theo URL rất lâu (`BRAND_ASSETS.md` mục 12.1). */
+const OG_VERSION = '2';
 ---
 
 <!doctype html>
@@ -47,13 +52,19 @@ const menu = [
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={`${SITE}/og-image.png`} />
+    <meta property="og:image" content={`${SITE}/og-image.png?v=${OG_VERSION}`} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
 
+    <!-- Bộ tài sản bắt buộc của `BRAND_ASSETS.md` mục 12.1, sinh từ một bản gốc
+         bằng `scripts/sinh-tai-san-nhan-dien.py`. `favicon.ico` là tệp nhiều lớp
+         16/24/32/48/64/128/256, không phải một ảnh 256 đổi đuôi. -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#0868C4" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256" />
+    <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta name="theme-color" content="#B3261E" />
 
     <!-- Giao diện đi theo hệ thống (`PRODUCT_POLICY.md`): đặt `data-theme` trước
          khi vẽ để không nhá sáng rồi mới sang tối. Tệp riêng chứ không phải mã
@@ -69,7 +80,7 @@ const menu = [
     <header class="site-header">
       <div class="shell site-header__inner">
         <a class="site-header__brand" href="/">
-          <span aria-hidden="true">◍</span>
+          <img src="/favicon.svg" alt="" width="26" height="26" />
           TsuLich
         </a>
         <nav class="site-header__nav" aria-label="Điều hướng chính">
@@ -103,6 +114,7 @@ const menu = [
               <li><a href="/">Lịch tháng</a></li>
               <li><a href="/doi-ngay">Đổi ngày âm dương</a></li>
               <li><a href="/am-lich">Lịch âm Việt Nam khác gì</a></li>
+              <li><a href="/nhat-ky">Nhật ký phiên bản</a></li>
             </ul>
           </div>
           <div>

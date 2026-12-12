@@ -43,4 +43,10 @@ install -m 0644 .standards/tokens/tokens.css "$token_dich/tokens.css"
 install -m 0644 .standards/tokens/products.css "$token_dich/products.css"
 echo "Đã chép lớp token từ .standards/tokens" >&2
 
+# Nhật ký thay đổi: nguồn chân lý là CHANGELOG.md ở gốc repo. Chép vào cây của
+# website vì Vite chỉ nạp tệp trong gốc dự án; trang /nhat-ky dựng từ bản chép
+# này nên hai nơi không thể lệch nội dung.
+install -m 0644 CHANGELOG.md "$dich/changelog.md"
+echo "Đã chép CHANGELOG.md" >&2
+
 echo "Xong: $dich" >&2

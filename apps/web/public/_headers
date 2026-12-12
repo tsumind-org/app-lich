@@ -16,3 +16,8 @@
 # Tài sản có tên gắn băm nội dung thì giữ cache lâu.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Ảnh chụp app và tài sản nhận diện: tên cố định nên không cache vĩnh viễn được,
+# nhưng chúng chỉ đổi khi giao diện app đổi - một tuần là đủ.
+/anh/*
+  Cache-Control: public, max-age=604800

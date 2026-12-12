@@ -10,11 +10,52 @@
    kỳ tuần trăng. Cặp bố cục + hoạ tiết này chưa sản phẩm nào trong hệ dùng
    (`PRODUCT_POLICY.md` mục 5.1 điểm 3).
 
-   Màu đang dùng là lớp nền của hệ. Lớp bản sắc riêng (`hue` đỏ Tết) còn chờ chủ
-   dự án chọn qua tệp mẫu và chờ bản PR thêm `tokens/products/tsulich.json` vào
-   repo bộ quy ước - repo con `MUST NOT` tự sửa `.standards/`
-   (`docs/ARCHITECTURE.md` mục 10).
+   LỚP BẢN SẮC TẠM - đỏ Tết #B3261E, chủ dự án chốt mẫu M1 ngày 12/12/2026.
+   Nguồn chân lý của lớp này `MUST` là `tokens/products/tsulich.json` ở repo bộ
+   quy ước; repo con `MUST NOT` tự sửa `.standards/`. Phiếu `HD-TZ3MC` đã đặt ở
+   repo bộ quy ước để thêm tệp đó. Khối dưới đây viết đúng khuôn mà
+   `build-tokens.mjs` sinh ra (`:root[data-product="tsulich"]`), nên khi lớp
+   chính thức về tới `.standards/tokens/products.css` thì **xoá nguyên khối
+   này** là xong, không chỗ nào khác phải sửa.
+   Chi tiết: `docs/ARCHITECTURE.md` mục 10.4.
    ============================================================ */
+
+:root[data-product='tsulich'] {
+  --text-link: #9A2019;
+  --primary: #B3261E;
+  --primary-hover: #8F1D18;
+  --primary-active: #731712;
+  --on-primary: #FFFFFF;
+  --focus-ring: #B3261E;
+  --accent: #8F1D18;
+  --glow: rgba(179, 38, 30, 0.1);
+  --icon-info: #9A2019;
+  --icon-nav: #8F1D18;
+  --primary-from: #B3261E;
+  --primary-to: #731712;
+  --primary-shadow: rgba(179, 38, 30, 0.26);
+  --highlight: #8F1D18;
+}
+
+/* Nền tối: đỏ phải sáng lên mới đủ tương phản, và `MUST` tách khỏi màu báo lỗi
+   (`--danger` của lớp nền tối là #F87171) để người dùng không đọc nhầm nút
+   chính thành cảnh báo. */
+:root[data-product='tsulich'][data-theme='dark'] {
+  --text-link: #FFA59B;
+  --primary: #FF8A7E;
+  --primary-hover: #FFB0A6;
+  --primary-active: #FFC7C0;
+  --on-primary: #2B0A07;
+  --focus-ring: #FF8A7E;
+  --accent: #FFA59B;
+  --glow: rgba(255, 138, 126, 0.12);
+  --icon-info: #FFA59B;
+  --icon-nav: #FFA59B;
+  --primary-from: #FF8A7E;
+  --primary-to: #C74A3E;
+  --primary-shadow: rgba(255, 138, 126, 0.26);
+  --highlight: #FFA59B;
+}
 
 :root {
   --gutter: clamp(1rem, 4vw, 2.5rem);
@@ -575,4 +616,146 @@ select {
   margin: 0;
   display: grid;
   gap: 0.75rem;
+}
+
+/* ---------- Khối tính năng xếp so le chữ - ảnh ---------- */
+
+/* `PRODUCT_POLICY.md` mục 5: mỗi tính năng chính một ảnh, bố cục so le để cuộn
+   không nhàm. Ảnh là ảnh chụp thật của app đang chạy, không phải hình vẽ. */
+.feature {
+  display: grid;
+  gap: clamp(1.25rem, 4vw, 2.5rem);
+  align-items: center;
+  grid-template-columns: 1fr;
+}
+
+.feature + .feature {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+}
+
+@media (min-width: 52rem) {
+  .feature {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* Ảnh đổi bên ở các khối chẵn. */
+  .feature:nth-child(even) .feature__shot {
+    order: -1;
+  }
+}
+
+.feature__body {
+  max-width: var(--measure);
+}
+
+.feature__body h3 {
+  margin-top: 0;
+}
+
+.feature__list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.feature__list li::before {
+  content: '·';
+  margin-right: 0.5rem;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* ---------- Khung điện thoại ---------- */
+
+/* Khung vẽ bằng CSS, không dùng ảnh khung máy của hãng nào
+   (`PRODUCT_POLICY.md` mục 5). */
+.phone {
+  width: 270px;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 10px;
+  border-radius: 28px;
+  background: var(--text-primary);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 18%);
+}
+
+.phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 19px;
+}
+
+.phone--sm {
+  width: 210px;
+  padding: 8px;
+  border-radius: 22px;
+}
+
+.phone--sm img {
+  border-radius: 15px;
+}
+
+.phone-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(1rem, 3vw, 2rem);
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.phone-row figure {
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+}
+
+.phone-row figcaption {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 16rem;
+}
+
+/* ---------- Nhật ký phiên bản ---------- */
+
+.prose {
+  max-width: var(--measure);
+}
+
+.release {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 52rem) {
+  .release {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+
+.release__head h2 {
+  margin: 0;
+}
+
+.release__head p {
+  margin: 0.25rem 0 0;
+}
+
+.release__body {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.release__group h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  color: var(--text-muted);
 }
