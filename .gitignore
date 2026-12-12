@@ -322,3 +322,7 @@ android/app/upload-keystore.jks
 # keo WebAssembly + tệp .wasm, dữ liệu lịch dựng sẵn, và bản chép lớp token từ
 # .standards/tokens. Tất cả là bản dựng, dựng lại được bằng một lệnh.
 apps/web/build/
+
+# Phiên của trình biên dịch Kotlin, sinh ra lúc dựng app Android.
+# Gradle 8.10+ đặt ở đây thay vì build/; là tệp tạm của máy, không phải mã nguồn.
+apps/mobile/android/.kotlin/

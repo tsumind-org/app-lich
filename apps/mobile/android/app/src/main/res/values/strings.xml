@@ -8,6 +8,13 @@
     <string name="widget_chua_co_du_lieu">Chưa có dữ liệu cho hôm nay</string>
     <string name="widget_mo_app">Mở TsuLich một lần để cập nhật</string>
 
+    <!-- Chữ mẫu cho bản xem thử trong bộ chọn widget. Lúc chạy thật mọi ô đều
+         bị WidgetLich.kt đặt lại, nên chữ này không ra tới màn hình chính. -->
+    <string name="widget_mau_ngay">12</string>
+    <string name="widget_mau_thu">Thứ bảy, tháng 12 năm 2026</string>
+    <string name="widget_mau_am_lich">Mùng 4 tháng 11 năm Bính Ngọ</string>
+    <string name="widget_mau_can_chi">Ngày Canh Thân · tiết khí Đại tuyết</string>
+
     <string name="nhac_viec_kenh_ten">Nhắc ngày rằm, mùng 1 và ngày lễ</string>
     <string name="nhac_viec_kenh_mo_ta">Báo trước ngày rằm, mùng 1 âm lịch và ngày lễ Việt Nam. Mọi lời nhắc tính trong máy, không gửi dữ liệu đi đâu.</string>
 </resources>

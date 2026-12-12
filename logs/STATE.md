@@ -270,6 +270,15 @@
 
 ## Sự cố trong lúc làm việc
 
+- 13/12/2026 (P6) - **Widget hiện ô trắng trơn trong bộ chọn widget**, và tên hiện là "TsuLich"
+  thay vì tên widget. Phát hiện khi đặt thử widget trên giả lập - cổng kiểm và test đều không bắt
+  được vì đây là thứ chỉ launcher mới dựng. Nguyên nhân: `previewLayout` dựng **thẳng tệp layout**,
+  không chạy mã nào, mà mọi `TextView` trong đó đều rỗng; và receiver thiếu `android:label`.
+  Khắc phục: thêm `android:text` chữ mẫu vào layout (lúc chạy thật bị `setTextViewText` ghi đè hết,
+  kể cả nhánh "chưa có dữ liệu") và thêm `android:label="@string/widget_ten"`.
+  **Mẹo dùng lại được**: widget `MUST` được đặt thử trên màn hình chính thật một lần - bộ chọn
+  widget là thứ không test tự động nào thấy.
+
 - 12/12/2026 (P4c) - **Tên ngày lễ trong ô lịch bị cắt, nhìn như tên thật.** Phát hiện khi chụp ảnh
   app cho website: ô ngày 22/12 hiện đúng chữ "Ngày", ô 25/12 hiện "Lễ". Nguyên nhân: `Text` đặt
   `maxLines: 2` trong một ô chỉ cao đủ một dòng, nên chữ xuống dòng rồi dòng dưới bị cắt **không

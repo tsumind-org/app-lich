@@ -18,7 +18,7 @@ const description =
   <section class="section">
     <div class="shell">
       <h1>Chính sách quyền riêng tư</h1>
-      <p class="note">Cập nhật ngày 11/12/2026.</p>
+      <p class="note">Cập nhật ngày 13/12/2026.</p>
 
       <h2>Tóm trong một câu</h2>
       <p>
@@ -54,6 +54,28 @@ const description =
         Ngoài hai việc đó, app không gửi một yêu cầu mạng nào: không thống kê sử dụng, không báo lỗi
         tự động, không quảng cáo. Ghi chú bạn tự tạo (ở bản sau) được mã hoá khi lưu bằng kho khoá
         của hệ điều hành.
+      </p>
+
+      <h3>App xin đúng hai quyền, cả hai cho phần nhắc việc</h3>
+      <ul>
+        <li>
+          <strong>Hiện thông báo</strong> - để báo trước ngày mùng 1, ngày rằm và ngày lễ. App chỉ
+          xin quyền này đúng lúc bạn bật tính năng nhắc việc, không xin lúc mở app. Từ chối thì chỉ
+          phần nhắc việc không chạy, phần còn lại nguyên vẹn.
+        </li>
+        <li>
+          <strong>Chạy sau khi khởi động lại máy</strong> - lời nhắc đã hẹn bị hệ điều hành xoá mỗi
+          lần tắt nguồn; quyền này để đặt lại chúng mà bạn không phải mở app.
+        </li>
+      </ul>
+      <p>
+        Không quyền nào trong hai quyền trên đọc dữ liệu của bạn. App <strong>không</strong> xin
+        quyền vị trí, danh bạ, máy ảnh, micrô, bộ nhớ, tin nhắn hay nhật ký cuộc gọi. Lời nhắc được
+        tính ngay trong máy và không rời khỏi máy.
+      </p>
+      <p>
+        Widget trên màn hình chính đọc dữ liệu lịch mà chính app đã tính sẵn và lưu trong vùng dữ
+        liệu riêng của app. Nó không đọc gì khác và không gửi gì đi đâu.
       </p>
 
       <h2>Quyền của bạn theo pháp luật Việt Nam</h2>

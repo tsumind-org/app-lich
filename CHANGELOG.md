@@ -12,6 +12,12 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 - App Android sập ngay khi mở phần lịch: bản dựng thiếu thư viện lõi lịch nên lần tra ngày đầu tiên
   không có gì để gọi. Bản dựng giờ đã mang lõi cho mọi kiến trúc máy mà app chạy được.
 
+### Đổi
+
+- Chính sách quyền riêng tư nói rõ **hai quyền** mà app xin và vì sao: hiện thông báo (cho phần
+  nhắc việc) và chạy sau khi khởi động lại máy (để đặt lại lời nhắc). Cả hai đều không đọc dữ liệu
+  của người dùng.
+
 ### Thêm
 
 - **Widget màn hình chính**: ô lịch hôm nay có ngày dương, ngày âm, can chi và tên ngày lễ, đổi

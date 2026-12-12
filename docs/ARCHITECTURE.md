@@ -691,6 +691,14 @@ app mở  →  lõi Rust tính 60 ngày  →  MethodChannel  →  SharedPreferen
 - Màu widget khai tay ở `res/values/colors.xml` và bản `-night`: `RemoteViews`
   không đọc được token Dart. Đây là **bản sao có chủ đích**, đã ghi ở `AGENTS.md`
   mục B.4.
+- **Chữ mẫu trong `layout/widget_lich.xml`**: bộ chọn widget của launcher dựng
+  thẳng tệp layout (`previewLayout`), không chạy một dòng mã nào. Không có
+  `android:text` thì người dùng thấy một ô trắng trơn và không đoán được widget
+  hiện cái gì - đo được trên giả lập 13/12/2026. Lúc chạy thật `WidgetLich.kt`
+  đặt lại **mọi** ô, kể cả nhánh "chưa có dữ liệu", nên chữ mẫu không bao giờ ra
+  tới màn hình chính.
+- `android:label` của receiver quyết định tên trong bộ chọn widget. Thiếu nó thì
+  launcher lấy tên app, nên người dùng thấy "TsuLich" thay vì "Lịch hôm nay".
 
 ### 11.7. Nhắc việc tại chỗ
 

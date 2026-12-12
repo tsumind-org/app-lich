@@ -1,7 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Giao diện widget màn hình chính. RemoteViews chỉ dựng được một tập nhỏ các
      view, nên bố cục ở đây cố ý đơn giản: không ConstraintLayout, không view tự
-     viết. Màu lấy từ res/values/colors.xml và bản -night tương ứng. -->
+     viết. Màu lấy từ res/values/colors.xml và bản -night tương ứng.
+
+     `android:text` của từng ô là CHỮ MẪU cho bản xem thử trong bộ chọn widget
+     (`previewLayout` dựng đúng tệp này, không chạy mã nào). Thiếu nó thì người
+     dùng thấy một ô trắng trơn và không đoán được widget hiện cái gì. Lúc chạy
+     thật, `WidgetLich.kt` đặt lại MỌI ô bằng `setTextViewText` nên chữ mẫu
+     không bao giờ lọt ra màn hình chính. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_goc"
     android:layout_width="match_parent"
@@ -19,7 +25,8 @@
         android:textColor="@color/widget_nhan"
         android:textSize="44sp"
         android:textStyle="bold"
-        android:includeFontPadding="false" />
+        android:includeFontPadding="false"
+        android:text="@string/widget_mau_ngay" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -33,7 +40,8 @@
             android:textColor="@color/widget_chu_phu"
             android:textSize="13sp"
             android:maxLines="1"
-            android:ellipsize="end" />
+            android:ellipsize="end"
+            android:text="@string/widget_mau_thu" />
 
         <TextView
             android:id="@+id/widget_am_lich"
@@ -43,7 +51,8 @@
             android:textSize="16sp"
             android:textStyle="bold"
             android:maxLines="2"
-            android:ellipsize="end" />
+            android:ellipsize="end"
+            android:text="@string/widget_mau_am_lich" />
 
         <TextView
             android:id="@+id/widget_can_chi"
@@ -52,7 +61,8 @@
             android:textColor="@color/widget_chu_phu"
             android:textSize="13sp"
             android:maxLines="2"
-            android:ellipsize="end" />
+            android:ellipsize="end"
+            android:text="@string/widget_mau_can_chi" />
 
         <TextView
             android:id="@+id/widget_ngay_le"

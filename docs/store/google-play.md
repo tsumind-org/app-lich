@@ -1,0 +1,143 @@
+# Hồ sơ Google Play - TsuLich
+
+Tệp này là **bản soạn trước** của mọi trường trong Play Console, theo
+`.standards/docs/STORE_SUBMISSION.md` mục 2 điểm 1: mỗi trường một dòng, có **nguồn trong repo**
+chứng minh giá trị đó đúng. Phiên nộp duyệt đi lần lượt theo bảng này, không nghĩ lại từ đầu.
+
+> **Chưa nộp.** Phase P10. Nộp được khi: (a) có bản release đã ký (P9), (b) đo xong ngân sách trên
+> máy thật (P8), (c) `lich.tsumind.com` đã triển khai để URL chính sách quyền riêng tư trỏ được.
+>
+> **Ngày đối chiếu chính sách Play**: chưa đối chiếu. Phiên nộp `MUST` mở lại trang chính sách của
+> Google, đối chiếu từng dòng và ghi ngày vào cột cuối trước khi điền.
+
+## 1. Định danh ứng dụng
+
+| Trường | Giá trị | Nguồn trong repo |
+| --- | --- | --- |
+| Tên ứng dụng (30 ký tự) | `TsuLich - Lịch âm dương` (23) | `docs/ARCHITECTURE.md` mục 1; `apps/mobile/android/app/src/main/AndroidManifest.xml` `android:label` |
+| Tên gói | `com.tsumind.tsulich` | `apps/mobile/android/app/build.gradle.kts` `applicationId` |
+| Ngôn ngữ mặc định | `Tiếng Việt (vi-VN)` | ADR-0021; app có đúng một locale `vi` (`apps/mobile/lib/app.dart`) |
+| Danh mục | `Công cụ` (Tools) | sản phẩm là tiện ích lịch, không có nội dung giải trí |
+| Loại | Ứng dụng (không phải trò chơi) | - |
+| Miễn phí hay trả phí | **Miễn phí** | ADR-0030: hệ không bán gì |
+
+## 2. Nội dung hồ sơ trên cửa hàng
+
+| Trường | Giá trị | Giới hạn |
+| --- | --- | --- |
+| Mô tả ngắn | `Lịch âm dương Việt Nam: đổi ngày, can chi, tiết khí, ngày lễ. Không cần mạng.` | 80 ký tự (dùng 78) |
+| Mô tả đầy đủ | xem mục 2.1 | 4000 ký tự |
+| Biểu tượng ứng dụng | `assets/store/play/icon-512.png` (512x512, nền đặc) | `BRAND_ASSETS.md` mục 12.1 |
+| Ảnh nổi bật | `assets/store/play/anh-noi-bat-1024x500.png` | 1024x500, bắt buộc |
+| Ảnh chụp điện thoại | `assets/store/android/sang-1-hom-nay.png`, `sang-2-lich-thang.png`, `sang-3-nam.png`, `sang-4-doi-ngay.png`, `sang-5-cai-dat.png` (1080x2144) | tối thiểu 2, tối đa 8 |
+| Ảnh chụp nền tối | `assets/store/android/toi-*.png` - **để dành**, Play chỉ cho một bộ | - |
+| Video giới thiệu | **chưa có** - P9, cần `ffmpeg` và nơi tự lưu trữ | tuỳ chọn |
+| Email liên hệ | `lienhe@tsumind.com` | `apps/web/src/layouts/Base.astro` chân trang |
+| Website | `https://lich.tsumind.com` | `docs/ARCHITECTURE.md` mục 10 |
+| Chính sách quyền riêng tư | `https://lich.tsumind.com/privacy` | `apps/web/src/pages/privacy.astro` |
+
+### 2.1. Mô tả đầy đủ (bản soạn)
+
+```
+TsuLich là lịch âm dương Việt Nam. Mọi phép tính chạy ngay trong máy bạn: không cần mạng,
+không tài khoản, không quảng cáo, không thu thập dữ liệu.
+
+LÀM ĐƯỢC GÌ
+- Lịch tháng âm dương: mỗi ô có ngày dương lớn, ngày âm nhỏ bên dưới, ngày lễ in đỏ.
+- Xem một ngày: can chi năm, tháng, ngày; tiết khí; sáu giờ hoàng đạo; ngày lễ.
+- Đổi ngày hai chiều, dải 1900-2100, có cả tháng nhuận.
+- Cả năm âm lịch trong một màn: ngày Tết, có tháng nhuận hay không, số ngày, đủ 24 tiết khí.
+- Widget màn hình chính: ngày âm của hôm nay ngay trên màn hình chính.
+- Nhắc trước ngày mùng 1, ngày rằm và ngày lễ Việt Nam.
+
+LỊCH ÂM VIỆT NAM, KHÔNG PHẢI LỊCH ÂM TRUNG QUỐC
+Hai lịch dùng cùng bộ quy tắc nhưng cắt ngày theo hai múi giờ khác nhau: Việt Nam UTC+7
+(trước 01/01/1968 là UTC+8), Trung Quốc UTC+8. Có năm hai nước ăn Tết lệch nhau: năm 1985
+lệch hẳn một tháng, năm 2007 lệch một ngày. TsuLich tự tính theo giờ Việt Nam.
+
+ĐỘ CHÍNH XÁC
+Toàn bộ dải 1900-2100 đã được đối chiếu với một thuật toán cài đặt độc lập trên hơn 73 nghìn
+ngày, và đối chiếu tay với ngày Tết in trên lịch Việt Nam từ 1960 đến 2030.
+
+QUYỀN RIÊNG TƯ
+TsuLich không có tài khoản, không quảng cáo, không bán gì. App không gửi dữ liệu nào ra ngoài.
+Hai quyền app xin đều chỉ phục vụ phần nhắc việc: quyền hiện thông báo, và quyền đặt lại lời
+nhắc sau khi khởi động lại máy. Không quyền nào đọc dữ liệu của bạn.
+
+Mã nguồn mở, giấy phép MIT. Thuộc hệ sinh thái TsuMIND.
+```
+
+Nguồn từng con số: `docs/ARCHITECTURE.md` mục 5 (múi giờ, các năm lệch),
+`crates/tsulich-core/tests/doi-chieu/` (73 412 ngày), `LICENSE` (MIT).
+
+## 3. An toàn dữ liệu (Data safety) - **phần quan trọng nhất**
+
+| Câu hỏi | Trả lời | Bằng chứng |
+| --- | --- | --- |
+| App có thu thập hoặc chia sẻ dữ liệu người dùng không? | **Không** | `network-egress.json`; `check-network-egress.sh` xanh trong CI; app không có mã mạng nào ngoài mở trình duyệt tới hai tên miền đã khai |
+| Dữ liệu có được mã hoá khi truyền không? | Không áp dụng - không truyền gì | như trên |
+| Người dùng có xoá được dữ liệu không? | Có - gỡ app là hết; cài đặt nằm trong vùng dữ liệu của app | `apps/mobile/lib/settings/` |
+| App có thư viện quảng cáo hay phân tích không? | **Không** | `apps/mobile/pubspec.yaml` - 5 phụ thuộc, không gói nào gọi mạng |
+| App có tính năng AI tạo sinh không? | **Không** | toàn bộ phép tính là thuật toán thiên văn trong `crates/tsulich-core/` |
+
+`MUST` giữ tờ khai này khớp từng dòng với `apps/web/src/pages/privacy.astro`
+(`STORE_SUBMISSION.md` mục 3).
+
+## 4. Quyền - khai báo và lý do
+
+Danh sách lấy từ **manifest đã gộp** của bản dựng, không phải tệp nguồn
+(`./scripts/check-android-permissions.sh`).
+
+| Quyền | Có ở bản phát hành? | Lý do khai với Play |
+| --- | --- | --- |
+| `android.permission.POST_NOTIFICATIONS` | Có | Hiện lời nhắc ngày rằm, mùng 1 và ngày lễ. App xin khi người dùng bật tính năng, không xin lúc khởi động. Không có quyền này thì phần còn lại của app vẫn chạy đủ |
+| `android.permission.RECEIVE_BOOT_COMPLETED` | Có | Báo thức của `AlarmManager` mất hết khi tắt nguồn; quyền này để đặt lại lời nhắc mà không bắt người dùng mở app |
+| `com.tsumind.tsulich.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Có | Quyền **tự khai của chính app** (tiền tố là `applicationId`), do `androidx.core` thêm. Không xin gì của hệ, **không hiện trên Play Console** |
+| `android.permission.INTERNET` | **Không** | Chỉ có ở bản debug (Flutter tool thêm để hot reload). Phiên nộp `MUST` chạy lại cổng quyền trên manifest của bản **release** và dán kết quả vào `logs/store/google-play.md` |
+
+**Không có quyền nhạy cảm nào** (`SCHEDULE_EXACT_ALARM`, vị trí, danh bạ, máy ảnh, bộ nhớ, SMS,
+nhật ký cuộc gọi), nên **không phải** điền biểu mẫu khai báo quyền nhạy cảm và không cần video
+minh hoạ. Lý do không xin `SCHEDULE_EXACT_ALARM`: `docs/ARCHITECTURE.md` mục 11.7.
+
+## 5. Xếp hạng nội dung (IARC)
+
+| Câu hỏi của biểu mẫu | Trả lời |
+| --- | --- |
+| Bạo lực, máu me, nội dung tình dục, ngôn từ thô tục | Không |
+| Ma tuý, rượu bia, thuốc lá | Không |
+| Cờ bạc (thật hoặc mô phỏng) | Không |
+| Mua hàng trong ứng dụng | Không |
+| Chia sẻ vị trí của người dùng với người khác | Không |
+| Cho phép người dùng tương tác hoặc trao đổi với nhau | Không |
+| Nội dung do người dùng tạo và hiển thị cho người khác | Không |
+| Quảng cáo | Không |
+
+Dự kiến xếp hạng: **3+ / mọi lứa tuổi**. App không có nội dung nào thuộc nhóm hạn chế.
+
+## 6. Quyền truy cập app (cho người duyệt)
+
+> Mọi tính năng đều dùng được ngay sau khi cài, **không cần tài khoản**, không có nội dung nào bị
+> khoá sau đăng nhập hay mã mời. App chạy hoàn toàn không cần mạng.
+
+Chọn: "Toàn bộ hoặc một phần app bị hạn chế" ⇒ **Không**.
+
+## 7. Những dòng `MUST` kiểm lại trước khi bấm gửi
+
+- [ ] Chạy `./scripts/check-android-permissions.sh` trên manifest của bản **release**, dán kết quả
+      vào `logs/store/google-play.md`. Bảng mục 4 nói `INTERNET` không có ở bản phát hành - `MUST`
+      chứng minh bằng số đo, không bằng lời.
+- [ ] Ảnh chụp **không chứa dữ liệu thật của người dùng**: bộ ảnh hiện tại chụp trên giả lập sạch,
+      thanh trạng thái ở chế độ trình diễn (đồng hồ 10:00, pin đầy, không thông báo).
+- [ ] Mô tả **không hứa tính năng chưa có**: bản soạn ở mục 2.1 chỉ kể tính năng đã chạy thật. Có
+      bỏ tính năng nào trước khi phát hành thì `MUST` sửa cả mô tả.
+- [ ] Chính sách quyền riêng tư tại `lich.tsumind.com/privacy` phải **trỏ được** và khớp mục 3.
+- [ ] Ngôn ngữ hồ sơ chỉ tiếng Việt, mặc định `vi-VN` (ADR-0021).
+- [ ] Không có câu chữ hay lựa chọn "do AI thực hiện"; người khai là chủ dự án
+      (`STORE_SUBMISSION.md` mục 3).
+- [ ] 👤 chủ dự án tự đăng nhập, tự nhập 2FA, và tự bấm nút gửi duyệt cùng mọi tuyên bố pháp lý
+      (`STORE_SUBMISSION.md` mục 2 điểm 2 và 5).
+
+## 8. Nhật ký nộp duyệt
+
+Ghi vào `logs/store/google-play.md` khi nộp: ngày, mã hồ sơ, phiên bản, trạng thái. Lý do từ chối
+(nếu có) chép **nguyên văn** kèm cách sửa, để phiên sau không lặp lỗi.
