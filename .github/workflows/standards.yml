@@ -45,6 +45,21 @@ jobs:
       - name: Không hiện nền tảng đã dừng
         run: python3 -I .standards/scripts/check-nen-tang-dung.py apps/web/src README.md
 
+      # Bộ tài sản nhận diện bắt buộc của `BRAND_ASSETS.md` mục 12.1-12.2. Cổng
+      # đọc thẳng phần đầu tệp nên bắt được cả `favicon.ico` là ảnh 256 đổi đuôi,
+      # thứ mà bản kiểm mẫu chỉ dò tên tệp sẽ bỏ lọt.
+      - name: Tài sản nhận diện đủ bộ và đúng cỡ
+        run: python3 -I scripts/check-brand-assets.py
+
+      # Logo không được còn nền, còn chữ, hay bị ô bo góc cắt mất nét
+      # (`BRAND_ASSETS.md` mục 15.1-15.2).
+      # `--bo-qua apps/web/public/anh/*`: thư mục đó là ẢNH CHỤP MÀN HÌNH app,
+      # không phải logo - ảnh chụp đương nhiên có nền đặc, cổng sẽ báo nhầm 20 tệp.
+      - name: Logo không nền, không chữ
+        run: |
+          python3 -I .standards/scripts/check-logo-nen.py assets/brand apps/web/public \
+            --bo-qua 'apps/web/public/anh/*' --css apps/web/src
+
       # Lõi khai không gọi mạng ngoài E1-E5 của ADR-0008. Cổng này chặn mọi đích
       # đến xuất hiện trong mã mà chưa khai ở `network-egress.json`.
       - name: Đường mạng của sản phẩm đúng như đã khai

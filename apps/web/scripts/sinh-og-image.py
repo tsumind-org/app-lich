@@ -4,14 +4,16 @@
 Ảnh này là tài sản thương hiệu nên được commit (BRAND_ASSETS.md mục 12);
 script giữ ở đây để ai cũng dựng lại được đúng ảnh đó.
 
-Bản hiện tại là bản chữ kèm hoạ tiết vòng đồng tâm, chưa có logo: logo chính
-thức thuộc Phase P7. Chạy lại script này sau khi có logo.
+Dấu hiệu trong ảnh KHÔNG vẽ lại ở đây: nó nạp từ
+`scripts/sinh-tai-san-nhan-dien.py` - một bản gốc, mọi nơi dùng chung
+(BRAND_ASSETS.md mục 7). Đổi dấu hiệu ở đó là ảnh này đổi theo.
 
     python3 apps/web/scripts/sinh-og-image.py
 """
 
 from __future__ import annotations
 
+import importlib.util
 import pathlib
 import sys
 
@@ -20,12 +22,29 @@ try:
 except ImportError:
     sys.exit("Cần Pillow: python3 -m pip install --user Pillow")
 
+GOC = pathlib.Path(__file__).resolve().parents[3]
+
 RONG, CAO = 1200, 630
 NEN = "#0F1114"
 CHU_CHINH = "#EDEDED"
 CHU_PHU = "#B4B4B4"
-NHAN = "#7DD3FC"
-VIEN_HOA_TIET = "#1D4D7A"
+# Lớp bản sắc tsulich trên nền tối (xem `apps/web/src/styles/global.css`).
+NHAN = "#FF8A7E"
+VIEN_HOA_TIET = "#5A1F1A"
+
+
+def nap_dau_hieu(co: int):
+    """Nạp dấu hiệu TsuLich từ script sinh tài sản nhận diện.
+
+    Tên tệp có dấu gạch ngang nên không nhập bằng `import` thường được.
+    """
+    duong_dan = GOC / "scripts" / "sinh-tai-san-nhan-dien.py"
+    dac_ta = importlib.util.spec_from_file_location("sinh_tai_san_nhan_dien", duong_dan)
+    if dac_ta is None or dac_ta.loader is None:
+        sys.exit(f"Không nạp được {duong_dan}")
+    mo_dun = importlib.util.module_from_spec(dac_ta)
+    dac_ta.loader.exec_module(mo_dun)
+    return mo_dun._ve(co, NHAN)
 
 PHONG = {
     "ten": ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 88),
@@ -47,7 +66,7 @@ def nap_phong():
 
 def ve():
     """Vẽ ảnh Open Graph."""
-    anh = Image.new("RGB", (RONG, CAO), NEN)
+    anh = Image.new("RGBA", (RONG, CAO), NEN)
     but = ImageDraw.Draw(anh)
     phong = nap_phong()
 
@@ -60,7 +79,12 @@ def ve():
             width=2,
         )
 
-    but.rectangle((0, CAO - 10, RONG, CAO), fill="#38BDF8")
+    but.rectangle((0, CAO - 10, RONG, CAO), fill=NHAN)
+
+    # Dấu hiệu sản phẩm, cùng một bản gốc với favicon và icon app.
+    dau_hieu = nap_dau_hieu(220)
+    anh.alpha_composite(dau_hieu, (880, 190))
+
     but.text((80, 165), "TsuLich", font=phong["ten"], fill=CHU_CHINH)
     but.text((80, 292), "Lịch âm dương Việt Nam", font=phong["tagline"], fill=NHAN)
     but.text(
@@ -81,7 +105,7 @@ def ve():
 
 def main():
     dich = pathlib.Path(__file__).resolve().parents[1] / "public" / "og-image.png"
-    ve().save(dich, optimize=True)
+    ve().convert("RGB").save(dich, optimize=True)
     print(f"Đã ghi {dich} ({RONG}x{CAO})")
     return 0
 
