@@ -339,7 +339,10 @@
   Sau khi chủ dự án dán lại token, lượt chạy tiếp theo lộ lỗi **thứ hai** cùng chỗ:
   `The Pages project "lich-tsumind" does not exist`. Tức token đã đúng, chỉ là chưa ai tạo project
   trên Cloudflare. Khắc phục: thêm bước **bảo đảm project tồn tại** - liệt kê, không thấy thì tạo.
-  Bước đó chạy được nhiều lần, nên dựng lại hạ tầng từ con số không không cần thao tác tay nào.
+  Bước đó chạy được nhiều lần. **Không** nói quá: `pages project create` của wrangler 4.173.1
+  **không có tuỳ chọn gắn tên miền**, nên project tự tạo chỉ phát hành lên `lich-tsumind.pages.dev`;
+  gắn `lich.tsumind.com` vẫn là một việc làm tay. Cái bước đó tiết kiệm được là lần tạo project,
+  không phải cả hạ tầng.
 
 - 13/12/2026 (P9) - **Rà độc lập bắt được lỗ hổng thật trong workflow triển khai.** PR #6 thuộc làn
   C (ADR-0020) nên `duyet-pr.py` đòi subagent opus rà độc lập; subagent kết luận **CÓ VẤN ĐỀ**, hai
