@@ -193,30 +193,53 @@ lớp bản sắc đỏ Tết tạm trong `apps/web/src/styles/global.css` còn 
 
 ## 4. Việc MỚI phiên này mở ra
 
-### 4.1. 🔴 Thẻ "hôm nay" trên trang chủ đứng yên ở ngày DỰNG - chủ dự án chọn hướng
+### 4.1. 🟠 Trang chủ đánh dấu ngày DỰNG là "hôm nay" - chủ dự án chọn hướng
 
-Trang live hiện `Chủ nhật 13/12` trong khi hôm nay đã là **thứ hai 14/12** (đo 14/12/2026).
+Đo 14/12/2026: trang live hiện thẻ ngày `Chủ nhật 13/12`, và ô **13** trong lịch tháng mang vòng đỏ
+`day-cell--today`, trong khi hôm nay là **thứ hai 14/12**. Đã xác nhận **có JavaScript chạy** bằng
+ảnh chụp trang sau khi dựng xong, không chỉ đọc HTML thô bằng `curl`.
 
-Không phải lỗi lõi: lõi tính đúng, chỉ là kết quả bị đóng băng vào HTML lúc build.
-`docs/ARCHITECTURE.md` mục 10.8 điểm 3 **có** liệu trước việc "tháng dựng sẵn sẽ cũ" và đặt
-`schedule` hằng tháng cho nó. Nhưng **lịch tháng** cũ đi theo tháng, còn **thẻ hôm nay** cũ đi theo
-**ngày**. Hai nhịp khác nhau mà chỉ có một cơ chế dựng lại. Nút "Hôm nay" tính lại đúng, nhưng chỉ
-khi người ta bấm - mà người vào trang để xem ngày hôm nay thì không có lý do gì để bấm một nút tên
-là "Hôm nay".
+**Hai tầng nguyên nhân, đừng gộp làm một:**
 
-Một app lịch hiện sai ngày hôm nay là lỗi chạm đúng lời hứa của sản phẩm, nên đáng sửa sớm. Hai
-hướng, đánh đổi khác nhau nên để chủ dự án quyết:
+1. **Nhịp dựng lại sai đơn vị.** Thẻ ngày cũ đi theo **ngày**, mà `schedule` chỉ dựng lại **mùng 1
+   hằng tháng** (`cron: '10 0 1 * *'`). `docs/ARCHITECTURE.md` mục 10.8 điểm 3 **có** liệu trước
+   việc "tháng dựng sẵn sẽ cũ" và đặt lịch đó cho nó - nhưng **lịch tháng** cũ theo tháng còn **thẻ
+   ngày** cũ theo ngày, hai nhịp khác nhau mà chỉ có một cơ chế dựng lại.
+   Phần trình duyệt có `syncWithClock`, nhưng đọc kỹ thì nó chỉ vẽ lại khi **khác tháng**
+   (`apps/web/src/scripts/calendar-island.ts` dòng 121-128), nên trong cùng một tháng nó không làm
+   gì. Nút "Hôm nay" tính lại đúng, nhưng chỉ **khi bấm** - mà người vào trang để xem ngày hôm nay
+   thì không có lý do gì để bấm một nút tên là "Hôm nay".
+
+2. **Bản dựng lấy ngày theo múi giờ MÁY DỰNG, không phải UTC+7.** `scripts/build-web-data.sh` dùng
+   `date +%Y`, `date +%-m`, `date +%-d` trần, mà runner GitHub chạy **UTC**. Bằng chứng đo được:
+   lượt dựng lúc **18:35 UTC ngày 13/12** đã là **01:35 ngày 14/12 giờ Việt Nam**, mà nó vẫn sinh ra
+   ngày 13/12. Nghĩa là **dù có dựng lại hằng ngày thì bảy giờ đầu của mỗi ngày Việt Nam vẫn sai**.
+   Đây đúng là cái bẫy `AGENTS.md` mục B.5 cảnh báo, chỉ khác một chỗ quan trọng: múi giờ không bị
+   **viết cứng**, nó **vắng mặt** - nên nó lặng lẽ thừa hưởng múi giờ của máy, và trên máy lập trình
+   viên ở Việt Nam thì mọi thứ trông đúng.
+
+**Để công bằng với bản hiện tại**: thẻ đó **không** mang nhãn "Hôm nay" - nó là thẻ chi tiết một
+ngày - và trang **có** ghi "Bản tĩnh này dựng ngày 13/12/2026 cho Tháng 12 năm 2026". Nên đây không
+phải chuyện trang nói dối. Nhưng **vòng đỏ trên ô 13 thì đúng là một lời khẳng định bằng hình**, và
+ghi chú kia lại nằm ở cột bên kia của bố cục.
+
+**Tầng 2 đã SỬA XONG trong phiên này** (PR #10): `scripts/build-web-data.sh` nay lấy ngày theo
+`Asia/Ho_Chi_Minh`, gọi `date` một lần rồi tách ba biến. Thử âm ở đúng mốc lượt dựng thật
+(18:35 UTC ngày 13/12 ⇒ 14/12) và ở biên năm (17:30 UTC ngày 31/12 ⇒ 01/01/2027). Nên việc còn lại
+cho chủ dự án **thuần là chọn nhịp**:
 
 | Hướng | Được | Mất |
 | --- | --- | --- |
-| **Dựng lại hằng ngày** (`cron` từ `10 0 1 * *` sang `10 0 * * *`) | Một dòng; giữ nguyên triết lý "trang là HTML tĩnh"; JS ban đầu vẫn 2,0 KB; đúng cho cả người tắt JS | Người xem vẫn có thể thấy ngày hôm qua trong vài giờ đầu của ngày mới; mỗi ngày một lượt dựng (1 phút 13 giây, miễn phí với repo công khai) |
-| **Để JS tính lại lúc nạp trang** | Luôn đúng ngày cho người bật JavaScript | Thêm mã vào đường tới hạn; nguy cơ nhảy bố cục, mà **CLS đang đo được 0** và rất đáng giữ; người tắt JS vẫn thấy ngày dựng |
+| **Dựng lại hằng ngày** - `cron` từ `10 0 1 * *` sang `10 0 * * *` | Một dòng; giữ triết lý "trang là HTML tĩnh"; JS ban đầu vẫn 2,0 KB; đúng cho cả người tắt JS | Vẫn sai trong quãng 00:00 tới 07:10 giờ VN mỗi ngày; mỗi ngày một lượt dựng (1 phút 13 giây, miễn phí với repo công khai) |
+| **Nới `syncWithClock` để so cả ngày** | Luôn đúng cho người bật JavaScript, không phụ thuộc nhịp dựng | Thêm việc vào đường tới hạn; **CLS đang đo được 0** và rất đáng giữ, nên phải vẽ lại mà không xô bố cục; người tắt JS vẫn thấy ngày dựng |
+| **Rẻ nhất**: bỏ `day-cell--today` khỏi bản tĩnh, để JS gắn | Trang tĩnh thôi khẳng định ngày nào là hôm nay; không đổi nhịp dựng, không thêm mã vào đường tới hạn | Người tắt JS không còn thấy ô nào được đánh dấu |
 
-Làm **cả hai** cũng được, và có lẽ là đáp án đúng: cron hằng ngày lo người tắt JS, JS lo phần còn lại.
+Làm **cả ba** cũng hợp lý: sửa múi giờ, cron hằng ngày lo người tắt JS, JS lo phần còn lại.
 
-> **Mẹo dùng lại được**: với trang dựng sẵn, `MUST` hỏi "nội dung này cũ đi theo nhịp nào" cho **từng
-> khối**, rồi lấy nhịp **ngắn nhất** làm nhịp dựng lại. Đặt nhịp theo khối dễ thấy nhất (lịch tháng)
-> là bỏ sót khối cũ nhanh hơn nằm ngay cạnh nó.
+> **Mẹo dùng lại được**: với trang dựng sẵn, `MUST` hỏi "nội dung này cũ đi theo nhịp nào" cho
+> **từng khối**, rồi lấy nhịp **ngắn nhất** làm nhịp dựng lại. Và `MUST` hỏi tiếp "ngày giờ ở đây
+> lấy từ đồng hồ nào" - `date` trần trong một script dựng là một quyết định múi giờ ngầm, và nó
+> luôn ngầm chọn sai ở CI.
 
 ### 4.2. 🟠 Lỗi tương phản điều hướng trong app, và cổng kiểm mới chưa nối vào CI
 

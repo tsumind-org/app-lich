@@ -5,20 +5,35 @@
 # Website dựng sẵn tháng hiện tại thành HTML tĩnh; tệp JSON ở đây là đầu vào của
 # bước đó. Là bản dựng nên KHÔNG commit (GITIGNORE_POLICY.md).
 #
-# Ngày "hiện tại" lấy từ đồng hồ máy dựng. Website vì thế `MUST` được dựng lại
-# theo lịch (CI chạy hằng tháng) để tháng dựng sẵn không bị cũ; phần trình duyệt
-# tự so với ngày thật và nạp WebAssembly để vẽ lại nếu lệch.
+# Ngày "hiện tại" lấy theo MÚI GIỜ VIỆT NAM, không theo đồng hồ máy dựng.
+#
+# `date` trần ở đây từng là một quyết định múi giờ NGẦM, và nó ngầm chọn sai:
+# runner GitHub chạy UTC, nên lượt dựng lúc 18:35 UTC ngày 13/12/2026 - đã là
+# 01:35 ngày 14/12 giờ Việt Nam - vẫn sinh ra ngày 13/12. Tức bảy giờ đầu của
+# mỗi ngày Việt Nam, trang dựng sẵn mang ngày hôm trước. Trên máy lập trình viên
+# ở Việt Nam thì không bao giờ thấy, vì ở đó `date` vốn đã là UTC+7.
+#
+# `AGENTS.md` mục B.5 cấm viết cứng múi giờ TRONG LÕI; đây là phía ngoài lõi,
+# đúng chỗ phải nêu tên múi giờ. `MUST NOT` bỏ `TZ` đi.
+#
+# Website vẫn `MUST` được dựng lại theo lịch để tháng dựng sẵn không bị cũ. Lưu ý
+# nhịp dựng lại hiện là HẰNG THÁNG, trong khi thẻ ngày cũ đi theo NGÀY - xem
+# `logs/STATE.md` mục 👤 điểm 7, chủ dự án đang chọn hướng.
 set -euo pipefail
 
 goc="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$goc"
 
+# Múi giờ của lịch Việt Nam. Trùng giá trị mà lõi dùng từ 01/01/1968 (UTC+7);
+# trước mốc đó lõi dùng UTC+8, nhưng ở đây chỉ cần "hôm nay" nên luôn là UTC+7.
+TZ_VN="Asia/Ho_Chi_Minh"
+
 dich="apps/web/build/data"
 mkdir -p "$dich"
 
-nam="$(date +%Y)"
-thang="$(date +%-m)"
-ngay="$(date +%-d)"
+# Một lần gọi `date`, tách ra ba biến: hai lần gọi riêng có thể rơi vào hai phía
+# của nửa đêm và cho ra một ngày không tồn tại trong tháng đang dựng.
+read -r nam thang ngay <<< "$(TZ="$TZ_VN" date '+%Y %-m %-d')"
 
 chay() {
   cargo run --quiet --release -p tsulich-wasm --example sinh_du_lieu_web -- "$@"
@@ -30,7 +45,7 @@ chay nam "$nam" > "$dich/nam-hien-tai.json"
 
 # Ghi lại mốc dựng để trang in đúng câu "số liệu dựng ngày ...".
 printf '{"builtAt":"%s","solarYear":%s,"solarMonth":%s,"solarDay":%s}\n' \
-  "$(date +%d/%m/%Y)" "$nam" "$thang" "$ngay" > "$dich/moc-dung.json"
+  "$(printf '%02d/%02d/%s' "$ngay" "$thang" "$nam")" "$nam" "$thang" "$ngay" > "$dich/moc-dung.json"
 
 # Lớp token giao diện: nguồn chân lý là .standards/tokens (chỉ-đọc). Chép vào
 # cây của website để Vite không phải nạp tệp ngoài gốc dự án; bản chép là bản

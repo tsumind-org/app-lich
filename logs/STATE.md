@@ -10,12 +10,28 @@
       phông tự lưu trữ, ảnh hồ sơ Google Play) làm ngay sau đó.
 - [x] ~~**Hai secret của Environment `production`**~~ - **xong 13/12/2026**, và lượt triển khai đầu
       tiên đã **thành công**: website lên sóng ở `lich-tsumind.pages.dev`.
-- [ ] 🔴 **Thẻ "hôm nay" trên trang chủ đứng yên ở ngày dựng, không phải ngày người xem.** Trang live
-      hiện `Chủ nhật 13/12` trong khi hôm nay là thứ hai 14/12 (đo 14/12/2026). Nguyên nhân: thẻ đó
-      dựng sẵn thành HTML tĩnh lúc build, mà `schedule` chỉ dựng lại **mùng 1 hằng tháng**
-      (`cron: '10 0 1 * *'`) - tức độ cũ của thẻ tính bằng **ngày**, còn nhịp dựng lại tính bằng
-      **tháng**. Nút "Hôm nay" có tính lại nhưng chỉ **khi bấm**. Một app lịch hiện sai ngày hôm nay
-      là lỗi chạm đúng lời hứa của sản phẩm. Chủ dự án chọn hướng - mục 👤 điểm 7.
+- [ ] 🟠 **Trang chủ đánh dấu ngày DỰNG là "hôm nay", không phải ngày người xem.** Đo 14/12/2026:
+      trang live hiện thẻ ngày `Chủ nhật 13/12` và ô **13** trong lịch tháng mang vòng đỏ
+      `day-cell--today`, trong khi hôm nay là thứ hai 14/12. Đã xác nhận **có JavaScript chạy** bằng
+      ảnh chụp trang, không chỉ đọc HTML thô.
+
+      **Hai tầng nguyên nhân, cần phân biệt:**
+      1. **Nhịp dựng lại sai đơn vị.** Thẻ ngày cũ đi theo **ngày**, mà `schedule` chỉ dựng lại
+         **mùng 1 hằng tháng** (`cron: '10 0 1 * *'`). Phần trình duyệt có `syncWithClock`, nhưng nó
+         chỉ vẽ lại khi **khác tháng** (`calendar-island.ts` dòng 121-128), nên trong cùng một tháng
+         nó không làm gì. Nút "Hôm nay" tính lại đúng, nhưng chỉ **khi bấm**.
+      2. ~~**Bản dựng lấy ngày theo múi giờ MÁY DỰNG**~~ - **đã sửa ở PR #10.**
+         `scripts/build-web-data.sh` từng dùng `date` trần, mà runner GitHub chạy **UTC**: lượt dựng
+         18:35 UTC ngày 13/12 đã là 01:35 ngày 14/12 giờ Việt Nam mà vẫn sinh ra 13/12, tức **dù có
+         dựng lại hằng ngày thì bảy giờ đầu mỗi ngày Việt Nam vẫn sai**. Đúng cái bẫy `AGENTS.md`
+         mục B.5 cảnh báo, chỉ khác chỗ: múi giờ không bị viết cứng, nó **vắng mặt**, nên lặng lẽ
+         thừa hưởng múi giờ của máy - và chỉ sai trên CI, không bao giờ sai trên máy ở Việt Nam.
+
+      **Không phải là**: trang nói dối. Thẻ đó **không** mang nhãn "Hôm nay", và trang **có** ghi
+      "Bản tĩnh này dựng ngày 13/12/2026 cho Tháng 12 năm 2026". Nhưng vòng đỏ trên ô 13 thì đúng là
+      lời khẳng định bằng hình, và ghi chú lại nằm ở cột bên kia.
+
+      Chủ dự án chọn hướng - mục 👤 điểm 7.
 - [ ] 🔴 **Tạo bản ghi CNAME cho `lich.tsumind.com`** - việc cuối cùng chặn website lên đúng tên
       miền sản phẩm, và **chỉ chủ dự án làm được**. Bước tự gắn của PR #8 đã chạy và **thành công
       một nửa**: API Cloudflare **nhận** tên miền (trả `trạng thái initializing`), nên token có đủ
@@ -57,15 +73,24 @@
    lượt chạy đỏ mà không ai nhìn. Khoảng **12/01/2027** chủ dự án xoay khoá: tạo token mới cùng
    phạm vi (*Account* đến `Cloudflare Pages: Edit`), dán đè secret cũ, rồi thu hồi token cũ trên
    Cloudflare.
-7. 🔴 **Chọn hướng cho thẻ "hôm nay" bị cũ.** Đây là lựa chọn giao diện nên để chủ dự án quyết:
-   - **Dựng lại hằng ngày**: đổi `cron` từ `10 0 1 * *` sang `10 0 * * *`. Một dòng, giữ nguyên
-     triết lý "trang là HTML tĩnh", JS ban đầu vẫn 2,0 KB. Đánh đổi: người xem vẫn có thể thấy ngày
-     hôm qua trong vài giờ đầu của ngày mới, và mỗi ngày tốn một lượt dựng (1 phút 13 giây, miễn
-     phí với repo công khai).
-   - **Để JS tính lại lúc nạp trang**: luôn đúng ngày cho người bật JavaScript, nhưng thêm mã vào
-     đường tới hạn và có nguy cơ nhảy bố cục - CLS đang đo được **0**, rất đáng giữ. Người tắt JS
-     thì vẫn thấy ngày dựng.
-   - Làm **cả hai** cũng được: cron hằng ngày lo người tắt JS, JS lo phần còn lại.
+7. 🟠 **Chọn hướng cho ngày "hôm nay" bị cũ trên trang chủ.** Lựa chọn giao diện nên để chủ dự án
+   quyết. Có **một việc phải làm dù chọn hướng nào**, và hai hướng để chọn:
+
+   **Tầng múi giờ đã SỬA XONG** (PR #10): `scripts/build-web-data.sh` nay lấy ngày theo
+   `Asia/Ho_Chi_Minh` thay vì đồng hồ máy dựng, gọi `date` một lần rồi tách ba biến để không rơi vào
+   hai phía nửa đêm. Thử âm ở đúng mốc lượt dựng thật (18:35 UTC ngày 13/12) cho ra 14/12, và ở biên
+   năm (17:30 UTC ngày 31/12) cho ra 01/01/2027. Nên phần dưới đây **thuần là chọn nhịp**.
+
+   | Hướng | Được | Mất |
+   | --- | --- | --- |
+   | **Dựng lại hằng ngày** - `cron` từ `10 0 1 * *` sang `10 0 * * *` (00:10 UTC = 07:10 giờ VN) | Một dòng; giữ nguyên triết lý "trang là HTML tĩnh"; JS ban đầu vẫn 2,0 KB; đúng cho cả người tắt JS | Vẫn sai trong quãng từ 00:00 tới 07:10 giờ VN mỗi ngày; mỗi ngày một lượt dựng (1 phút 13 giây, miễn phí với repo công khai) |
+   | **Để JS tính lại lúc nạp trang** - nới `syncWithClock` để so cả **ngày** chứ không chỉ tháng | Luôn đúng cho người bật JavaScript, không phụ thuộc nhịp dựng | Thêm việc vào đường tới hạn; **CLS đang đo được 0**, rất đáng giữ, nên phải vẽ lại không làm xô bố cục; người tắt JS vẫn thấy ngày dựng |
+
+   Làm **cả hai** có lẽ là đáp án đúng: cron hằng ngày lo người tắt JS, JS lo phần còn lại.
+
+   **Hướng rẻ nhất nếu chưa muốn động vào gì**: bỏ vòng đỏ `day-cell--today` khỏi bản dựng tĩnh và
+   để JS gắn nó. Khi đó trang tĩnh không còn khẳng định ngày nào là hôm nay, chỉ còn ghi chú "bản
+   tĩnh dựng ngày ..." - đúng sự thật, không cần đổi nhịp dựng.
 8. 🔴 **Tạo bản ghi CNAME cho `lich.tsumind.com`** - đã đo, đây đúng là việc còn lại duy nhất.
    Bước tự gắn của PR #8 chạy lúc 18:35 ngày 13/12/2026 và API Cloudflare **đã nhận** tên miền
    (`đã nhận: lich.tsumind.com (trạng thái initializing)`), nên token `Cloudflare Pages: Edit`
@@ -467,18 +492,30 @@
   PVR vì nó **không** nằm trong khối `security_and_analysis` mà `gh api repos/<o>/<r>` trả về - phải
   hỏi riêng một đường dẫn khác. Kiểm bảo mật repo `MUST` hỏi cả hai chỗ, đừng tin một lượt gọi.
 
-- 14/12/2026 (P4) - **Thẻ "hôm nay" trên trang chủ đứng yên ở ngày DỰNG.** Trang live hiện
-  `Chủ nhật 13/12` khi hôm nay đã là thứ hai 14/12. Không phải lỗi lõi: lõi tính đúng, chỉ là kết
-  quả bị đóng băng vào HTML lúc build. `docs/ARCHITECTURE.md` mục 10.8 điểm 3 có liệu trước việc
-  "tháng dựng sẵn sẽ cũ" và đặt `schedule` hằng tháng cho nó - nhưng **lịch tháng** cũ đi theo
-  tháng, còn **thẻ hôm nay** cũ đi theo **ngày**. Hai nhịp khác nhau mà chỉ có một cơ chế dựng lại.
-  Nút "Hôm nay" tính lại đúng nhưng chỉ khi người ta bấm, mà người vào trang để xem ngày hôm nay
-  thì không có lý do gì để bấm một nút tên là "Hôm nay".
-  Chưa sửa: hai hướng khả dĩ đánh đổi khác nhau về CLS và về người tắt JavaScript, nên để chủ dự án
-  chọn (mục 👤 điểm 7).
-  **Mẹo dùng lại được**: với trang dựng sẵn, `MUST` hỏi "nội dung này cũ đi theo nhịp nào" cho
-  **từng khối**, rồi lấy nhịp NGẮN NHẤT làm nhịp dựng lại. Đặt nhịp theo khối dễ thấy nhất (lịch
-  tháng) là bỏ sót khối cũ nhanh hơn nằm ngay cạnh nó.
+- 14/12/2026 (P4) - **Trang chủ đánh dấu ngày DỰNG là "hôm nay".** Trang live hiện thẻ
+  `Chủ nhật 13/12` và ô **13** mang vòng đỏ `day-cell--today`, khi hôm nay đã là thứ hai 14/12. Xác
+  nhận **có JavaScript chạy** bằng ảnh chụp trang, không chỉ đọc HTML thô. Không phải lỗi lõi: lõi
+  tính đúng, chỉ là kết quả bị đóng băng vào HTML lúc build.
+
+  **Hai tầng, và tầng thứ hai mới là tầng khó thấy:**
+  1. `docs/ARCHITECTURE.md` mục 10.8 điểm 3 **có** liệu trước việc "tháng dựng sẵn sẽ cũ" và đặt
+     `schedule` hằng tháng cho nó - nhưng **lịch tháng** cũ theo tháng, còn **thẻ ngày** cũ theo
+     **ngày**. Hai nhịp khác nhau mà chỉ có một cơ chế dựng lại. `syncWithClock` ở phía trình duyệt
+     chỉ vẽ lại khi **khác tháng**, nên cùng tháng thì nó không cứu.
+  2. `scripts/build-web-data.sh` lấy ngày bằng `date` **trần**, tức theo múi giờ máy dựng, mà runner
+     GitHub chạy **UTC**. Lượt dựng 18:35 UTC ngày 13/12 đã là 01:35 ngày 14/12 giờ Việt Nam mà vẫn
+     sinh ra 13/12 ⇒ **dù dựng lại hằng ngày thì bảy giờ đầu mỗi ngày Việt Nam vẫn sai.**
+
+  Chưa sửa: các hướng đánh đổi khác nhau về CLS và về người tắt JavaScript, nên để chủ dự án chọn
+  (mục 👤 điểm 7). Riêng phần múi giờ thì phải sửa dù chọn hướng nào.
+
+  **Hai mẹo dùng lại được**:
+  (a) Với trang dựng sẵn, `MUST` hỏi "nội dung này cũ đi theo nhịp nào" cho **từng khối**, rồi lấy
+  nhịp NGẮN NHẤT làm nhịp dựng lại. Đặt nhịp theo khối dễ thấy nhất (lịch tháng) là bỏ sót khối cũ
+  nhanh hơn nằm ngay cạnh nó.
+  (b) **`date` trần trong một script dựng là một quyết định múi giờ ngầm**, và nó luôn ngầm chọn sai
+  ở CI. `AGENTS.md` mục B.5 cấm viết cứng múi giờ trong lõi; bẫy ở đây ngược lại - múi giờ **vắng
+  mặt**, nên nó thừa hưởng múi giờ của máy và trông đúng trên máy lập trình viên ở Việt Nam.
 
 - 14/12/2026 (P9) - **Lượt triển khai thành công nhưng `lich.tsumind.com` không phân giải.** Bản
   dựng lên đúng `lich-tsumind.pages.dev`, còn tên miền riêng thì chưa ai gắn vào project. Rà độc lập
