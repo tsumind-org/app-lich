@@ -20,12 +20,12 @@
          **mùng 1 hằng tháng** (`cron: '10 0 1 * *'`). Phần trình duyệt có `syncWithClock`, nhưng nó
          chỉ vẽ lại khi **khác tháng** (`calendar-island.ts` dòng 121-128), nên trong cùng một tháng
          nó không làm gì. Nút "Hôm nay" tính lại đúng, nhưng chỉ **khi bấm**.
-      2. **Bản dựng lấy ngày theo múi giờ MÁY DỰNG, không phải UTC+7.** `scripts/build-web-data.sh`
-         dùng `date +%Y`, `date +%-m`, `date +%-d` trần, mà runner GitHub chạy **UTC**. Lượt dựng
-         18:35 UTC ngày 13/12 đã là **01:35 ngày 14/12 giờ Việt Nam** mà vẫn sinh ra ngày 13/12.
-         Nghĩa là **dù có dựng lại hằng ngày thì bảy giờ đầu của mỗi ngày Việt Nam vẫn sai**. Đây là
-         đúng cái bẫy `AGENTS.md` mục B.5 cảnh báo, chỉ khác chỗ: múi giờ không bị viết cứng, nó
-         **vắng mặt**, nên lặng lẽ thừa hưởng múi giờ của máy.
+      2. ~~**Bản dựng lấy ngày theo múi giờ MÁY DỰNG**~~ - **đã sửa ở PR #10.**
+         `scripts/build-web-data.sh` từng dùng `date` trần, mà runner GitHub chạy **UTC**: lượt dựng
+         18:35 UTC ngày 13/12 đã là 01:35 ngày 14/12 giờ Việt Nam mà vẫn sinh ra 13/12, tức **dù có
+         dựng lại hằng ngày thì bảy giờ đầu mỗi ngày Việt Nam vẫn sai**. Đúng cái bẫy `AGENTS.md`
+         mục B.5 cảnh báo, chỉ khác chỗ: múi giờ không bị viết cứng, nó **vắng mặt**, nên lặng lẽ
+         thừa hưởng múi giờ của máy - và chỉ sai trên CI, không bao giờ sai trên máy ở Việt Nam.
 
       **Không phải là**: trang nói dối. Thẻ đó **không** mang nhãn "Hôm nay", và trang **có** ghi
       "Bản tĩnh này dựng ngày 13/12/2026 cho Tháng 12 năm 2026". Nhưng vòng đỏ trên ô 13 thì đúng là
@@ -76,9 +76,10 @@
 7. 🟠 **Chọn hướng cho ngày "hôm nay" bị cũ trên trang chủ.** Lựa chọn giao diện nên để chủ dự án
    quyết. Có **một việc phải làm dù chọn hướng nào**, và hai hướng để chọn:
 
-   **Phải làm dù thế nào - sửa múi giờ của bản dựng.** `scripts/build-web-data.sh` lấy ngày bằng
-   `date` trần nên theo múi giờ máy dựng (runner là UTC). Thêm `TZ=Asia/Ho_Chi_Minh` cho ba lệnh
-   `date` là xong. Không sửa thì mọi hướng dưới đây vẫn sai bảy giờ đầu mỗi ngày Việt Nam.
+   **Tầng múi giờ đã SỬA XONG** (PR #10): `scripts/build-web-data.sh` nay lấy ngày theo
+   `Asia/Ho_Chi_Minh` thay vì đồng hồ máy dựng, gọi `date` một lần rồi tách ba biến để không rơi vào
+   hai phía nửa đêm. Thử âm ở đúng mốc lượt dựng thật (18:35 UTC ngày 13/12) cho ra 14/12, và ở biên
+   năm (17:30 UTC ngày 31/12) cho ra 01/01/2027. Nên phần dưới đây **thuần là chọn nhịp**.
 
    | Hướng | Được | Mất |
    | --- | --- | --- |

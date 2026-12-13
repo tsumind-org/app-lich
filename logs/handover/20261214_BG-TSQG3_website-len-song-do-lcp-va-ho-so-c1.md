@@ -223,8 +223,10 @@ ngày - và trang **có** ghi "Bản tĩnh này dựng ngày 13/12/2026 cho Thá
 phải chuyện trang nói dối. Nhưng **vòng đỏ trên ô 13 thì đúng là một lời khẳng định bằng hình**, và
 ghi chú kia lại nằm ở cột bên kia của bố cục.
 
-**Việc phải làm dù chọn hướng nào**: thêm `TZ=Asia/Ho_Chi_Minh` cho ba lệnh `date` trong
-`scripts/build-web-data.sh`. Không sửa thì mọi hướng dưới đây vẫn sai bảy giờ đầu mỗi ngày.
+**Tầng 2 đã SỬA XONG trong phiên này** (PR #10): `scripts/build-web-data.sh` nay lấy ngày theo
+`Asia/Ho_Chi_Minh`, gọi `date` một lần rồi tách ba biến. Thử âm ở đúng mốc lượt dựng thật
+(18:35 UTC ngày 13/12 ⇒ 14/12) và ở biên năm (17:30 UTC ngày 31/12 ⇒ 01/01/2027). Nên việc còn lại
+cho chủ dự án **thuần là chọn nhịp**:
 
 | Hướng | Được | Mất |
 | --- | --- | --- |
