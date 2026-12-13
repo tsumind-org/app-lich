@@ -15,8 +15,11 @@
 > Phiếu đó là bản đồ đường đi còn lại (P8 → P11), kèm **bảng token cần cấp** và thứ tự phụ thuộc.
 
 👤 **Chờ chủ dự án** (không chặn việc đang làm):
-1. Phiếu `BG-TM4VX` mục 2.1 - tạo repo GitHub, đẩy `main`, bật giám sát, áp ruleset; chọn hướng cho
-   điểm chặn ADR-0011 (khuyên dùng hướng 1: cấp token cho tài khoản `tsumind-tsudev`).
+1. ~~Phiếu `BG-TM4VX` mục 2.1~~ - **XONG 13/12/2026**. Repo công khai
+   `tsumind-org/app-lich` đã tạo, `main` đã đẩy, Dependabot + Secret Scanning + Push Protection đã
+   bật, ruleset `protect-default-branch` đã áp (0 bypass actor, 1 người duyệt, người duyệt khác
+   người push cuối, chỉ squash, 8 status check). Chủ dự án chốt **hướng 1** cho điểm chặn ADR-0011
+   và đã đăng nhập tài khoản `tsumind-tsudev` trên máy.
    **Cập nhật 13/12/2026**: token `gh` của máy **đã sống lại** - `gh api user` trả
    `nguyentrangtinhsu`, scope `gist, read:org, repo, workflow`, vai trò `admin` trong `tsumind-org`,
    org cho member tạo repo. Tức là **token đã đủ** để chạy cả bốn bước; chỉ còn hai thứ cần người:
@@ -40,6 +43,22 @@
 | (không có) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 13/12/2026 - **P3 xong trọn vẹn**: repo công khai https://github.com/tsumind-org/app-lich.
+  Chủ dự án xác nhận "công khai lần đầu" và chốt **hướng 1** cho điểm chặn ADR-0011.
+
+  **Lượt CI đầu tiên đỏ sáu lỗi**, tất cả đều nằm im trong repo từ các phiên trước và **không cổng
+  nào chạy trên máy bắt được** - xem mục "Sự cố". Đã sửa hết và gộp qua PR #4 (10/10 check xanh,
+  chủ dự án duyệt, gộp squash bằng nhãn `tsumind-tsudev`).
+
+  **Ba cổng mới** để từng loại không lặp lại: `check-action-pins.sh` (SHA action ghim sai hoặc
+  không tồn tại), `check-gradle-wrapper.sh` (wrapper thiếu, hoặc jar không phải bản Gradle chính
+  thức), và bước **test đơn vị Kotlin** trong `ci.yml` (trước đó `flutter test` không với tới mã
+  Kotlin). Sáu nhánh cổng đã thử âm.
+
+  **Vòng làm việc PR nay chạy được gần trọn**: tôi tạo nhánh, `git push -u origin <nhánh>`,
+  `gh pr create`, đợi CI, rồi `gh pr merge --squash --delete-branch` bằng nhãn `tsumind-tsudev`.
+  Chủ dự án chỉ cần **bấm Approve**. Đẩy thẳng `main` vẫn bị `deny` của máy chặn - đúng thiết kế.
 
 - 13/12/2026 - **P6 xong** (widget màn hình chính + nhắc việc tại chỗ), khép Phase P6.
 

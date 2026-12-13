@@ -27,6 +27,9 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Thêm
 
+- Mã nguồn mở công khai tại https://github.com/tsumind-org/app-lich, giấy phép MIT. Nhánh chính
+  được bảo vệ: mọi thay đổi đi qua pull request có người duyệt và tám cổng kiểm tự động.
+- Cổng chặn wrapper Gradle không phải bản chính thức (`scripts/check-gradle-wrapper.sh`).
 - Cổng chặn ghim sai GitHub Action (`scripts/check-action-pins.sh`): mọi action phải ghim bằng mã
   commit 40 ký tự **và** mã đó phải có thật trong kho của chính action. Lỗi dạng này trước đây chỉ
   lộ ra ở lượt chạy CI đầu tiên.
