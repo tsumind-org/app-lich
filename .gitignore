@@ -130,6 +130,13 @@ x86/
 !**/gradle/wrapper/gradle-wrapper.jar
 *.war
 
+# Gốc repo KHÔNG phải một gói Node: hình trạng B đặt mọi thứ Node trong
+# `apps/web/`. Hai tệp này ở gốc chỉ có thể là dấu vết của một lần `npm i` gõ sai
+# thư mục - đã xảy ra 13/12/2026, suýt đưa một phụ thuộc dải `^` không ghim vào
+# repo. Chặn luôn cho khỏi `git add .` nhầm.
+/package.json
+/package-lock.json
+
 # --- 5. Phụ thuộc & cache ---
 node_modules/
 jspm_packages/

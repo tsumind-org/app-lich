@@ -34,15 +34,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
-    # CHỐT NHÁNH, `MUST NOT` gỡ. `workflow_dispatch` chạy được từ nhánh bất kỳ
-    # bởi người có quyền write; không có dòng này thì một lượt chạy tay từ nhánh
-    # tuỳ ý sẽ đọc được hai secret của Environment `production` và đẩy nội dung
-    # nhánh đó lên `lich.tsumind.com`.
+    # Chốt nhánh. `workflow_dispatch` chạy được từ nhánh bất kỳ bởi người có
+    # quyền write; không có dòng này thì một lượt chạy tay từ nhánh tuỳ ý sẽ đọc
+    # được hai secret của Environment `production` và đẩy nội dung nhánh đó lên
+    # `lich.tsumind.com`.
     #
-    # Environment cũng đã đặt `deployment_branch_policy.protected_branches`,
-    # nhưng đó là một ô cài đặt trên web mà ai có quyền admin repo cũng gỡ được
-    # trong một cú bấm. Dòng `if` này nằm trong mã, nên muốn đổi phải qua PR có
-    # người duyệt. Hai lớp, không thừa.
+    # ĐỌC KỸ THỨ TỰ MẠNH YẾU, đừng hiểu ngược: dòng `if` này là lớp **phòng xa**,
+    # KHÔNG phải lớp chặn chính. `workflow_dispatch` thi hành bản workflow của
+    # chính nhánh được chọn, nên người chỉ có quyền `write` đẩy một nhánh thường
+    # đã xoá dòng này (nhánh thường không được bảo vệ, không cần PR, không cần ai
+    # duyệt) rồi bấm chạy tay từ nhánh đó - dòng `if` biến mất cùng lúc.
+    #
+    # Lớp chặn THẬT nằm phía máy chủ: `deployment_branch_policy` của Environment
+    # `production` đặt `protected_branches: true`, nên GitHub không cấp secret cho
+    # lượt chạy từ nhánh không được bảo vệ, bất kể workflow viết gì. Đã xác minh
+    # 13/12/2026: `gh api repos/tsumind-org/app-lich/environments/production` trả
+    # `deployment_branch_policy.protected_branches = true`.
+    # `MUST NOT` gỡ ô đó trên web; mất nó là mất lớp chặn duy nhất có hiệu lực.
     if: github.ref == 'refs/heads/main'
 
     # Secret nằm ở Environment `production` của CHÍNH repo này, không phải org

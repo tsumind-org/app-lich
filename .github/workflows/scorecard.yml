@@ -27,6 +27,10 @@ jobs:
     name: Chấm điểm chuỗi cung ứng
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Chốt nhánh cho nhất quán với workflow triển khai. Job này không chạm secret
+    # nào, nên hậu quả tối đa của một lượt chạy tay từ nhánh lạ chỉ là đẩy một tệp
+    # SARIF tuỳ ý vào tab Security - nhỏ, nhưng không có lý do để mở.
+    if: github.ref == 'refs/heads/main'
     permissions:
       # Đẩy kết quả SARIF vào tab Security.
       security-events: write
@@ -58,7 +62,11 @@ jobs:
           path: scorecard.sarif
           retention-days: 5
 
+      # Ghim vào COMMIT của `v4.39.6`, không phải đối tượng thẻ của nhãn `v4`.
+      # `v4` là nhãn DI ĐỘNG: upstream `tag -f v4` là đối tượng thẻ cũ thành rác
+      # và có thể bị thu hồi, lượt chạy sẽ đỏ không rõ nguyên nhân. Nội dung thì
+      # bất biến ở cả hai dạng, nên đây là bẫy vận hành chứ không phải lỗ hổng.
       - name: Đẩy vào tab Security
-        uses: github/codeql-action/upload-sarif@89716f1c7b395d312f59b6b513cd0a36c87abca5 # v4
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: scorecard.sarif
