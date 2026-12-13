@@ -77,6 +77,40 @@ Thay đổi chạm `crates/tsulich-core` `MUST` chạy lại trọn bộ dữ li
 
 Xem [`.standards/docs/NAMING_CONVENTION.md`](.standards/docs/NAMING_CONVENTION.md).
 
+## English summary
+
+**TsuLich** (full name *Lịch Việt âm dương*, "Vietnamese lunisolar calendar") shows any date in both
+the Gregorian and the Vietnamese lunar calendar, together with the sexagenary cycle (can chi), the
+24 solar terms (tiết khí), Vietnamese holidays and the auspicious hours. Everything is computed on
+the device: no network, no account, no advertising, no telemetry. It is part of the TsuMIND
+ecosystem.
+
+The lunar calendar is computed in Vietnamese local time (UTC+7 since 1968, UTC+8 before that), so
+Tết and the leap months match the calendar actually used in Vietnam rather than the Beijing-time
+Chinese lunar calendar. A single Rust core serves both the Android app (via `flutter_rust_bridge`)
+and the website (via WebAssembly), so the two platforms can never disagree.
+
+| | |
+| --- | --- |
+| Website | https://lich.tsumind.com |
+| Android | 7.0 or newer (`minSdk 24`); not released yet |
+| Date range | 1900-2100, leap months included |
+| License | [MIT](LICENSE) |
+| Security policy | [SECURITY.md](SECURITY.md) - private vulnerability reporting is enabled |
+| Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Threat model | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) |
+
+**Reporting bugs and asking questions in English is welcome**, in the issue tracker at
+https://github.com/tsumind-org/app-lich/issues. Day-to-day project documentation, commit messages
+and code comments are written in Vietnamese (identifiers in code are English); the documents listed
+above carry an English section.
+
+Build from source: Rust (version pinned in `rust-toolchain.toml`) and Node (pinned in `.nvmrc`) are
+the only prerequisites for the core and the website; the Android app additionally needs Flutter and
+the Android SDK. See the *Phát triển* section above for the exact commands, and `CONTRIBUTING.md`
+for the four gates every change must pass.
+
 ## Giấy phép
 
 [MIT](LICENSE).

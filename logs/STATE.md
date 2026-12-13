@@ -8,8 +8,20 @@
 - [x] ~~**P6**~~ - **xong 13/12/2026**: widget màn hình chính và nhắc việc tại chỗ.
 - [x] ~~**P7**~~ - **xong 12/12/2026**: phần website làm trong P4c, phần còn lại (icon app Android,
       phông tự lưu trữ, ảnh hồ sơ Google Play) làm ngay sau đó.
-- [ ] **Hai secret của Environment `production`** để workflow triển khai chạy được - xem mục 👤
-      điểm 6. Workflow `.github/workflows/trien-khai-web.yml` đã sẵn, chỉ chờ secret.
+- [x] ~~**Hai secret của Environment `production`**~~ - **xong 13/12/2026**, và lượt triển khai đầu
+      tiên đã **thành công**: website lên sóng ở `lich-tsumind.pages.dev`.
+- [ ] 🔴 **Thẻ "hôm nay" trên trang chủ đứng yên ở ngày dựng, không phải ngày người xem.** Trang live
+      hiện `Chủ nhật 13/12` trong khi hôm nay là thứ hai 14/12 (đo 14/12/2026). Nguyên nhân: thẻ đó
+      dựng sẵn thành HTML tĩnh lúc build, mà `schedule` chỉ dựng lại **mùng 1 hằng tháng**
+      (`cron: '10 0 1 * *'`) - tức độ cũ của thẻ tính bằng **ngày**, còn nhịp dựng lại tính bằng
+      **tháng**. Nút "Hôm nay" có tính lại nhưng chỉ **khi bấm**. Một app lịch hiện sai ngày hôm nay
+      là lỗi chạm đúng lời hứa của sản phẩm. Chủ dự án chọn hướng - mục 👤 điểm 7.
+- [ ] 🔴 **Tạo bản ghi CNAME cho `lich.tsumind.com`** - việc cuối cùng chặn website lên đúng tên
+      miền sản phẩm, và **chỉ chủ dự án làm được**. Bước tự gắn của PR #8 đã chạy và **thành công
+      một nửa**: API Cloudflare **nhận** tên miền (trả `trạng thái initializing`), nên token có đủ
+      quyền. Nhưng sau **hơn 10 phút** tên miền vẫn không phân giải, tức Cloudflare **không tự tạo
+      bản ghi DNS** - zone `tsumind.com` không nằm cùng tài khoản Cloudflare với project Pages. Việc
+      còn lại là đúng một bản ghi, xem mục 👤 điểm 8.
 - [ ] **Xoá lớp bản sắc tạm** trong `apps/web/src/styles/global.css` ngay khi phiếu `HD-TZ3MC` xong
       ở repo bộ quy ước (lúc đó `.standards/tokens/products.css` đã có `data-product="tsulich"`).
 
@@ -45,6 +57,57 @@
    lượt chạy đỏ mà không ai nhìn. Khoảng **12/01/2027** chủ dự án xoay khoá: tạo token mới cùng
    phạm vi (*Account* đến `Cloudflare Pages: Edit`), dán đè secret cũ, rồi thu hồi token cũ trên
    Cloudflare.
+7. 🔴 **Chọn hướng cho thẻ "hôm nay" bị cũ.** Đây là lựa chọn giao diện nên để chủ dự án quyết:
+   - **Dựng lại hằng ngày**: đổi `cron` từ `10 0 1 * *` sang `10 0 * * *`. Một dòng, giữ nguyên
+     triết lý "trang là HTML tĩnh", JS ban đầu vẫn 2,0 KB. Đánh đổi: người xem vẫn có thể thấy ngày
+     hôm qua trong vài giờ đầu của ngày mới, và mỗi ngày tốn một lượt dựng (1 phút 13 giây, miễn
+     phí với repo công khai).
+   - **Để JS tính lại lúc nạp trang**: luôn đúng ngày cho người bật JavaScript, nhưng thêm mã vào
+     đường tới hạn và có nguy cơ nhảy bố cục - CLS đang đo được **0**, rất đáng giữ. Người tắt JS
+     thì vẫn thấy ngày dựng.
+   - Làm **cả hai** cũng được: cron hằng ngày lo người tắt JS, JS lo phần còn lại.
+8. 🔴 **Tạo bản ghi CNAME cho `lich.tsumind.com`** - đã đo, đây đúng là việc còn lại duy nhất.
+   Bước tự gắn của PR #8 chạy lúc 18:35 ngày 13/12/2026 và API Cloudflare **đã nhận** tên miền
+   (`đã nhận: lich.tsumind.com (trạng thái initializing)`), nên token `Cloudflare Pages: Edit`
+   **đủ quyền**, không cần cấp thêm gì. Nhưng tên miền đứng mãi ở `initializing` và sau hơn 10 phút
+   vẫn không phân giải ⇒ zone `tsumind.com` **không nằm cùng tài khoản Cloudflare** với project
+   Pages, nên Cloudflare không tự sinh bản ghi được.
+
+   Việc của 👤, làm **một lần** trên Cloudflare Dashboard của tài khoản giữ zone `tsumind.com`:
+
+   | Trường | Giá trị |
+   | --- | --- |
+   | loại | `CNAME` |
+   | tên | `lich` |
+   | trỏ tới | `lich-tsumind.pages.dev` |
+   | proxy | **BẬT** (đám mây cam) |
+
+   Xong là `https://lich.tsumind.com` lên ngay, không cần chạy lại workflow (bản triển khai đã nằm
+   sẵn ở đó). Bước gắn tên miền in đúng bảng này ra log mỗi lượt chạy nên không ai phải nhớ.
+
+   **Sau khi lên**, ba việc nhỏ đi kèm: (a) đo lại LCP/CLS trên đúng tên miền sản phẩm để thay số đo
+   hiện đang lấy trên `lich-tsumind.pages.dev`; (b) đổi bốn câu trả lời và `fields.homepage_url`
+   trong `docs/certification/openssf-best-practices.{md,json}` sang tên miền riêng; (c) gửi phiếu
+   `WEB` ngắn cuối cùng cho website chính để họ mở liên kết trên `tsumind.com/apps` - phiếu
+   `WEB-TA00C` mục 4 đã dặn họ chờ đúng tín hiệu đó.
+9. 🟠 **Lỗi tương phản điều hướng trong app, và cổng kiểm mới chưa nối vào CI.** Bộ quy ước
+   **13.90.0** (về giữa phiên 14/12/2026) mang theo cổng `check-giao-dien-app.py` (ADR-0033,
+   `DESIGN_SYSTEM.md` mục 1.1). Chạy thử trên repo này thì nó bắt **một lỗi thật**:
+   `apps/mobile/lib/theme/app_theme.dart:127` đặt `NavigationBarThemeData(indicatorColor:
+   primary.withValues(alpha: 0.14))` mà **thiếu `iconTheme:`**, nên biểu tượng tab đang chọn lấy màu
+   mặc định Material 3 (`onSecondaryContainer`) trên một viên chỉ báo rất nhạt - đúng ca "biểu tượng
+   gần như vô hình" mà cổng sinh ra để bắt.
+   **Chưa sửa có chủ đích**: đây là mã giao diện, mà `AGENTS.md` mục B.5 bắt phải **nhìn lại từng
+   ảnh** trên thiết bị, trong khi giả lập đang không khởi động được vì KVM (điểm 4). Sửa mù rồi khai
+   "xong" là đúng thứ bộ quy ước cấm. Hướng sửa đã rõ: thêm
+   `iconTheme: WidgetStateProperty.resolveWith(...)` trả `primary` khi `selected` và `textSecondary`
+   khi không, cho cả bản sáng và bản tối.
+   **Làm cùng một lượt**: nối `check-giao-dien-app.py` vào `.github/workflows/standards.yml`. Nối
+   trước khi sửa là CI đỏ ngay, nên hai việc này đi chung một PR.
+10. **Nộp hồ sơ huy hiệu C1** (OpenSSF Best Practices). Hồ sơ đã soạn xong ở
+   `docs/certification/openssf-best-practices.{md,json}`, 67 tiêu chí, mọi bằng chứng đã có URL
+   công khai. 👤 đăng nhập bestpractices.dev bằng GitHub `tsumind-tsudev`, thêm dự án
+   `https://github.com/tsumind-org/app-lich`, rồi điền theo tệp JSON.
 
 ## Đang thực hiện
 
@@ -53,6 +116,34 @@
 | (không có) | | |
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 14/12/2026 - **Website lên sóng thật, và đo được LCP/CLS** (khép tiêu chí nghiệm thu còn mở của
+  **P4**). Lượt triển khai thành công lúc 15:17 ngày 13/12, chín bước đều xanh, bản dựng lên
+  `lich-tsumind.pages.dev`. Bảy trang cộng `sitemap.xml` và `robots.txt` đều trả 200, đủ bộ header
+  (HSTS `preload`, CSP `default-src 'none'`, `X-Frame-Options: DENY`), và lõi Rust trả dữ liệu thật
+  qua WebAssembly (13/12/2026 ⇒ mùng 5 tháng 11 năm Bính Ngọ, ngày Tân Dậu, tiết khí Đại tuyết).
+
+  **Số đo Lighthouse 13.8.0, mỗi dạng 3 lượt lấy trung vị** (một lượt đơn lẻ không dùng được làm số
+  nghiệm thu, biến thiên giữa các lượt tới vài trăm mili giây):
+
+  | | LCP | CLS | TBT | Điểm hiệu năng |
+  | --- | --- | --- | --- | --- |
+  | Máy tính | **361 ms** | **0** | 0 ms | **100** |
+  | Di động | **1 552 ms** | **0** | 18 ms | **98** |
+
+  Ngưỡng "tốt" của Core Web Vitals là LCP ≤ 2 500 ms và CLS ≤ 0,1, nên cả hai dạng đều đạt với biên
+  rộng. **Cách đo**: PageSpeed Insights ẩn danh hết hạn mức ngày, nên cài Lighthouse 13.8.0 cộng
+  Chrome for Testing 159 vào thư mục tạm của phiên (máy chỉ có Firefox, mà Lighthouse cần giao thức
+  DevTools của Chrome). Kịch bản đo ở `logs/handover/` của phiếu phiên này.
+
+  **Hai việc lượt rà độc lập nêu mà chưa ai làm, nay làm xong** (PR #8): cổng **chờ CI xanh** trước
+  khi triển khai, và **tách 133 gói dev của wrangler** khỏi cây dựng website (`apps/web` từ 474 gói
+  xuống 341, wrangler sang gói riêng `tools/trien-khai`). Nhân tiện vá ba advisory `css-what` mà
+  Scorecard báo.
+
+  **Hồ sơ huy hiệu C1** (OpenSSF Best Practices) soạn xong: 67 tiêu chí, **59 Met, 6 N/A, 2 Unmet**,
+  cả hai Unmet đều là tiêu chí SUGGESTED nên không chặn mức `passing`. Soạn hồ sơ lộ ra ba việc phải
+  sửa trước đã (xem mục "Sự cố").
 
 - 13/12/2026 - **P3 xong trọn vẹn**: repo công khai https://github.com/tsumind-org/app-lich.
   Chủ dự án xác nhận "công khai lần đầu" và chốt **hướng 1** cho điểm chặn ADR-0011.
@@ -195,6 +286,32 @@
 
 ## Quyết định quan trọng
 
+- 14/12/2026 - **Cổng chờ CI là một job TRONG workflow triển khai, không đổi sang kích hoạt bằng
+  `workflow_run`.** Lý do: `workflow_run` chỉ nổ sau MỘT workflow cụ thể, mà 8 check bắt buộc trải
+  trên **bốn** workflow (`ci`, `standards`, `security`, `codeql`), nên muốn phủ đủ thì phải nghe cả
+  bốn rồi tự hợp nhất - phức tạp hơn hẳn việc hỏi thẳng bảng check-run của commit. `workflow_run`
+  còn làm mất ngã `schedule` (nó chỉ nổ theo workflow khác, không theo đồng hồ). Đánh đổi: job chờ
+  chiếm một runner tới 35 phút ở ca xấu nhất; đã hạ bằng cách đỏ sớm sau 5 phút khi bảng check trống
+  hẳn.
+- 14/12/2026 - **Bước gắn tên miền KHÔNG BAO GIỜ làm đỏ lượt chạy**, mọi ca xấu đi ra bằng
+  `::warning::`. Lý do: tới bước đó website đã lên sóng rồi, nên một trục trặc tên miền mà làm đỏ cả
+  lượt phát hành sẽ khiến người đọc tưởng bản dựng hỏng và đi tìm sai chỗ. Đánh đổi: tên miền hỏng
+  lâu dài thì không ai bị đỏ đập vào mặt - bù lại bằng dòng `::warning::` nổi trong giao diện Actions
+  cộng một mục trong `logs/STATE.md`.
+- 14/12/2026 - **Wrangler ở gói riêng `tools/trien-khai`, không phải devDependency của `apps/web`.**
+  Lý do là số đo, không phải thẩm mỹ: 133 trong 474 gói của `apps/web` là của riêng wrangler, không
+  một byte nào đi vào trang web, nhưng script `postinstall` của chúng chạy trong mọi lượt `npm ci` để
+  **dựng**. Đánh đổi: thêm một `package-lock.json` phải bảo trì, và workflow có thêm một bước
+  `npm ci`.
+- 14/12/2026 - **Đo LCP/CLS bằng Lighthouse cục bộ, không bằng PageSpeed Insights.** Lý do: PSI ẩn
+  danh **hết hạn mức ngày** (`Quota exceeded ... Queries per day`), mà xin khoá API là thêm một bí
+  mật phải quản. Đánh đổi: phải tải Chrome for Testing khoảng 150 MB; đặt ở thư mục tạm của phiên nên
+  không chạm repo và không để lại gì trên máy đang nghẽn ổ đĩa.
+- 14/12/2026 - **Hồ sơ C1 khai `version_tags` là `Unmet` và `release_notes` là `N/A`** thay vì tìm
+  cách khai `Met`. Lý do: dự án **chưa phát hành bản nào**, nên chưa có thẻ git và chưa có bản phát
+  hành để kèm ghi chú. `CERTIFICATION.md` bắt trả lời trung thực, và cả hai tiêu chí đều là SUGGESTED
+  hoặc cho phép `N/A` nên **không chặn mức `passing`**. Hai dòng đó tự thành `Met` ở P9.
+
 - 13/12/2026 - **Nhắc việc ở P6 không có lời nhắc người dùng tự đặt.** Lý do: lời nhắc tự đặt mang
   chữ người dùng gõ (tên giỗ, việc riêng) tức dữ liệu **D2**, mà `docs/ARCHITECTURE.md` mục 6 bắt
   buộc mã hoá bằng kho khoá hệ điều hành - việc đó chủ dự án đã chốt để sang **P11** cùng sổ tay
@@ -324,6 +441,56 @@
   `docs/ARCHITECTURE.md` mục 9.
 
 ## Sự cố trong lúc làm việc
+
+- 14/12/2026 (C1) - **`SECURITY.md` ở gốc repo là bản sao NGUYÊN VĂN chính sách của repo
+  `tsumind-standards`.** `diff` khớp từng ký tự với `.standards/SECURITY.md`. Hậu quả không phải
+  chuyện câu chữ: mục 1 mô tả phạm vi của repo bộ quy ước ("chứa quy ước, design token và script
+  đồng bộ, **không chứa mã nguồn sản phẩm**") trong khi đây là repo mang trọn mã sản phẩm; mục 2
+  liệt kê phiên bản `13.x` của bộ quy ước thay vì phiên bản TsuLich; ba liên kết trỏ
+  `docs/SECURITY_BASELINE.md` và `docs/SYNC.md` là đường dẫn **không tồn tại** trong repo này (ở đây
+  chúng nằm dưới `.standards/`); và nặng nhất là **mục English summary chỉ người báo lỗ hổng sang
+  `tsumind-org/tsumind-standards/security/advisories/new`** - tức sang **nhầm repo**. Một người tìm
+  được lỗ hổng trong lõi lịch sẽ nộp báo cáo vào kho quy ước.
+  Đã viết lại cho TsuLich: phạm vi đúng (lõi Rust, app Android, website), ba đặc điểm kiểm được
+  trong mã (không tài khoản, không gọi mạng, đúng hai quyền Android), bảng phân mức độ lấy ví dụ của
+  chính sản phẩm, và một câu tách bạch **"sai ngày âm không phải lỗ hổng bảo mật"** để loại báo cáo
+  lỗi chức năng khỏi kênh riêng tư.
+  **Mẹo dùng lại được**: `SECURITY.md` ở gốc repo con `MUST NOT` chép thẳng từ `.standards/`. Gói
+  đồng bộ có mang `SECURITY.md`, nhưng bản đó là chính sách **của repo trung tâm**, không phải mẫu
+  điền. Repo con nào chép nguyên văn là đang công bố một kênh báo lỗ hổng trỏ sai chỗ.
+
+- 14/12/2026 (C1) - **Private Vulnerability Reporting chưa hề được bật**, trong khi `SECURITY.md`
+  đã công bố đó là kênh ưu tiên. `gh api repos/tsumind-org/app-lich/private-vulnerability-reporting`
+  trả `{"enabled": false}`. Tức đường dẫn `security/advisories/new` mà chính sách mời người ta dùng
+  sẽ không mở ra biểu mẫu nào. Đã bật (`PUT` cùng đường dẫn, nay trả `{"enabled": true}`).
+  **Mẹo dùng lại được**: phiên P3 bật Dependabot, Secret Scanning và Push Protection nhưng bỏ sót
+  PVR vì nó **không** nằm trong khối `security_and_analysis` mà `gh api repos/<o>/<r>` trả về - phải
+  hỏi riêng một đường dẫn khác. Kiểm bảo mật repo `MUST` hỏi cả hai chỗ, đừng tin một lượt gọi.
+
+- 14/12/2026 (P4) - **Thẻ "hôm nay" trên trang chủ đứng yên ở ngày DỰNG.** Trang live hiện
+  `Chủ nhật 13/12` khi hôm nay đã là thứ hai 14/12. Không phải lỗi lõi: lõi tính đúng, chỉ là kết
+  quả bị đóng băng vào HTML lúc build. `docs/ARCHITECTURE.md` mục 10.8 điểm 3 có liệu trước việc
+  "tháng dựng sẵn sẽ cũ" và đặt `schedule` hằng tháng cho nó - nhưng **lịch tháng** cũ đi theo
+  tháng, còn **thẻ hôm nay** cũ đi theo **ngày**. Hai nhịp khác nhau mà chỉ có một cơ chế dựng lại.
+  Nút "Hôm nay" tính lại đúng nhưng chỉ khi người ta bấm, mà người vào trang để xem ngày hôm nay
+  thì không có lý do gì để bấm một nút tên là "Hôm nay".
+  Chưa sửa: hai hướng khả dĩ đánh đổi khác nhau về CLS và về người tắt JavaScript, nên để chủ dự án
+  chọn (mục 👤 điểm 7).
+  **Mẹo dùng lại được**: với trang dựng sẵn, `MUST` hỏi "nội dung này cũ đi theo nhịp nào" cho
+  **từng khối**, rồi lấy nhịp NGẮN NHẤT làm nhịp dựng lại. Đặt nhịp theo khối dễ thấy nhất (lịch
+  tháng) là bỏ sót khối cũ nhanh hơn nằm ngay cạnh nó.
+
+- 14/12/2026 (P9) - **Lượt triển khai thành công nhưng `lich.tsumind.com` không phân giải.** Bản
+  dựng lên đúng `lich-tsumind.pages.dev`, còn tên miền riêng thì chưa ai gắn vào project. Rà độc lập
+  PR #7 đã cảnh báo trước chính xác điều này khi chỉ ra `pages project create` **không có tuỳ chọn
+  gắn tên miền** - lúc đó tôi mới chỉ hạ câu nói quá trong tài liệu, chưa làm phần việc thật.
+  Thêm nữa, wrangler 4.173.1 **không có lệnh `pages domain`** nào cả (`wrangler pages --help` chỉ
+  liệt kê `dev`, `functions`, `project`, `deployment`, `deploy`, `secret`, `download`), nên đường
+  duy nhất là gọi thẳng API. PR #8 thêm bước đó, chạy lại được nhiều lần, và khi tên miền chưa
+  `active` thì in ra đúng bản ghi CNAME cần tạo tay thay vì đỏ mơ hồ.
+  **Mẹo dùng lại được**: "lượt triển khai xanh" `MUST NOT` được coi là "website lên sóng". Cổng
+  nghiệm thu thật là một lượt gọi HTTP vào **đúng tên miền sản phẩm**, không phải màu của lượt chạy
+  CI.
 
 - 13/12/2026 (P9) - **Lượt triển khai đầu tiên đỏ ở bước gọi Cloudflare**:
   `Invalid request headers [code: 6003] - Invalid format for Authorization header [code: 6111]`.
