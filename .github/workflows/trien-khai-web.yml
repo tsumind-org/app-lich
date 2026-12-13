@@ -60,6 +60,81 @@ jobs:
       url: https://lich.tsumind.com
 
     steps:
+      # ĐẶT ĐẦU TIÊN CÓ CHỦ ĐÍCH. Lượt deploy đầu tiên (13/12/2026) đỏ với
+      # `Invalid format for Authorization header [code: 6111]` - lỗi nói GIÁ TRỊ
+      # token có ký tự lạ (thường là xuống dòng hoặc khoảng trắng dính theo lúc
+      # dán), không phải sai quyền. Thông báo đó đến từ máy chủ Cloudflare sau
+      # khi đã dựng xong cả trang, nên tốn một lượt chạy đầy đủ mới biết.
+      #
+      # Bước này chỉ cần `printf`, `wc`, `tr`, `grep`: không checkout, không
+      # Node, không Rust. Đặt nó sau bản dựng thì nó vẫn báo đúng nhưng người
+      # dán sai secret đã phải trả giá trọn bộ `npm ci` + dựng WebAssembly +
+      # `astro build` rồi mới được báo - mất hẳn lý do tồn tại của bước. Rà độc
+      # lập của PR #7 đo được điều đó (bước thứ 7 trên 9) nên nó dời lên đây.
+      #
+      # `MUST NOT` in giá trị secret ra log: chỉ đo độ dài và dò ký tự trắng.
+      # Giá trị chỉ đi qua builtin `printf` rồi qua ỐNG, không bao giờ vào argv
+      # của tiến trình nào, nên không lọt vào `/proc/*/cmdline` hay `ps`.
+      - name: Kiểm dạng secret trước khi gọi Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          loi=0
+
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "ĐỎ: CLOUDFLARE_API_TOKEN rỗng hoặc chưa đặt trong Environment production." >&2
+            loi=1
+          else
+            # So độ dài TRƯỚC và SAU khi xoá mọi ký tự trắng. `grep` không bắt
+            # được xuống dòng cuối chuỗi vì nó coi đó là dấu kết thúc dòng, mà
+            # xuống dòng dính theo lúc dán lại đúng là nguyên nhân hay gặp nhất
+            # (đo bằng thử âm 13/12/2026).
+            dai=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | wc -c)
+            dai_sach=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]' | wc -c)
+            if [ "$dai" -ne "$dai_sach" ]; then
+              echo "ĐỎ: CLOUDFLARE_API_TOKEN có ký tự trắng (dấu cách, tab hoặc xuống dòng)." >&2
+              echo "    Độ dài $dai ký tự, bỏ ký tự trắng còn $dai_sach." >&2
+              echo "    Sửa: dán lại secret, bôi đen ĐÚNG chuỗi token, không kèm dòng mới." >&2
+              loi=1
+            # Tập ký tự của mọi dạng credential Cloudflare (`cfat_`/`cfut_`/`cfk_`
+            # kèm hậu tố, và dạng cũ 40 ký tự chữ số) đều nằm trong lớp dưới, nên
+            # lớp này KHÔNG từ chối nhầm token hợp lệ - rà độc lập PR #7 đo từng
+            # dạng. Dấu `-` để sát `]` nên là ký tự chữ, không mở khoảng.
+            elif printf '%s' "$CLOUDFLARE_API_TOKEN" | LC_ALL=C grep -q '[^A-Za-z0-9_.~-]'; then
+              echo "ĐỎ: CLOUDFLARE_API_TOKEN chứa ký tự không thể có trong một credential Cloudflare." >&2
+              echo "    Thường là dán kèm chữ 'Bearer', dấu nháy, hoặc dán nhầm một chuỗi khác hẳn." >&2
+              loi=1
+            elif [ "$dai" -lt 30 ]; then
+              echo "ĐỎ: CLOUDFLARE_API_TOKEN chỉ dài $dai ký tự, quá ngắn cho một API token." >&2
+              echo "    Có thể bạn dán nhầm TÊN token thay vì GIÁ TRỊ token." >&2
+              loi=1
+            fi
+            # `MUST NOT` hứa phép kiểm này phân biệt được Global API Key hay ID
+            # của token: rà độc lập PR #7 đo thấy cả hai (37 và 32 ký tự hex) đều
+            # ĐẠT, vì hex là tập con của lớp ký tự trên và cả hai đều dài hơn 30.
+            # Hai ca đó chỉ Cloudflare mới phân biệt được, và nó báo bằng 6111.
+          fi
+
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ĐỎ: CLOUDFLARE_ACCOUNT_ID rỗng hoặc chưa đặt." >&2
+            loi=1
+          else
+            dai_id=$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | wc -c)
+            dai_id_sach=$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]' | wc -c)
+            if [ "$dai_id" -ne "$dai_id_sach" ]; then
+              echo "ĐỎ: CLOUDFLARE_ACCOUNT_ID có ký tự trắng - dán lại, đừng kèm dòng mới." >&2
+              loi=1
+            elif ! printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | LC_ALL=C grep -qE '^[0-9a-f]{32}$'; then
+              echo "ĐỎ: CLOUDFLARE_ACCOUNT_ID không đúng dạng 32 ký tự hex (đang $dai_id ký tự)." >&2
+              echo "    Lấy ở trang chủ Cloudflare Dashboard, cột phải, mục Account ID." >&2
+              loi=1
+            fi
+          fi
+
+          [ "$loi" -eq 0 ] || exit 1
+          echo "ĐẠT: hai secret đúng dạng (không in giá trị)."
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Không để `GITHUB_TOKEN` nằm lại trong `.git/config` suốt các bước
@@ -78,8 +153,11 @@ jobs:
       - name: Bộ công cụ Rust (lõi đi vào website qua WebAssembly)
         run: rustup show
 
-      # `npm ci` theo ĐÚNG `package-lock.json`, và chạy ở đây - TRƯỚC khi có
-      # bất kỳ secret nào trong môi trường. Xem chú thích ở bước triển khai.
+      # `npm ci` theo ĐÚNG `package-lock.json`. Bước này KHÔNG có secret nào
+      # trong môi trường, và điều bảo đảm chuyện đó là `env:` khai ở PHẠM VI
+      # BƯỚC, không phải thứ tự các bước - bước kiểm dạng secret nay đứng trước
+      # nó. `MUST NOT` hiểu ngược rồi yên tâm xáo lại thứ tự: thứ cần giữ là
+      # KHÔNG BAO GIỜ khai `env:` secret ở cấp job. Xem chú thích bước triển khai.
       - name: Cài phụ thuộc
         working-directory: apps/web
         run: npm ci
@@ -94,6 +172,125 @@ jobs:
       - name: Cổng ngân sách và CSP
         working-directory: apps/web
         run: npm run check:budget
+
+      # Lần chạy đầu trên một tài khoản chưa có project sẽ đỏ với
+      # `The Pages project "lich-tsumind" does not exist` (đo 13/12/2026). Bước
+      # này làm nó tự khỏi, và chạy được nhiều lần: có project rồi thì không
+      # làm gì.
+      #
+      # BA ĐIỂM ĐÃ SỬA SAU RÀ ĐỘC LẬP PR #7, đừng viết lại cho "gọn":
+      #
+      # 1. So khớp bằng `--json` + `jq` trên ĐÚNG khoá `"Project Name"`, không
+      #    `grep -qw` trên bảng kẻ khung. `grep -w` coi dấu gạch nối KHÔNG phải
+      #    ký tự cấu thành từ, nên `lich-tsumind` khớp luôn `lich-tsumind-staging`;
+      #    và `grep` quét cả cột `Project Domains`, nên một tên miền bất kỳ chứa
+      #    chuỗi đó cũng khớp. Khớp nhầm ⇒ bỏ qua bước tạo ⇒ bước deploy đỏ với
+      #    đúng lỗi mà bước này sinh ra để chữa.
+      # 2. `set -o pipefail`. Shell mặc định của `run:` là `bash -e {0}`, KHÔNG
+      #    có `pipefail`; trong `if A | jq ...` trạng thái thoát lấy của lệnh
+      #    cuối ống, nên `wrangler ... list` chết vì mạng hay vì thiếu quyền đọc
+      #    đều biến thành "không tìm thấy" rồi đi thẳng vào nhánh TẠO.
+      # 3. `--force` khi tạo, CỘNG kiểm lại sau khi tạo - hai tầng, giữ cả hai.
+      #    Wrangler 4.173.1 gọi `maybeDelegatePagesToWorkers(...)` ngay trong
+      #    handler này: khi `detectAgent().isAgent` đúng, nó tạo một **Workers**
+      #    project thay vì Pages project và vẫn thoát 0. Bảng nhận diện không có
+      #    mục nào cho `GITHUB_ACTIONS` nên trên runner nhánh đó không chạy,
+      #    NHƯNG hai dòng lệnh này hay được chép vào runbook rồi chạy tay từ
+      #    trong một phiên Claude Code - ở đó nó chạy.
+      #    `--force` KHÔNG hiện trong `--help` vì nó khai `hidden: true`, nhưng
+      #    cờ vẫn phân giải qua yargs và nhánh uỷ nhiệm có tôn trọng nó
+      #    (`if (options.force) ... forcedOutOut`) - rà độc lập lượt hai của
+      #    PR #7 đọc thẳng bundle gói đã ghim để xác nhận. Nó NGĂN, còn phép
+      #    kiểm lại chỉ PHÁT HIỆN sau khi một tài nguyên Workers đã sinh ra; giữ
+      #    cả hai vì phép kiểm lại còn bắt được cả những ca hỏng khác.
+      #
+      # `MUST NOT` hứa bước này dựng lại trọn hạ tầng: `pages project create`
+      # không có tuỳ chọn gắn tên miền, nên project tự tạo chỉ phát hành lên
+      # `lich-tsumind.pages.dev`. Gắn `lich.tsumind.com` vẫn là việc làm tay một lần.
+      - name: Bảo đảm project Pages tồn tại
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+
+          # BA trạng thái, không phải hai. `if wrangler ... | jq -e ...` chỉ có
+          # "khớp" và "không khớp", nên `list` CHẾT cũng thành "không khớp" rồi đi
+          # thẳng vào nhánh tạo. `set -o pipefail` KHÔNG chữa được chuyện đó: nó
+          # đổi mã thoát chứ không đổi ngã rẽ (đã đo bằng thử âm 13/12/2026).
+          # Nên tách lệnh ra một biến rồi xét mã thoát của chính `list` trước.
+          #
+          # Khuôn `|| rc=$?` và `|| tt=$?` là BẮT BUỘC, không phải thói quen: shell
+          # của `run:` là `bash -e {0}`, nên một phép gán `ds=$(...)` thất bại sẽ
+          # giết cả bước TRƯỚC KHI dòng `rc=$?` kịp chạy. Chỉ khi lệnh nằm trong
+          # một danh sách `||` thì `set -e` mới nhường quyền xử lý lại cho mình.
+          co_project() {
+            local ds rc=0 jqrc=0
+            ds=$(npx --no-install wrangler pages project list --json) || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              echo "ĐỎ: không liệt kê được project Pages (wrangler thoát $rc)." >&2
+              echo "    Có thể mạng trục trặc, API Cloudflare 5xx, token thiếu quyền" >&2
+              echo "    ĐỌC Pages, hoặc wrangler không có trong node_modules của bước" >&2
+              echo "    trước. MUST NOT coi đây là 'chưa có project' rồi đi tạo -" >&2
+              echo "    dừng lượt chạy để người thật nhìn." >&2
+              return 2
+            fi
+
+            # `jq -e` có BA nhóm mã thoát, không phải hai: 0 là tìm thấy, 1 là
+            # kết quả false/null (tức không có project), còn 4 (stdin rỗng), 5
+            # (không phải JSON, hoặc null, hoặc object thay vì mảng) và 127
+            # (thiếu jq) đều là "KHÔNG TRẢ LỜI ĐƯỢC". Gộp nhóm sau vào nhánh
+            # "không có" là lại đi tạo project dựa trên một phép kiểm không có
+            # câu trả lời - đúng loại lỗi bản vá này sinh ra để diệt, chỉ dời từ
+            # mã thoát của wrangler sang mã thoát của jq. Rà độc lập lượt hai của
+            # PR #7 đo được điều đó bằng cách gỡ jq khỏi PATH.
+            printf '%s' "$ds" \
+              | jq -e '[.[] | select(."Project Name" == "lich-tsumind")] | length > 0' >/dev/null \
+              || jqrc=$?
+
+            case "$jqrc" in
+              0) return 0 ;;
+              1) return 1 ;;
+              *)
+                echo "ĐỎ: không đọc được danh sách project (jq thoát $jqrc)." >&2
+                echo "    127 là thiếu chính jq trên runner; 4 là wrangler in ra chuỗi" >&2
+                echo "    rỗng; 5 là thứ nhận được không phải mảng JSON." >&2
+                echo "    MUST NOT coi đây là 'chưa có project' rồi đi tạo." >&2
+                return 2
+                ;;
+            esac
+          }
+
+          tt=0
+          co_project || tt=$?
+          [ "$tt" -eq 2 ] && exit 1
+
+          if [ "$tt" -eq 0 ]; then
+            echo "Project 'lich-tsumind' đã có, không tạo lại."
+          else
+            echo "Chưa có project 'lich-tsumind', tạo mới."
+            npx --no-install wrangler pages project create lich-tsumind \
+              --production-branch=main \
+              --force
+
+            tt=0
+            co_project || tt=$?
+            [ "$tt" -eq 2 ] && exit 1
+
+            if [ "$tt" -eq 0 ]; then
+              echo "ĐẠT: project Pages 'lich-tsumind' đã tồn tại sau khi tạo."
+            else
+              echo "ĐỎ: chạy xong 'pages project create' mà vẫn không thấy project" >&2
+              echo "    Pages 'lich-tsumind'." >&2
+              echo "    Nghi trước hết: wrangler uỷ nhiệm sang Workers" >&2
+              echo "    (maybeDelegatePagesToWorkers) vì môi trường bị nhận là agent -" >&2
+              echo "    nhưng CÓ '--force' ở trên thì đường đó đã bị chặn, nên hãy đọc" >&2
+              echo "    log của chính lệnh tạo trước khi kết luận." >&2
+              echo "    Sửa: tạo project Pages bằng tay trên Cloudflare Dashboard." >&2
+              exit 1
+            fi
+          fi
 
       # `MUST NOT` quay lại `cloudflare/wrangler-action`. Action đó đặt
       # `CLOUDFLARE_API_TOKEN` vào `process.env` RỒI mới chạy `npm i wrangler@4`
