@@ -92,7 +92,7 @@ class WidgetLich : AppWidgetProvider() {
             val ngay = doc(kho.getString(KHOA_NGAY, null), khoaHomNay())
 
             if (ngay == null) {
-                giaoDien.setTextViewText(R.id.widget_ngay_duong, "–")
+                giaoDien.setTextViewText(R.id.widget_ngay_duong, "-")
                 giaoDien.setTextViewText(R.id.widget_thu, context.getString(R.string.widget_chua_co_du_lieu))
                 giaoDien.setTextViewText(R.id.widget_am_lich, context.getString(R.string.widget_mo_app))
                 giaoDien.setTextViewText(R.id.widget_can_chi, "")

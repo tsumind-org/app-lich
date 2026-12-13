@@ -296,6 +296,27 @@
 
 ## Sự cố trong lúc làm việc
 
+- 13/12/2026 (P3) - **Lượt CI đầu tiên trên GitHub đỏ ba chỗ**, cả ba đều là lỗi thật nằm im trong
+  repo từ các phiên trước, không cổng nào trên máy bắt được:
+  1. **`actions/setup-java` ghim SHA của `actions/setup-node`** (cùng chú thích `# v7.2.0`, mà
+     setup-java không có v7). Job Flutter chết ngay bước Set up job:
+     `Unable to resolve action ... unable to find version`. Sửa: ghim
+     `d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0`. Thêm cổng
+     **`scripts/check-action-pins.sh`** (hai nhánh đã thử âm) và đưa vào `standards.yml`.
+     Cổng đó lúc đầu **báo nhầm** `github/codeql-action@v4`: `v4` là **thẻ chú giải**, SHA của nó là
+     của đối tượng thẻ chứ không phải commit, nên `repos/.../commits/<sha>` trả 422. Đã sửa để hỏi
+     thêm `git/tags/<sha>`.
+  2. **`cargo-deny` đỏ ở nhóm `bans`**: hai bản `syn` (do `flutter_rust_bridge_macros 2.13.0` còn
+     ghim `syn 2.x` trong khi phần còn lại đã sang `syn 3.x`) và ba phụ thuộc `path` bị coi là
+     wildcard. Sửa `deny.toml`: `allow-wildcard-paths = true` (ba crate workspace đều
+     `publish = false`) và một `skip` có lý do cho `syn@2`. Kiểm tại chỗ bằng **đúng bản cargo-deny
+     0.22.3 mà CI ghim**, tải kèm đối chiếu checksum.
+  3. **Bộ quy ước đã lên `13.89.0`** trong khi bản sao của repo ở `13.79.0` - 23 tệp lệch. Chạy
+     `./scripts/sync-standards.sh`, sinh lại token Dart, sửa một en-dash trong `WidgetLich.kt`.
+  **Mẹo dùng lại được**: cổng chạy trên máy **không thay được lượt CI đầu tiên**. Repo nào chưa
+  từng chạy CI thật thì `MUST` coi mọi thứ liên quan runner (SHA action, phiên bản công cụ, phụ
+  thuộc chỉ có trên CI) là **chưa kiểm**, dù mọi cổng cục bộ đã xanh.
+
 - 13/12/2026 (P6) - **KVM mất quyền giữa phiên.** `systemd-logind` chuyển ACL của `/dev/kvm` sang
   `lightdm` khi phiên đồ hoạ của `tsudev` rời trạng thái `active` (màn hình khoá), nên giả lập
   không khởi động được nữa: `ProbeKVM: This user doesn't have permissions to use KVM`.

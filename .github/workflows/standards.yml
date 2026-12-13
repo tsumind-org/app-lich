@@ -48,6 +48,13 @@ jobs:
       # Bộ tài sản nhận diện bắt buộc của `BRAND_ASSETS.md` mục 12.1-12.2. Cổng
       # đọc thẳng phần đầu tệp nên bắt được cả `favicon.ico` là ảnh 256 đổi đuôi,
       # thứ mà bản kiểm mẫu chỉ dò tên tệp sẽ bỏ lọt.
+      # Ghim SHA sai nằm im trong repo tới tận lượt CI đầu tiên mới lộ. Cổng này
+      # trả lời trong vài giây (`--mang` dùng GITHUB_TOKEN sẵn có của lượt chạy).
+      - name: Action đều ghim SHA và SHA có thật
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/check-action-pins.sh --mang
+
       - name: Tài sản nhận diện đủ bộ và đúng cỡ
         run: python3 -I scripts/check-brand-assets.py
 

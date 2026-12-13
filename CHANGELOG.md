@@ -6,6 +6,10 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Sửa
 
+- Bản dựng CI của app không chạy được vì một GitHub Action bị ghim nhầm sang mã của action khác.
+- Cổng chuỗi cung ứng `cargo-deny` báo đỏ ở hai chỗ không phải lỗi thật: ba crate nội bộ của
+  workspace (không phát hành) bị coi là phụ thuộc thả nổi, và hai bản `syn` cùng tồn tại do một
+  phụ thuộc thượng nguồn còn ghim bản cũ.
 - Lời nhắc hiện sai: khi báo thức nổ, app lấy mốc **kế tiếp** thay vì mốc vừa đến hạn, nên người
   dùng sẽ đọc "rằm tháng 12" vào đúng hôm trước rằm tháng 11.
 - Widget hiện một ô trắng trơn trong bộ chọn widget, và mang tên app thay vì tên widget.
@@ -23,6 +27,9 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Thêm
 
+- Cổng chặn ghim sai GitHub Action (`scripts/check-action-pins.sh`): mọi action phải ghim bằng mã
+  commit 40 ký tự **và** mã đó phải có thật trong kho của chính action. Lỗi dạng này trước đây chỉ
+  lộ ra ở lượt chạy CI đầu tiên.
 - **Widget màn hình chính**: ô lịch hôm nay có ngày dương, ngày âm, can chi và tên ngày lễ, đổi
   theo nền sáng hoặc tối của máy. Bấm vào mở app. Widget không tự đoán ngày âm: hết quãng dữ liệu
   mà app ghi sẵn thì nó nhắc mở app một lần.

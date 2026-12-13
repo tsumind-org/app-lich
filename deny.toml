@@ -43,6 +43,19 @@ confidence-threshold = 0.93
 # Hai phiên bản của cùng một crate là dấu hiệu cây phụ thuộc đang trôi.
 multiple-versions = "deny"
 wildcards = "deny"
+# Ba crate của workspace phụ thuộc nhau bằng `path` và KHÔNG publish
+# (`publish = false` ở gốc), nên chúng không có số phiên bản để ghim. Đây là
+# đúng trường hợp mà cargo-deny để dành cờ này; nó KHÔNG nới lỏng gì cho crate
+# tải từ registry.
+allow-wildcard-paths = true
+# Ngoại lệ có lý do, `MUST` rà lại mỗi lần nâng `flutter_rust_bridge`:
+# `flutter_rust_bridge_macros 2.13.0` ghim `syn 2.x`, trong khi
+# `wasm-bindgen-macro-support`, `futures-macro` và `delegate-attr` đã sang
+# `syn 3.x`. Hai bản `syn` cùng tồn tại là do thượng nguồn, repo này không ép
+# được. Bỏ dòng này khi `flutter_rust_bridge` lên `syn 3`.
+skip = [
+    { crate = "syn@2", reason = "flutter_rust_bridge_macros 2.13.0 còn ghim syn 2.x" },
+]
 # Crate kéo theo mã C/C++ hoặc mạng thì phải có lý do ghi trong ADR trước khi
 # thêm: lõi là mã thuần, không I/O, không mạng (`docs/ARCHITECTURE.md` mục 4).
 deny = [
