@@ -19,6 +19,15 @@ analyzer:
     - lib/l10n/generated/**
     - build/**
     - android/**
+    # Bản CHÉP công cụ dựng của cargokit (bên thứ ba). Repo này `MUST NOT` sửa
+    # một tệp nào trong đó - nâng `flutter_rust_bridge` là chép đè cả thư mục,
+    # bản vá sẽ mất không ai thấy (xem phiếu `BG-TY4RK` mục 5). Phân tích nó
+    # vừa vô nghĩa vừa đỏ sai: `build_tool` có pubspec RIÊNG với `github`,
+    # `http`, `ed25519_edwards`, mà chỉ cargokit mới chạy `dart pub get` cho nó
+    # lúc dựng APK. Máy đã dựng APK thì có sẵn `.dart_tool` nên analyze xanh;
+    # runner CI chưa dựng thì đỏ 40 lỗi "Target of URI doesn't exist".
+    # Đo 13/12/2026, lượt CI đầu tiên.
+    - rust_builder/cargokit/**
 
 linter:
   rules:

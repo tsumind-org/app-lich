@@ -313,9 +313,17 @@
      0.22.3 mà CI ghim**, tải kèm đối chiếu checksum.
   3. **Bộ quy ước đã lên `13.89.0`** trong khi bản sao của repo ở `13.79.0` - 23 tệp lệch. Chạy
      `./scripts/sync-standards.sh`, sinh lại token Dart, sửa một en-dash trong `WidgetLich.kt`.
+  4. **`flutter analyze` đỏ 40 lỗi trong bản chép `cargokit`** - thư mục bên thứ ba mà repo
+     `MUST NOT` sửa. `build_tool/` của nó có pubspec RIÊNG (`github`, `http`, `ed25519_edwards`),
+     chỉ cargokit mới chạy `dart pub get` cho nó lúc dựng APK. Máy đã dựng APK nên có sẵn
+     `.dart_tool` ⇒ analyze xanh; runner CI chưa dựng ⇒ đỏ. Khắc phục: thêm
+     `rust_builder/cargokit/**` vào `exclude` của `analysis_options.yaml`. Kiểm chứng bằng cách
+     **giấu `.dart_tool` đi rồi chạy lại** - đúng điều kiện runner sạch.
   **Mẹo dùng lại được**: cổng chạy trên máy **không thay được lượt CI đầu tiên**. Repo nào chưa
   từng chạy CI thật thì `MUST` coi mọi thứ liên quan runner (SHA action, phiên bản công cụ, phụ
-  thuộc chỉ có trên CI) là **chưa kiểm**, dù mọi cổng cục bộ đã xanh.
+  thuộc chỉ có trên CI) là **chưa kiểm**, dù mọi cổng cục bộ đã xanh. Riêng với công cụ Dart/Node:
+  artifact cục bộ (`.dart_tool`, `node_modules`) làm cổng xanh giả - muốn kiểm thật thì giấu chúng
+  đi rồi chạy lại.
 
 - 13/12/2026 (P6) - **KVM mất quyền giữa phiên.** `systemd-logind` chuyển ACL của `/dev/kvm` sang
   `lightdm` khi phiên đồ hoạ của `tsudev` rời trạng thái `active` (màn hình khoá), nên giả lập
