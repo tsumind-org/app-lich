@@ -1,0 +1,17 @@
+{
+  "name": "@tsulich/trien-khai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Công cụ triển khai lich.tsumind.com lên Cloudflare Pages. Tách khỏi apps/web để 133 gói của wrangler không nằm trong cây dựng website.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26.15.0"
+  },
+  "scripts": {
+    "trien-khai": "wrangler pages deploy ../../apps/web/dist --project-name=lich-tsumind --branch=main"
+  },
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}

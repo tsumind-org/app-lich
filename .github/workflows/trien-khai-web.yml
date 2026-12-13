@@ -29,8 +29,143 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # ==========================================================================
+  # CỔNG 1: không triển khai mã chưa qua CI.
+  #
+  # Vì sao cần, dù `main` đã được ruleset bảo vệ: ruleset chỉ chặn lúc GỘP. Ba
+  # ngã vào workflow này không đi qua lúc gộp:
+  #
+  # - `schedule` hằng tháng dựng lại đỉnh `main` ở một thời điểm bất kỳ. Nếu một
+  #   lượt CI trên `main` đỏ sau khi gộp (phụ thuộc thượng nguồn đổi, action bị
+  #   rút, hai lượt gộp chen nhau), lượt schedule vẫn đẩy nguyên cây đó lên
+  #   production mà không ai nhìn - và đỏ im lặng là đúng kiểu hỏng khó thấy
+  #   nhất của một lượt chạy định kỳ.
+  # - `workflow_dispatch` chạy tay, không có lúc gộp nào cả.
+  # - `push` vào `main` thì CI và lượt deploy khởi động CÙNG LÚC, nên nếu không
+  #   chờ thì deploy gần như luôn về đích trước CI.
+  #
+  # Rà độc lập PR #7 nêu đúng rằng với riêng ngã `push`, ruleset
+  # (`strict_required_status_checks_policy: true`, 8 check bắt buộc, chỉ
+  # `squash`, `bypass_actors` rỗng) đã bảo đảm cây mã vào `main` là cây đã qua
+  # CI. Job này vì thế là lớp PHÒNG XA cho ngã đó, nhưng là lớp chặn DUY NHẤT
+  # cho hai ngã `schedule` và `workflow_dispatch`.
+  #
+  # `MUST NOT` hạ `strict_required_status_checks_policy` hay thêm
+  # `bypass_actors` vào ruleset `protect-default-branch`: mất chúng là mất lớp
+  # bảo đảm mà job này chỉ nhân đôi chứ không thay thế.
+  # ==========================================================================
+  cho-ci:
+    name: Chờ CI xanh trên đúng commit sắp triển khai
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    if: github.ref == 'refs/heads/main'
+
+    # Chỉ đọc check-run. Job này KHÔNG chạm secret nào và KHÔNG khai
+    # `environment`, nên nó chạy trước khi có bất kỳ bí mật nào trong môi trường.
+    permissions:
+      contents: read
+      checks: read
+
+    steps:
+      - name: Chờ và đối chiếu 8 check bắt buộc của ruleset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -o pipefail
+
+          # Tám tên này `MUST` khớp NGUYÊN VĂN `required_status_checks` của
+          # ruleset `protect-default-branch` (xem `.github/ruleset-main.json`).
+          # Sai một ký tự là cổng chờ mãi một check không bao giờ tới rồi hết
+          # giờ và đỏ: hỏng theo hướng đóng, nhưng vẫn là hỏng.
+          bat_buoc=(
+            "Rust - định dạng, lint, test"
+            "Dựng lõi cho WebAssembly"
+            "Website - kiểu, dựng, ngân sách"
+            "App Flutter - phân tích và test"
+            "Cổng kiểm quy ước"
+            "Quét secret toàn diễn biến"
+            "Chuỗi cung ứng (cargo-deny)"
+            "Phân tích Rust"
+          )
+
+          echo "Commit sắp triển khai: $SHA"
+          echo "Chờ ${#bat_buoc[@]} check bắt buộc."
+
+          han=$(( $(date +%s) + 35 * 60 ))
+          nhip=20
+
+          while :; do
+            rc=0
+            ds=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${SHA}/check-runs?per_page=100" \
+                   --jq '.check_runs | map(.name + "\t" + .status + "\t" + (.conclusion // "")) | join("\n")') || rc=$?
+
+            if [ "$rc" -ne 0 ]; then
+              # `MUST NOT` coi lỗi API là "chưa có check nào" rồi đi tiếp như thể
+              # đã xanh. Chỉ chờ lại; hết giờ thì đỏ.
+              echo "LƯU Ý: không đọc được bảng check-run (gh thoát $rc), thử lại sau ${nhip}s." >&2
+              if [ "$(date +%s)" -ge "$han" ]; then
+                echo "ĐỎ: hết giờ mà vẫn không đọc được bảng check-run." >&2
+                exit 1
+              fi
+              sleep "$nhip"
+              continue
+            fi
+
+            thieu=()
+            dang_chay=()
+            da_do=()
+
+            for ten in "${bat_buoc[@]}"; do
+              # Lấy dòng MỚI NHẤT theo tên, giống hệt cách ruleset xét: một check
+              # đỏ đã chạy lại xanh `MUST NOT` bị tính là đỏ.
+              dong=$(printf '%s\n' "$ds" | awk -F'\t' -v t="$ten" 'NF >= 2 && $1 == t' | tail -1)
+
+              if [ -z "$dong" ]; then
+                thieu+=("$ten")
+                continue
+              fi
+
+              trang_thai=$(printf '%s' "$dong" | cut -f2)
+              ket_luan=$(printf '%s' "$dong" | cut -f3)
+
+              if [ "$trang_thai" != "completed" ]; then
+                dang_chay+=("$ten")
+              elif [ "$ket_luan" != "success" ] && [ "$ket_luan" != "neutral" ] && [ "$ket_luan" != "skipped" ]; then
+                da_do+=("$ten ($ket_luan)")
+              fi
+            done
+
+            if [ "${#da_do[@]}" -gt 0 ]; then
+              echo "ĐỎ: CI không xanh trên commit này, KHÔNG triển khai." >&2
+              printf '    đỏ: %s\n' "${da_do[@]}" >&2
+              exit 1
+            fi
+
+            if [ "${#thieu[@]}" -eq 0 ] && [ "${#dang_chay[@]}" -eq 0 ]; then
+              echo "ĐẠT: cả ${#bat_buoc[@]} check bắt buộc đều xanh trên $SHA."
+              exit 0
+            fi
+
+            if [ "$(date +%s)" -ge "$han" ]; then
+              echo "ĐỎ: hết giờ chờ CI." >&2
+              if [ "${#thieu[@]}" -gt 0 ]; then
+                printf '    chưa thấy: %s\n' "${thieu[@]}" >&2
+              fi
+              if [ "${#dang_chay[@]}" -gt 0 ]; then
+                printf '    đang chạy: %s\n' "${dang_chay[@]}" >&2
+              fi
+              exit 1
+            fi
+
+            echo "  còn ${#thieu[@]} chưa thấy, ${#dang_chay[@]} đang chạy; chờ ${nhip}s."
+            sleep "$nhip"
+          done
+
   trien-khai:
     name: Dựng và triển khai lich.tsumind.com
+    needs: cho-ci
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -146,7 +281,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          # HAI lockfile: cây dựng website, và gói công cụ triển khai.
+          cache-dependency-path: |
+            apps/web/package-lock.json
+            tools/trien-khai/package-lock.json
 
       # Vì sao không dùng Cloudflare Pages build: bản dựng cần Rust (lõi lịch đi
       # vào trang qua WebAssembly), mà môi trường build của Pages không có Rust.
@@ -172,6 +310,22 @@ jobs:
       - name: Cổng ngân sách và CSP
         working-directory: apps/web
         run: npm run check:budget
+
+      # Wrangler cài ở ĐÂY, từ gói RIÊNG `tools/trien-khai`, không phải từ
+      # `apps/web`. Lý do là số đo: wrangler kéo theo **133 gói**, và khi nó còn
+      # là devDependency của `apps/web` thì mọi lượt `npm ci` để DỰNG website đều
+      # cài cả 133 gói đó - trên máy lập trình viên, trong job CI chỉ kiểm kiểu
+      # và ngân sách, và trong mọi lượt dựng không hề triển khai gì. Đo
+      # 13/12/2026 trên cùng một lockfile: 474 gói trước khi tách, 341 sau khi
+      # tách, 133 nằm ở `tools/trien-khai`. Không một byte nào trong 133 gói đó
+      # đi vào trang web, nhưng script `postinstall` của chúng vẫn chạy trong mọi
+      # lượt dựng. Rà độc lập nêu điểm này; chi tiết ở `tools/trien-khai/README.md`.
+      #
+      # Vẫn chạy TRƯỚC bước nào mang secret, và điều bảo đảm chuyện đó là `env:`
+      # khai ở phạm vi bước - xem chú thích ở bước `npm ci` của website.
+      - name: Cài công cụ triển khai (wrangler, gói riêng)
+        working-directory: tools/trien-khai
+        run: npm ci
 
       # Lần chạy đầu trên một tài khoản chưa có project sẽ đỏ với
       # `The Pages project "lich-tsumind" does not exist` (đo 13/12/2026). Bước
@@ -199,7 +353,7 @@ jobs:
       #    trong một phiên Claude Code - ở đó nó chạy.
       #    `--force` KHÔNG hiện trong `--help` vì nó khai `hidden: true`, nhưng
       #    cờ vẫn phân giải qua yargs và nhánh uỷ nhiệm có tôn trọng nó
-      #    (`if (options.force) ... forcedOutOut`) - rà độc lập lượt hai của
+      #    (`if (options.force) ... forcedOptOut`) - rà độc lập lượt hai của
       #    PR #7 đọc thẳng bundle gói đã ghim để xác nhận. Nó NGĂN, còn phép
       #    kiểm lại chỉ PHÁT HIỆN sau khi một tài nguyên Workers đã sinh ra; giữ
       #    cả hai vì phép kiểm lại còn bắt được cả những ca hỏng khác.
@@ -208,7 +362,7 @@ jobs:
       # không có tuỳ chọn gắn tên miền, nên project tự tạo chỉ phát hành lên
       # `lich-tsumind.pages.dev`. Gắn `lich.tsumind.com` vẫn là việc làm tay một lần.
       - name: Bảo đảm project Pages tồn tại
-        working-directory: apps/web
+        working-directory: tools/trien-khai
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -303,11 +457,90 @@ jobs:
       # `apps/web/package-lock.json`, đã cài ở bước trên khi chưa có secret nào;
       # token chỉ xuất hiện ở `env:` của ĐÚNG bước này, không phải của cả job.
       - name: Triển khai lên Cloudflare Pages
-        working-directory: apps/web
+        working-directory: tools/trien-khai
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          npx --no-install wrangler pages deploy dist \
+          npx --no-install wrangler pages deploy ../../apps/web/dist \
             --project-name=lich-tsumind \
             --branch=main
+
+      # Gắn `lich.tsumind.com` vào project Pages. Bước này chạy lại được nhiều
+      # lần: đã gắn rồi thì không làm gì.
+      #
+      # Vì sao cần một bước riêng, không gộp vào bước tạo project: wrangler
+      # 4.173.1 KHÔNG có lệnh `pages domain` nào cả (đã tra `wrangler pages
+      # --help` 13/12/2026 - chỉ có dev, functions, project, deployment, deploy,
+      # secret, download). Và `pages project create` không có tuỳ chọn gắn tên
+      # miền. Nên đường duy nhất là gọi thẳng API.
+      #
+      # Lượt triển khai đầu tiên thành công (13/12/2026) lên đúng
+      # `lich-tsumind.pages.dev`, còn `lich.tsumind.com` thì KHÔNG phân giải -
+      # chưa ai gắn. Rà độc lập PR #7 đã cảnh báo trước đúng chuyện này.
+      #
+      # Về quyền: `POST .../pages/projects/<p>/domains` chỉ cần *Account* →
+      # `Cloudflare Pages: Edit`, đúng phạm vi token đang có. Bản ghi DNS thì
+      # Cloudflare tự tạo khi zone nằm CÙNG tài khoản. Nếu không cùng tài khoản,
+      # hoặc token thiếu quyền, bước này in ra ĐÚNG bản ghi cần tạo tay thay vì
+      # đỏ mơ hồ - `MUST NOT` để người đọc phải đoán.
+      - name: Gắn tên miền lich.tsumind.com
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TEN_MIEN: lich.tsumind.com
+          PROJECT: lich-tsumind
+        run: |
+          set -o pipefail
+
+          api="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${PROJECT}/domains"
+
+          # `--fail-with-body` để mã thoát khác 0 khi HTTP lỗi mà VẪN in được
+          # thân lỗi của Cloudflare; `-sS` để im phần tiến độ nhưng giữ lỗi mạng.
+          goi() {
+            curl -sS --fail-with-body --max-time 30 \
+              -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              -H "Content-Type: application/json" "$@"
+          }
+
+          rc=0
+          ds=$(goi "$api") || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "ĐỎ: không đọc được danh sách tên miền của project (curl thoát $rc)." >&2
+            echo "    Thân trả lời ở trên. Nếu là 'Authentication error' thì token" >&2
+            echo "    thiếu 'Cloudflare Pages: Edit'." >&2
+            exit 1
+          fi
+
+          da_gan=$(printf '%s' "$ds" | jq -r --arg d "$TEN_MIEN" '.result // [] | map(select(.name == $d)) | length')
+
+          if [ "$da_gan" != "0" ]; then
+            echo "Tên miền $TEN_MIEN đã gắn, không gắn lại."
+          else
+            echo "Chưa gắn $TEN_MIEN, gắn bây giờ."
+            rc=0
+            kq=$(goi -X POST "$api" --data "$(jq -nc --arg d "$TEN_MIEN" '{name: $d}')") || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              echo "ĐỎ: không gắn được tên miền (curl thoát $rc). Thân trả lời ở trên." >&2
+              exit 1
+            fi
+            printf '%s' "$kq" | jq -r '"  đã nhận: " + (.result.name // "?") + " (trạng thái " + (.result.status // "?") + ")"'
+          fi
+
+          # Trạng thái `active` nghĩa là Cloudflare đã thấy DNS trỏ đúng. Lần gắn
+          # đầu thường là `pending` vài chục giây, nên KHÔNG đỏ vì `pending` -
+          # chỉ nói rõ việc còn lại.
+          tt=$(goi "$api" | jq -r --arg d "$TEN_MIEN" '.result // [] | map(select(.name == $d)) | .[0].status // "khong-thay"')
+          echo "Trạng thái hiện tại của $TEN_MIEN: $tt"
+
+          if [ "$tt" != "active" ]; then
+            echo "LƯU Ý: tên miền chưa ở trạng thái 'active'." >&2
+            echo "    Nếu sau vài phút vẫn vậy thì zone tsumind.com KHÔNG nằm cùng tài" >&2
+            echo "    khoản Cloudflare này, nên bản ghi DNS phải tạo tay MỘT lần:" >&2
+            echo "        loại   : CNAME" >&2
+            echo "        tên    : lich" >&2
+            echo "        trỏ tới: ${PROJECT}.pages.dev" >&2
+            echo "        proxy  : BẬT (đám mây cam)" >&2
+            echo "    Bước này không đỏ vì chuyện đó: bản triển khai vẫn lên sóng ở" >&2
+            echo "    ${PROJECT}.pages.dev, chỉ là chưa có tên miền riêng." >&2
+          fi
