@@ -1,0 +1,78 @@
+name: Triển khai website
+
+# Triển khai `lich.tsumind.com` lên Cloudflare Pages.
+#
+# Ba cách kích hoạt, mỗi cách một lý do:
+#
+# - `push` vào `main`: đường chuẩn của ADR-0003 mục 4.1 - production deploy chạy
+#   trong CI khi gộp `main`, không ai deploy từ máy.
+# - `schedule` hằng tháng: lịch tháng được **dựng sẵn thành HTML tĩnh** lúc build
+#   (`docs/ARCHITECTURE.md` mục 10.1). Không dựng lại thì người tắt JavaScript
+#   sẽ thấy tháng cũ. Chạy ngày 1 hằng tháng.
+# - `workflow_dispatch`: chạy tay khi cần bản mới ngay, và là đường thoát lúc
+#   Actions của GitHub có sự cố (`GIT_WORKFLOW.md` mục 4.6).
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 00:10 UTC ngày 1 hằng tháng = 07:10 giờ Việt Nam.
+    - cron: '10 0 1 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# Hai lượt deploy chồng nhau thì lượt sau thắng, nhưng không huỷ lượt đang chạy
+# dở: huỷ giữa chừng có thể để lại bản triển khai nửa vời.
+concurrency:
+  group: trien-khai-web
+  cancel-in-progress: false
+
+jobs:
+  trien-khai:
+    name: Dựng và triển khai lich.tsumind.com
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    # Secret nằm ở Environment `production` của CHÍNH repo này, không phải org
+    # secret dùng chung (ADR-0003 mục 4.1).
+    environment:
+      name: production
+      url: https://lich.tsumind.com
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Node theo .nvmrc
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      # Vì sao không dùng Cloudflare Pages build: bản dựng cần Rust (lõi lịch đi
+      # vào trang qua WebAssembly), mà môi trường build của Pages không có Rust.
+      - name: Bộ công cụ Rust (lõi đi vào website qua WebAssembly)
+        run: rustup show
+
+      - name: Cài phụ thuộc
+        working-directory: apps/web
+        run: npm ci
+
+      # `prebuild` dựng lõi sang WebAssembly và sinh dữ liệu tháng dựng sẵn.
+      - name: Dựng website
+        working-directory: apps/web
+        run: npm run build
+
+      # Cổng chạy TRƯỚC khi đẩy lên: một bản dựng vượt ngân sách hoặc có mã nội
+      # dòng sẽ hỏng im lặng dưới CSP của production. Thà đỏ ở đây.
+      - name: Cổng ngân sách và CSP
+        working-directory: apps/web
+        run: npm run check:budget
+
+      - name: Triển khai lên Cloudflare Pages
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy apps/web/dist --project-name=lich-tsumind --branch=main

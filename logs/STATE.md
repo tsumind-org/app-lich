@@ -8,6 +8,8 @@
 - [x] ~~**P6**~~ - **xong 13/12/2026**: widget màn hình chính và nhắc việc tại chỗ.
 - [x] ~~**P7**~~ - **xong 12/12/2026**: phần website làm trong P4c, phần còn lại (icon app Android,
       phông tự lưu trữ, ảnh hồ sơ Google Play) làm ngay sau đó.
+- [ ] **Hai secret của Environment `production`** để workflow triển khai chạy được - xem mục 👤
+      điểm 6. Workflow `.github/workflows/trien-khai-web.yml` đã sẵn, chỉ chờ secret.
 - [ ] **Xoá lớp bản sắc tạm** trong `apps/web/src/styles/global.css` ngay khi phiếu `HD-TZ3MC` xong
       ở repo bộ quy ước (lúc đó `.standards/tokens/products.css` đã có `data-product="tsulich"`).
 
@@ -31,7 +33,11 @@
    của `/dev/kvm` sang `lightdm` nên giả lập không khởi động được nữa. `/etc/group` đã có
    `kvm:x:993:tsudev`; đăng nhập lại một lần là nhận nhóm đó vĩnh viễn, khỏi phụ thuộc ACL.
    Việc đang chờ nó: nhìn một thông báo nhắc việc nổ thật (phiếu `BG-U3PQW` mục 2).
-5. **Khoá ký phát hành** (nhóm D-06, ngoài phạm vi agent) - chặn toàn bộ **P9**.
+5. **Khoá ký phát hành** (nhóm D-06, ngoài phạm vi agent) - chặn phần đóng gói app của **P9**.
+6. **Hai secret Cloudflare** trong Environment `production` của repo:
+   `CLOUDFLARE_API_TOKEN` (phạm vi nhỏ nhất: *Account* → `Cloudflare Pages: Edit`) và
+   `CLOUDFLARE_ACCOUNT_ID`. Đặt ở **Environment secret của repo**, không phải org secret
+   (ADR-0003 mục 4.1). Có hai thứ này là `lich.tsumind.com` lên được.
 
 ## Đang thực hiện
 
