@@ -50,6 +50,45 @@ thay đổi đi theo bộ quy ước chung đã sao vào [`.standards/`](.standa
   âm mà bạn cho là đúng, và nguồn đối chiếu (ảnh chụp lịch in nếu có). Dạng báo
   này cho phép dựng ngay một test tái hiện.
 
+## English
+
+Contributions and bug reports in English are welcome; only the project's own documents, commit
+messages and code comments are written in Vietnamese (identifiers in code are English).
+
+**Before opening a pull request**
+
+1. Read [`AGENTS.md`](AGENTS.md). Section B.5 lists the Vietnamese lunar calendar traps you MUST
+   know before touching `crates/tsulich-core`.
+2. Read [`.standards/docs/GIT_WORKFLOW.md`](.standards/docs/GIT_WORKFLOW.md) for branch names,
+   commit format (Conventional Commits) and pull request size.
+3. Run all four gates locally; all four MUST pass:
+
+   ```bash
+   cargo fmt --all --check
+   cargo clippy --workspace --all-targets -- -D warnings
+   cargo test --workspace
+   ./scripts/check-standards.sh
+   ```
+
+**Acceptance requirements.** A change is merged only when: every behaviour change comes with a test
+in the same pull request and every bug fix with a regression test; `cargo fmt --all --check`,
+`cargo clippy -D warnings`, `cargo test --workspace` (debug and release) and
+`./scripts/check-standards.sh` all pass; `flutter analyze --fatal-infos` and `flutter test` pass for
+app changes; `npm run typecheck` and `npm run check:budget` pass for website changes; every CI check
+is green; and one maintainer other than the last pusher approves it. The default branch accepts no
+direct pushes.
+
+**Changes to the calendar core** MUST re-run the full 1900-2100 reference data set
+(`cargo test --workspace` and `cargo test --release --workspace`). You MUST NOT regenerate the
+tables in `crates/tsulich-core/tests/doi-chieu/` to make a test pass: those tables come from an
+independently implemented algorithm, so a red test means one of the two sides is wrong and the job
+is to find out which. One wrong day means a user misses Tết.
+
+**Reporting bugs.** Security issues go through [`SECURITY.md`](SECURITY.md) and MUST NOT be filed as
+public issues. For a wrong calendar date, state the Gregorian date, the lunar date the app shows,
+the lunar date you believe is correct, and your reference source (a photo of a printed calendar
+helps). That shape of report can be turned into a reproducing test immediately.
+
 ## Giấy phép
 
 Mã của bạn gửi vào đây được phát hành dưới [giấy phép MIT](LICENSE) như phần còn

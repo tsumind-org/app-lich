@@ -1,33 +1,55 @@
-# Chính sách bảo mật - hệ sinh thái TsuMIND
+# Chính sách bảo mật - TsuLich
 
-> Áp dụng cho repo này và MỌI repo trong hệ sinh thái TsuMIND (https://tsumind.com).
-> Yêu cầu kỹ thuật chi tiết: [`docs/SECURITY_BASELINE.md`](docs/SECURITY_BASELINE.md).
+> Chính sách của **repo này** (`tsumind-org/app-lich`, sản phẩm TsuLich).
+> Chính sách chung của hệ sinh thái TsuMIND: [`.standards/SECURITY.md`](.standards/SECURITY.md).
+> Yêu cầu kỹ thuật chi tiết: [`.standards/docs/SECURITY_BASELINE.md`](.standards/docs/SECURITY_BASELINE.md).
+> Mô hình đe doạ của chính sản phẩm: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md).
 
 ## 1. Phạm vi
 
-Repo `tsumind-standards` chứa quy ước, tài liệu chuẩn, design token và script đồng
-bộ. Repo **không chứa** secret, dữ liệu cá nhân, hay mã nguồn sản phẩm. Nếu bạn
-tìm thấy bất kỳ secret nào trong repo này, đó là **sự cố**: báo ngay theo mục 3.
+Repo chứa **mã nguồn sản phẩm** TsuLich: lõi lịch Rust (`crates/`), app Android Flutter
+(`apps/mobile/`), website `lich.tsumind.com` (`apps/web/`), tài sản nhận diện và kịch bản dựng.
+
+Repo **không chứa** secret, khoá ký, hay dữ liệu cá nhân. Token triển khai production nằm trong
+GitHub Environment `production`, không nằm trong repo và không nằm trên máy của ai
+([ADR-0003](.standards/docs/adr/0003-pham-vi-token-theo-tai-khoan-nhom-quyen.md) mục 4.1). Nếu bạn tìm thấy bất kỳ secret nào trong repo này, kể
+cả trong lịch sử git, đó là **sự cố**: báo ngay theo mục 3.
+
+Đặc điểm đáng biết khi đánh giá rủi ro, cả ba đều kiểm được trong mã:
+
+- App **không có tài khoản, không gọi mạng, không telemetry, không báo lỗi qua mạng**. Đường mạng
+  được phép khai ở [`network-egress.json`](network-egress.json) và có cổng CI kiểm.
+- Mọi phép tính lịch chạy **trong thiết bị**; dữ liệu không rời máy người dùng.
+- App xin đúng **hai** quyền Android (hiện thông báo, chạy lại sau khi khởi động máy), có cổng CI
+  chặn quyền thừa.
 
 ## 2. Phiên bản được hỗ trợ
 
-| Phiên bản bộ quy ước | Trạng thái | Nhận cập nhật bảo mật |
+| Phiên bản TsuLich | Trạng thái | Nhận cập nhật bảo mật |
 | --- | --- | --- |
-| `13.x` (bản mới nhất trên `main`) | Đang dùng | Có |
-| `< 13` | Ngừng hỗ trợ | Không - đồng bộ bản mới nhất theo [`docs/SYNC.md`](docs/SYNC.md) |
+| `main` (chưa phát hành) | Đang phát triển | Có - vá thẳng trên `main` |
+| Bản phát hành | Chưa có bản nào | - |
+
+Khi có bản phát hành đầu tiên, chỉ **bản mới nhất** nhận cập nhật bảo mật. Người dùng app Android
+nhận bản vá qua kênh phát hành (Google Play hoặc trang Releases của repo này).
 
 ## 3. Báo cáo lỗ hổng
 
 **KHÔNG mở Issue công khai cho lỗ hổng bảo mật.**
 
-1. Ưu tiên: dùng **GitHub Private Vulnerability Reporting** tại tab `Security` ->
-   `Report a vulnerability` của repo liên quan. Kênh này riêng tư và miễn phí.
-2. Nếu không dùng được kênh trên: gửi thư tới địa chỉ liên hệ công bố tại
-   https://tsumind.com, tiêu đề bắt đầu bằng `[SECURITY]`.
+1. Ưu tiên: **GitHub Private Vulnerability Reporting** tại
+   https://github.com/tsumind-org/app-lich/security/advisories/new - kênh riêng tư, miễn phí, đã
+   bật cho repo này.
+2. Nếu không dùng được kênh trên: gửi thư tới địa chỉ liên hệ công bố tại https://tsumind.com,
+   tiêu đề bắt đầu bằng `[SECURITY] app-lich`.
 
-Trong báo cáo xin ghi rõ: thành phần bị ảnh hưởng, phiên bản, bước tái hiện, tác
-động đánh giá được, và (nếu có) bản vá đề xuất. **Không đính kèm secret thật** -
-hãy che bớt (redact) trước khi gửi.
+Trong báo cáo xin ghi rõ: thành phần bị ảnh hưởng (lõi, app, hay website), phiên bản hoặc mã
+commit, bước tái hiện, tác động đánh giá được, và (nếu có) bản vá đề xuất. **Không đính kèm secret
+thật** - hãy che bớt trước khi gửi.
+
+**Sai ngày âm không phải lỗ hổng bảo mật.** Một ngày hiển thị sai là lỗi chức năng nghiêm trọng
+nhưng công khai được: mở Issue thường theo [`CONTRIBUTING.md`](CONTRIBUTING.md) mục "Báo lỗi", kèm
+ngày dương, ngày âm app hiện, ngày âm bạn cho là đúng và nguồn đối chiếu.
 
 ## 4. Cam kết phản hồi
 
@@ -43,53 +65,64 @@ hãy che bớt (redact) trước khi gửi.
 
 Dùng **CVSS v3.1**. Quy đổi:
 
-| Mức | Điểm CVSS | Ví dụ |
+| Mức | Điểm CVSS | Ví dụ áp vào dự án này |
 | --- | --- | --- |
-| Nghiêm trọng | 9.0 - 10.0 | Thực thi mã từ xa, rò rỉ secret của hệ thống |
-| Cao | 7.0 - 8.9 | Vượt quyền, SQL injection, XSS lưu trữ |
-| Trung bình | 4.0 - 6.9 | XSS phản xạ, CSRF, rò rỉ thông tin có giới hạn |
-| Thấp | 0.1 - 3.9 | Thiếu header bảo mật, lộ phiên bản thành phần |
+| Nghiêm trọng | 9.0 - 10.0 | Thực thi mã trên thiết bị người dùng qua lõi lịch; rò rỉ token triển khai |
+| Cao | 7.0 - 8.9 | Vượt quyền trong chuỗi phát hành; XSS lưu trữ trên `lich.tsumind.com` |
+| Trung bình | 4.0 - 6.9 | XSS phản xạ; lỗi bộ nhớ chỉ kích hoạt được bằng đầu vào người dùng tự nhập |
+| Thấp | 0.1 - 3.9 | Thiếu header bảo mật; lộ phiên bản thành phần |
 
 ## 6. Phạm vi được thử nghiệm
 
-**Được phép**: đọc mã nguồn, phân tích tĩnh, thử nghiệm trên bản sao cục bộ của
-chính bạn.
+**Được phép**: đọc mã nguồn, phân tích tĩnh, dựng và chạy bản sao cục bộ của chính bạn, thử nghiệm
+trên thiết bị của chính bạn.
 
-**Không được phép**: tấn công từ chối dịch vụ, gửi thư rác, tấn công kỹ nghệ xã
-hội nhân sự TsuMIND, thử nghiệm trên hệ thống đang phục vụ người dùng thật, truy
-cập hay làm rò rỉ dữ liệu của người khác.
+**Không được phép**: tấn công từ chối dịch vụ nhằm `lich.tsumind.com`, gửi thư rác, tấn công kỹ
+nghệ xã hội nhân sự TsuMIND, truy cập hay làm rò rỉ dữ liệu của người khác.
 
 ## 7. Sự cố lộ secret
 
-Một secret đã bị commit = **secret đã lộ**, kể cả khi commit bị xóa ngay sau đó.
-Quy trình xử lý bắt buộc theo đúng thứ tự tại
-[`docs/SECURITY_BASELINE.md`](docs/SECURITY_BASELINE.md) mục 9. Tóm tắt:
+Một secret đã bị commit = **secret đã lộ**, kể cả khi commit bị xoá ngay sau đó. Quy trình bắt buộc
+theo đúng thứ tự tại [`.standards/docs/SECURITY_BASELINE.md`](.standards/docs/SECURITY_BASELINE.md)
+mục 9. Tóm tắt:
 
-1. **Thu hồi/đổi khóa ngay** ở nhà cung cấp. Đây là bước đầu tiên, không phải
-   bước xóa lịch sử git.
-2. Rà soát nhật ký truy cập xem khóa đã bị dùng chưa.
-3. Xóa khỏi lịch sử git (`git filter-repo`), buộc mọi bản sao clone lại.
-4. Ghi sự cố vào `logs/STATE.md` của repo đó và báo cáo theo mục 3.
+1. **Thu hồi hoặc xoay khoá ngay** ở nhà cung cấp. Đây là bước đầu tiên, không phải bước xoá lịch
+   sử git.
+2. Rà nhật ký truy cập xem khoá đã bị dùng chưa.
+3. Xoá khỏi lịch sử git (`git filter-repo`), buộc mọi bản sao clone lại.
+4. Ghi sự cố vào [`logs/STATE.md`](logs/STATE.md) và báo cáo theo mục 3.
 
 ## 8. Công cụ bảo mật đang bật cho repo này
 
 | Công cụ | Vai trò | Chi phí |
 | --- | --- | --- |
 | GitHub Secret Scanning + Push Protection | Chặn secret ngay khi push | 0 đồng (repo Public) |
-| GitHub Dependabot | Cảnh báo và vá phụ thuộc | 0 đồng |
-| GitHub CodeQL | Phân tích tĩnh tìm lỗ hổng | 0 đồng (repo Public) |
-| gitleaks | Quét secret ở diễn biến PR và lịch sử | 0 đồng (mã nguồn mở) |
-| `scripts/check-standards.sh` | Cổng kiểm quy ước chạy cục bộ và trên CI | 0 đồng |
+| GitHub Private Vulnerability Reporting | Kênh báo lỗ hổng riêng tư | 0 đồng |
+| GitHub Dependabot | Cảnh báo và vá phụ thuộc (Cargo, npm, pub, GitHub Actions) | 0 đồng |
+| GitHub CodeQL | Phân tích tĩnh Rust và GitHub Actions | 0 đồng (repo Public) |
+| OpenSSF Scorecard | Chấm điểm thực hành bảo mật hằng tuần, công khai | 0 đồng |
+| gitleaks | Quét secret ở diễn biến PR và toàn bộ lịch sử | 0 đồng (mã nguồn mở) |
+| cargo-deny | Giấy phép, cảnh báo RUSTSEC và chuỗi cung ứng Rust | 0 đồng |
+| `scripts/check-standards.sh` + 7 cổng riêng của repo | Cổng kiểm chạy cục bộ và trên CI | 0 đồng |
 
 ## English summary
 
-- **Scope**: this repository holds conventions, documents, design tokens and sync/gate scripts; it contains no secrets,
-  personal data or product code. Only the latest `13.x` release receives security fixes.
-- **Reporting a vulnerability**: do NOT open a public issue. Use GitHub private vulnerability reporting:
-  https://github.com/tsumind-org/tsumind-standards/security/advisories/new (or the contact address on https://tsumind.com,
-  subject starting with `[SECURITY]`). Include the affected component, version, reproduction steps and impact; redact
-  any real secret.
-- **Response**: acknowledgement within 72 hours, initial assessment within 7 days, fix within 14 days (critical/high)
-  or 60 days (medium/low); disclosure is coordinated with the reporter.
-- **Tools enabled**: secret scanning with push protection, Dependabot, CodeQL, gitleaks, OpenSSF Scorecard and the
-  `scripts/check-standards.sh` gate (including shellcheck) on every pull request.
+- **Scope**: this repository holds the product source of TsuLich (a Vietnamese lunisolar calendar):
+  a Rust calendar core, an Android Flutter app and the `lich.tsumind.com` website. It contains no
+  secrets, signing keys or personal data; the production deployment token lives only in the GitHub
+  `production` environment. The app has no accounts, makes no network calls, sends no telemetry and
+  keeps every calculation on the device.
+- **Supported versions**: there is no release yet; security fixes land on `main`. Once released,
+  only the latest release receives security fixes.
+- **Reporting a vulnerability**: do NOT open a public issue. Use GitHub private vulnerability
+  reporting at https://github.com/tsumind-org/app-lich/security/advisories/new, or the contact
+  address published on https://tsumind.com with a subject starting with `[SECURITY] app-lich`.
+  Include the affected component, version or commit, reproduction steps and impact, and redact any
+  real secret. Reports in English or Vietnamese are both welcome.
+- **A wrong lunar date is not a security vulnerability**: it is a serious functional bug, but it is
+  safe to discuss in public. Open a normal issue as described in CONTRIBUTING.md.
+- **Response**: acknowledgement within 72 hours, initial assessment within 7 days, fix within 14
+  days (critical/high) or 60 days (medium/low); disclosure is coordinated with the reporter.
+- **Tools enabled**: secret scanning with push protection, private vulnerability reporting,
+  Dependabot, CodeQL, OpenSSF Scorecard, gitleaks, cargo-deny and the `scripts/check-standards.sh`
+  gate, all running on every pull request.
