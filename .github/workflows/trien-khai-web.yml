@@ -153,8 +153,11 @@ jobs:
       - name: Bộ công cụ Rust (lõi đi vào website qua WebAssembly)
         run: rustup show
 
-      # `npm ci` theo ĐÚNG `package-lock.json`, và chạy ở đây - TRƯỚC khi có
-      # bất kỳ secret nào trong môi trường. Xem chú thích ở bước triển khai.
+      # `npm ci` theo ĐÚNG `package-lock.json`. Bước này KHÔNG có secret nào
+      # trong môi trường, và điều bảo đảm chuyện đó là `env:` khai ở PHẠM VI
+      # BƯỚC, không phải thứ tự các bước - bước kiểm dạng secret nay đứng trước
+      # nó. `MUST NOT` hiểu ngược rồi yên tâm xáo lại thứ tự: thứ cần giữ là
+      # KHÔNG BAO GIỜ khai `env:` secret ở cấp job. Xem chú thích bước triển khai.
       - name: Cài phụ thuộc
         working-directory: apps/web
         run: npm ci
@@ -187,16 +190,19 @@ jobs:
       #    có `pipefail`; trong `if A | jq ...` trạng thái thoát lấy của lệnh
       #    cuối ống, nên `wrangler ... list` chết vì mạng hay vì thiếu quyền đọc
       #    đều biến thành "không tìm thấy" rồi đi thẳng vào nhánh TẠO.
-      # 3. Tạo xong thì KIỂM LẠI, đỏ nếu vẫn không thấy. Wrangler 4.173.1 gọi
-      #    `maybeDelegatePagesToWorkers(...)` ngay trong handler này: khi
-      #    `detectAgent().isAgent` đúng, nó tạo một **Workers** project thay vì
-      #    Pages project và vẫn thoát 0. Bảng nhận diện không có mục nào cho
-      #    `GITHUB_ACTIONS` nên trên runner nhánh đó không chạy, NHƯNG hai dòng
-      #    lệnh này hay được chép vào runbook rồi chạy tay từ trong một phiên
-      #    Claude Code - ở đó nó chạy, và bước deploy sẽ đỏ ở tận cuối mà không
-      #    ai hiểu vì sao. Phép kiểm lại bắt ca đó ngay tại chỗ, và nó không dựa
-      #    vào cờ nào cả: `pages project create` của bản này KHÔNG có `--force`
-      #    (đã tra `--help` và bundle 13/12/2026), đừng thêm vào.
+      # 3. `--force` khi tạo, CỘNG kiểm lại sau khi tạo - hai tầng, giữ cả hai.
+      #    Wrangler 4.173.1 gọi `maybeDelegatePagesToWorkers(...)` ngay trong
+      #    handler này: khi `detectAgent().isAgent` đúng, nó tạo một **Workers**
+      #    project thay vì Pages project và vẫn thoát 0. Bảng nhận diện không có
+      #    mục nào cho `GITHUB_ACTIONS` nên trên runner nhánh đó không chạy,
+      #    NHƯNG hai dòng lệnh này hay được chép vào runbook rồi chạy tay từ
+      #    trong một phiên Claude Code - ở đó nó chạy.
+      #    `--force` KHÔNG hiện trong `--help` vì nó khai `hidden: true`, nhưng
+      #    cờ vẫn phân giải qua yargs và nhánh uỷ nhiệm có tôn trọng nó
+      #    (`if (options.force) ... forcedOutOut`) - rà độc lập lượt hai của
+      #    PR #7 đọc thẳng bundle gói đã ghim để xác nhận. Nó NGĂN, còn phép
+      #    kiểm lại chỉ PHÁT HIỆN sau khi một tài nguyên Workers đã sinh ra; giữ
+      #    cả hai vì phép kiểm lại còn bắt được cả những ca hỏng khác.
       #
       # `MUST NOT` hứa bước này dựng lại trọn hạ tầng: `pages project create`
       # không có tuỳ chọn gắn tên miền, nên project tự tạo chỉ phát hành lên
@@ -220,17 +226,40 @@ jobs:
           # giết cả bước TRƯỚC KHI dòng `rc=$?` kịp chạy. Chỉ khi lệnh nằm trong
           # một danh sách `||` thì `set -e` mới nhường quyền xử lý lại cho mình.
           co_project() {
-            local ds rc=0
+            local ds rc=0 jqrc=0
             ds=$(npx --no-install wrangler pages project list --json) || rc=$?
             if [ "$rc" -ne 0 ]; then
               echo "ĐỎ: không liệt kê được project Pages (wrangler thoát $rc)." >&2
-              echo "    Có thể mạng trục trặc, API Cloudflare 5xx, hoặc token thiếu" >&2
-              echo "    quyền ĐỌC Pages. MUST NOT coi đây là 'chưa có project' rồi đi" >&2
-              echo "    tạo - dừng lượt chạy để người thật nhìn." >&2
+              echo "    Có thể mạng trục trặc, API Cloudflare 5xx, token thiếu quyền" >&2
+              echo "    ĐỌC Pages, hoặc wrangler không có trong node_modules của bước" >&2
+              echo "    trước. MUST NOT coi đây là 'chưa có project' rồi đi tạo -" >&2
+              echo "    dừng lượt chạy để người thật nhìn." >&2
               return 2
             fi
+
+            # `jq -e` có BA nhóm mã thoát, không phải hai: 0 là tìm thấy, 1 là
+            # kết quả false/null (tức không có project), còn 4 (stdin rỗng), 5
+            # (không phải JSON, hoặc null, hoặc object thay vì mảng) và 127
+            # (thiếu jq) đều là "KHÔNG TRẢ LỜI ĐƯỢC". Gộp nhóm sau vào nhánh
+            # "không có" là lại đi tạo project dựa trên một phép kiểm không có
+            # câu trả lời - đúng loại lỗi bản vá này sinh ra để diệt, chỉ dời từ
+            # mã thoát của wrangler sang mã thoát của jq. Rà độc lập lượt hai của
+            # PR #7 đo được điều đó bằng cách gỡ jq khỏi PATH.
             printf '%s' "$ds" \
-              | jq -e '[.[] | select(."Project Name" == "lich-tsumind")] | length > 0' >/dev/null
+              | jq -e '[.[] | select(."Project Name" == "lich-tsumind")] | length > 0' >/dev/null \
+              || jqrc=$?
+
+            case "$jqrc" in
+              0) return 0 ;;
+              1) return 1 ;;
+              *)
+                echo "ĐỎ: không đọc được danh sách project (jq thoát $jqrc)." >&2
+                echo "    127 là thiếu chính jq trên runner; 4 là wrangler in ra chuỗi" >&2
+                echo "    rỗng; 5 là thứ nhận được không phải mảng JSON." >&2
+                echo "    MUST NOT coi đây là 'chưa có project' rồi đi tạo." >&2
+                return 2
+                ;;
+            esac
           }
 
           tt=0
@@ -242,7 +271,8 @@ jobs:
           else
             echo "Chưa có project 'lich-tsumind', tạo mới."
             npx --no-install wrangler pages project create lich-tsumind \
-              --production-branch=main
+              --production-branch=main \
+              --force
 
             tt=0
             co_project || tt=$?
@@ -252,11 +282,12 @@ jobs:
               echo "ĐẠT: project Pages 'lich-tsumind' đã tồn tại sau khi tạo."
             else
               echo "ĐỎ: chạy xong 'pages project create' mà vẫn không thấy project" >&2
-              echo "    Pages 'lich-tsumind'. Gần như chắc chắn wrangler đã uỷ nhiệm" >&2
-              echo "    sang Workers (maybeDelegatePagesToWorkers) vì môi trường bị" >&2
-              echo "    nhận là agent." >&2
-              echo "    Sửa: tạo project Pages bằng tay trên Cloudflare Dashboard, hoặc" >&2
-              echo "    chạy lại lệnh ở một môi trường không bị nhận diện là agent." >&2
+              echo "    Pages 'lich-tsumind'." >&2
+              echo "    Nghi trước hết: wrangler uỷ nhiệm sang Workers" >&2
+              echo "    (maybeDelegatePagesToWorkers) vì môi trường bị nhận là agent -" >&2
+              echo "    nhưng CÓ '--force' ở trên thì đường đó đã bị chặn, nên hãy đọc" >&2
+              echo "    log của chính lệnh tạo trước khi kết luận." >&2
+              echo "    Sửa: tạo project Pages bằng tay trên Cloudflare Dashboard." >&2
               exit 1
             fi
           fi
