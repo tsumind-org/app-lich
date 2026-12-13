@@ -165,6 +165,24 @@ jobs:
           [ "$loi" -eq 0 ] || exit 1
           echo "ĐẠT: hai secret đúng dạng (không in giá trị)."
 
+      # Lần chạy đầu trên một tài khoản chưa có project sẽ đỏ với
+      # `The Pages project "lich-tsumind" does not exist` (đo 13/12/2026). Bước
+      # này làm nó tự khỏi, và chạy được nhiều lần: có project rồi thì không
+      # làm gì. Nhờ vậy dựng lại hạ tầng từ con số không không cần thao tác tay.
+      - name: Bảo đảm project Pages tồn tại
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if npx --no-install wrangler pages project list | grep -qw 'lich-tsumind'; then
+            echo "Project 'lich-tsumind' đã có, không tạo lại."
+          else
+            echo "Chưa có project 'lich-tsumind', tạo mới."
+            npx --no-install wrangler pages project create lich-tsumind \
+              --production-branch=main
+          fi
+
       - name: Triển khai lên Cloudflare Pages
         working-directory: apps/web
         env:
