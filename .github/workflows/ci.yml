@@ -130,7 +130,7 @@ jobs:
       # thì runner tải lại toàn bộ plugin Gradle mỗi lượt và dễ bị Maven Central
       # trả 429, lộ ra thành lỗi khó hiểu về `dev.flutter.flutter-plugin-loader`.
       - name: JDK 21 (Temurin) + cache Gradle
-        uses: actions/setup-java@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'

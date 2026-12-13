@@ -512,8 +512,10 @@ sc = d.get("install_scope")
 may_tinh = bool(set(d.get("platforms") or []) & {"windows", "linux", "macos"}) if isinstance(d.get("platforms"), list) else False
 if sc is None:
     loi.append('thiếu "install_scope" ("per-user" cho máy tính, "sandbox" cho Android/iOS/Web - INSTALL_LOCATIONS.md mục 1)')
-elif sc not in ("per-user", "sandbox"):
-    loi.append(f'"install_scope" = {sc!r} - chỉ nhận "per-user" hoặc "sandbox" (cài theo máy bị cấm, INSTALL_LOCATIONS.md mục 1)')
+elif sc not in ("per-user", "sandbox", "per-machine"):
+    loi.append(f'"install_scope" = {sc!r} - chỉ nhận "per-user", "sandbox", hoặc "per-machine" kèm admin_required (INSTALL_LOCATIONS.md mục 1, 1A)')
+elif sc == "per-machine" and not (isinstance(d.get("admin_required"), dict) and isinstance(d["admin_required"].get("reason"), str) and d["admin_required"]["reason"].strip() and isinstance(d["admin_required"].get("manifest"), str) and d["admin_required"]["manifest"].strip()):
+    loi.append('"install_scope" = "per-machine" phải kèm "admin_required": {"reason", "manifest"} (INSTALL_LOCATIONS.md mục 1A; check-install-update.sh kiểm sâu)')
 elif sc == "sandbox" and may_tinh:
     loi.append('"install_scope" = "sandbox" nhưng "platforms" có máy tính - phải "per-user"')
 su = d.get("silent_update")
@@ -1038,6 +1040,14 @@ if [[ $IS_CENTRAL == 1 ]]; then
     fi
   else
     warn "thiếu python3 - bỏ qua kiểm thử hook"
+  fi
+
+  if [[ -f scripts/sao-luu/test-sao-luu-github.sh ]]; then
+    if bash scripts/sao-luu/test-sao-luu-github.sh >/dev/null 2>&1; then
+      pass "sao-luu-github.sh: mirror lớp 1 không prune, giữ commit bị đè, lỗi một repo không dừng lượt, không thông tin xác thực trong config - mọi ca đạt (ADR-0034 3.5)"
+    else
+      fail "sao-luu-github.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-sao-luu-github.sh"
+    fi
   fi
 
   echo
