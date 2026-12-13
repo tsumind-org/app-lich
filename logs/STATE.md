@@ -11,9 +11,17 @@
 - [ ] **Xoá lớp bản sắc tạm** trong `apps/web/src/styles/global.css` ngay khi phiếu `HD-TZ3MC` xong
       ở repo bộ quy ước (lúc đó `.standards/tokens/products.css` đã có `data-product="tsulich"`).
 
+> **Phiên sau đọc `logs/handover/20261213_BG-U5HTN_lo-trinh-con-lai-p8-p11-va-token.md` trước.**
+> Phiếu đó là bản đồ đường đi còn lại (P8 → P11), kèm **bảng token cần cấp** và thứ tự phụ thuộc.
+
 👤 **Chờ chủ dự án** (không chặn việc đang làm):
 1. Phiếu `BG-TM4VX` mục 2.1 - tạo repo GitHub, đẩy `main`, bật giám sát, áp ruleset; chọn hướng cho
    điểm chặn ADR-0011 (khuyên dùng hướng 1: cấp token cho tài khoản `tsumind-tsudev`).
+   **Cập nhật 13/12/2026**: token `gh` của máy **đã sống lại** - `gh api user` trả
+   `nguyentrangtinhsu`, scope `gist, read:org, repo, workflow`, vai trò `admin` trong `tsumind-org`,
+   org cho member tạo repo. Tức là **token đã đủ** để chạy cả bốn bước; chỉ còn hai thứ cần người:
+   một câu xác nhận "công khai lần đầu" (`AGENT_PROTOCOL.md` 6.5 điểm 2) và việc chọn hướng cho
+   ADR-0011. Chi tiết và bảng token đầy đủ: phiếu `BG-U5HTN` mục 3.
 2. ~~Phiếu `BG-TW5JK` mục 2~~ - **xong 11/12/2026**: giấy phép Android SDK đã nhận
    (`flutter doctor` báo Android toolchain ✓) và tài khoản đã vào nhóm `kvm`.
 3. **Máy thật để kiểm `arm64-v8a`.** Giả lập x86_64 đã chạy được, nhưng chưa chứng minh hai nhánh
