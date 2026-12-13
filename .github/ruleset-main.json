@@ -1,0 +1,44 @@
+{
+  "name": "protect-default-branch",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "include": ["~DEFAULT_BRANCH"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": true,
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["squash"]
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          { "context": "Rust - định dạng, lint, test" },
+          { "context": "Dựng lõi cho WebAssembly" },
+          { "context": "Website - kiểu, dựng, ngân sách" },
+          { "context": "App Flutter - phân tích và test" },
+          { "context": "Cổng kiểm quy ước" },
+          { "context": "Quét secret toàn diễn biến" },
+          { "context": "Chuỗi cung ứng (cargo-deny)" },
+          { "context": "Phân tích Rust" }
+        ]
+      }
+    }
+  ]
+}
