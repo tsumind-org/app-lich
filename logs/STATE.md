@@ -325,6 +325,17 @@
 
 ## Sự cố trong lúc làm việc
 
+- 13/12/2026 (P9) - **Lượt triển khai đầu tiên đỏ ở bước gọi Cloudflare**:
+  `Invalid request headers [code: 6003] - Invalid format for Authorization header [code: 6111]`.
+  Lỗi này đến từ **giá trị secret**, không phải từ quyền của token: chuỗi có ký tự mà header
+  `Authorization` không nhận, gần như luôn là xuống dòng hoặc dấu cách dính theo lúc dán.
+  Khó chịu ở chỗ nó chỉ lộ ra **sau khi đã dựng xong cả trang**, tốn trọn một lượt chạy.
+  Khắc phục: thêm bước **kiểm dạng secret** chạy trước khi gọi Cloudflare, trả lời trong một giây,
+  `MUST NOT` in giá trị - chỉ đo độ dài và dò ký tự trắng.
+  **Bẫy khi viết phép kiểm đó**: `grep` **không** bắt được xuống dòng ở cuối chuỗi vì nó coi đó là
+  dấu kết thúc dòng. Phải so độ dài trước và sau `tr -d '[:space:]'`. Và khi thử âm, `$(...)` tự
+  cắt xuống dòng cuối nên không tái hiện được ca đó - phải gán thẳng bằng `$'...\n'`.
+
 - 13/12/2026 (P9) - **Rà độc lập bắt được lỗ hổng thật trong workflow triển khai.** PR #6 thuộc làn
   C (ADR-0020) nên `duyet-pr.py` đòi subagent opus rà độc lập; subagent kết luận **CÓ VẤN ĐỀ**, hai
   điểm, cả hai đều đúng:

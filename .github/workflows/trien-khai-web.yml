@@ -105,6 +105,66 @@ jobs:
       # Cách hiện tại: wrangler là devDependency GHIM CHÍNH XÁC trong
       # `apps/web/package-lock.json`, đã cài ở bước trên khi chưa có secret nào;
       # token chỉ xuất hiện ở `env:` của ĐÚNG bước này, không phải của cả job.
+      # Lượt deploy đầu tiên (13/12/2026) đỏ với `Invalid format for
+      # Authorization header [code: 6111]` - lỗi nói GIÁ TRỊ token có ký tự lạ
+      # (thường là xuống dòng hoặc khoảng trắng dính theo lúc dán), không phải
+      # sai quyền. Thông báo đó đến từ máy chủ Cloudflare sau khi đã dựng xong
+      # cả trang, nên tốn một lượt chạy đầy đủ mới biết.
+      #
+      # Bước này trả lời trong một giây và `MUST NOT` in giá trị secret ra log:
+      # chỉ đo độ dài và dò ký tự trắng.
+      - name: Kiểm dạng secret trước khi gọi Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          loi=0
+
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "ĐỎ: CLOUDFLARE_API_TOKEN rỗng hoặc chưa đặt trong Environment production." >&2
+            loi=1
+          else
+            # So độ dài TRƯỚC và SAU khi xoá mọi ký tự trắng. `grep` không bắt
+            # được xuống dòng cuối chuỗi vì nó coi đó là dấu kết thúc dòng, mà
+            # xuống dòng dính theo lúc dán lại đúng là nguyên nhân hay gặp nhất
+            # (đo bằng thử âm 13/12/2026).
+            dai=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | wc -c)
+            dai_sach=$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '[:space:]' | wc -c)
+            if [ "$dai" -ne "$dai_sach" ]; then
+              echo "ĐỎ: CLOUDFLARE_API_TOKEN có ký tự trắng (dấu cách, tab hoặc xuống dòng)." >&2
+              echo "    Độ dài $dai ký tự, bỏ ký tự trắng còn $dai_sach." >&2
+              echo "    Sửa: dán lại secret, bôi đen ĐÚNG chuỗi token, không kèm dòng mới." >&2
+              loi=1
+            elif printf '%s' "$CLOUDFLARE_API_TOKEN" | LC_ALL=C grep -q '[^A-Za-z0-9_.~-]'; then
+              echo "ĐỎ: CLOUDFLARE_API_TOKEN chứa ký tự không hợp lệ cho một API token." >&2
+              echo "    Có thể bạn dán nhầm Global API Key, ID của token, hay cả chữ Bearer." >&2
+              loi=1
+            elif [ "$dai" -lt 30 ]; then
+              echo "ĐỎ: CLOUDFLARE_API_TOKEN chỉ dài $dai ký tự, quá ngắn cho một API token." >&2
+              echo "    Có thể bạn dán nhầm tên token thay vì giá trị token." >&2
+              loi=1
+            fi
+          fi
+
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ĐỎ: CLOUDFLARE_ACCOUNT_ID rỗng hoặc chưa đặt." >&2
+            loi=1
+          else
+            dai_id=$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | wc -c)
+            dai_id_sach=$(printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | tr -d '[:space:]' | wc -c)
+            if [ "$dai_id" -ne "$dai_id_sach" ]; then
+              echo "ĐỎ: CLOUDFLARE_ACCOUNT_ID có ký tự trắng - dán lại, đừng kèm dòng mới." >&2
+              loi=1
+            elif ! printf '%s' "$CLOUDFLARE_ACCOUNT_ID" | LC_ALL=C grep -qE '^[0-9a-f]{32}$'; then
+              echo "ĐỎ: CLOUDFLARE_ACCOUNT_ID không đúng dạng 32 ký tự hex (đang $dai_id ký tự)." >&2
+              echo "    Lấy ở trang chủ Cloudflare Dashboard, cột phải, mục Account ID." >&2
+              loi=1
+            fi
+          fi
+
+          [ "$loi" -eq 0 ] || exit 1
+          echo "ĐẠT: hai secret đúng dạng (không in giá trị)."
+
       - name: Triển khai lên Cloudflare Pages
         working-directory: apps/web
         env:
