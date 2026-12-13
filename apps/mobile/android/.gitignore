@@ -1,7 +1,15 @@
-gradle-wrapper.jar
+# LỆCH CÓ CHỦ ĐÍCH so với mẫu Flutter: repo này COMMIT bộ wrapper Gradle.
+# Mẫu Flutter loại nó vì giả định ai cũng dựng bằng `flutter build`. Nhưng CI
+# chạy thẳng `./gradlew :app:testDebugUnitTest` cho test đơn vị Kotlin, và
+# `flutter build apk` cũng gọi `./gradlew` - không có wrapper thì runner đứng
+# với `./gradlew: No such file or directory` (đo 13/12/2026).
+# `gradle-wrapper.jar` là bản CHÍNH THỨC của Gradle 9.5.0, checksum khớp
+# `gradle-9.5.0-wrapper.jar.sha256` mà Gradle công bố; cổng
+# `scripts/check-gradle-wrapper.sh` canh chỗ này.
+#   gradle-wrapper.jar   <- CỐ Ý không loại
+#   /gradlew             <- CỐ Ý không loại
 /.gradle
 /captures/
-/gradlew
 /gradlew.bat
 /local.properties
 GeneratedPluginRegistrant.java

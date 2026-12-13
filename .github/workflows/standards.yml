@@ -55,6 +55,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/check-action-pins.sh --mang
 
+      # Repo commit gradle-wrapper.jar (lệch có chủ đích so với mẫu Flutter).
+      # Một .jar trong repo công khai là mã chạy được mà không ai đọc bằng mắt,
+      # nên checksum của nó `MUST` khớp bản Gradle công bố.
+      - name: Wrapper Gradle đúng bản chính thức
+        run: ./scripts/check-gradle-wrapper.sh
+
       - name: Tài sản nhận diện đủ bộ và đúng cỡ
         run: python3 -I scripts/check-brand-assets.py
 

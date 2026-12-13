@@ -319,6 +319,16 @@
      `.dart_tool` ⇒ analyze xanh; runner CI chưa dựng ⇒ đỏ. Khắc phục: thêm
      `rust_builder/cargokit/**` vào `exclude` của `analysis_options.yaml`. Kiểm chứng bằng cách
      **giấu `.dart_tool` đi rồi chạy lại** - đúng điều kiện runner sạch.
+  5. **`./gradlew: No such file or directory`** ở bước test Kotlin. Mẫu Flutter để `gradlew` và
+     `gradle-wrapper.jar` trong `.gitignore` (giả định ai cũng dựng bằng `flutter build`), nên hai
+     tệp đó chưa bao giờ lên repo - mà `flutter build apk` cũng gọi `./gradlew`, tức cổng APK của
+     CI cũng sẽ chết ở đây. Khắc phục: **commit bộ wrapper**, nhưng không commit jar có sẵn: jar
+     mẫu Flutter ship (`16caeaf6…`) **không khớp** checksum Gradle 9.5.0 công bố (`497c8c2a…`).
+     Đã lấy bản chính thức từ kho Gradle tại nhãn `v9.5.0`, đối chiếu khớp, thêm
+     `distributionSha256Sum` vào `gradle-wrapper.properties`, và thêm cổng
+     **`scripts/check-gradle-wrapper.sh`** (ba nhánh đã thử âm). `.gitignore` gốc cũng phải sửa:
+     miễn trừ cũ `!gradle/wrapper/gradle-wrapper.jar` neo ở gốc repo nên không khớp đường dẫn trong
+     `apps/mobile/` - đổi thành `!**/gradle/wrapper/gradle-wrapper.jar`.
   **Mẹo dùng lại được**: cổng chạy trên máy **không thay được lượt CI đầu tiên**. Repo nào chưa
   từng chạy CI thật thì `MUST` coi mọi thứ liên quan runner (SHA action, phiên bản công cụ, phụ
   thuộc chỉ có trên CI) là **chưa kiểm**, dù mọi cổng cục bộ đã xanh. Riêng với công cụ Dart/Node:
