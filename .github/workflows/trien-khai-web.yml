@@ -1,0 +1,116 @@
+name: Triển khai website
+
+# Triển khai `lich.tsumind.com` lên Cloudflare Pages.
+#
+# Ba cách kích hoạt, mỗi cách một lý do:
+#
+# - `push` vào `main`: đường chuẩn của ADR-0003 mục 4.1 - production deploy chạy
+#   trong CI khi gộp `main`, không ai deploy từ máy.
+# - `schedule` hằng tháng: lịch tháng được **dựng sẵn thành HTML tĩnh** lúc build
+#   (`docs/ARCHITECTURE.md` mục 10.1). Không dựng lại thì người tắt JavaScript
+#   sẽ thấy tháng cũ. Chạy ngày 1 hằng tháng.
+# - `workflow_dispatch`: chạy tay khi cần bản mới ngay, và là đường thoát lúc
+#   Actions của GitHub có sự cố (`GIT_WORKFLOW.md` mục 4.6).
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 00:10 UTC ngày 1 hằng tháng = 07:10 giờ Việt Nam.
+    - cron: '10 0 1 * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# Hai lượt deploy chồng nhau thì lượt sau thắng, nhưng không huỷ lượt đang chạy
+# dở: huỷ giữa chừng có thể để lại bản triển khai nửa vời.
+concurrency:
+  group: trien-khai-web
+  cancel-in-progress: false
+
+jobs:
+  trien-khai:
+    name: Dựng và triển khai lich.tsumind.com
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    # Chốt nhánh. `workflow_dispatch` chạy được từ nhánh bất kỳ bởi người có
+    # quyền write; không có dòng này thì một lượt chạy tay từ nhánh tuỳ ý sẽ đọc
+    # được hai secret của Environment `production` và đẩy nội dung nhánh đó lên
+    # `lich.tsumind.com`.
+    #
+    # ĐỌC KỸ THỨ TỰ MẠNH YẾU, đừng hiểu ngược: dòng `if` này là lớp **phòng xa**,
+    # KHÔNG phải lớp chặn chính. `workflow_dispatch` thi hành bản workflow của
+    # chính nhánh được chọn, nên người chỉ có quyền `write` đẩy một nhánh thường
+    # đã xoá dòng này (nhánh thường không được bảo vệ, không cần PR, không cần ai
+    # duyệt) rồi bấm chạy tay từ nhánh đó - dòng `if` biến mất cùng lúc.
+    #
+    # Lớp chặn THẬT nằm phía máy chủ: `deployment_branch_policy` của Environment
+    # `production` đặt `protected_branches: true`, nên GitHub không cấp secret cho
+    # lượt chạy từ nhánh không được bảo vệ, bất kể workflow viết gì. Đã xác minh
+    # 13/12/2026: `gh api repos/tsumind-org/app-lich/environments/production` trả
+    # `deployment_branch_policy.protected_branches = true`.
+    # `MUST NOT` gỡ ô đó trên web; mất nó là mất lớp chặn duy nhất có hiệu lực.
+    if: github.ref == 'refs/heads/main'
+
+    # Secret nằm ở Environment `production` của CHÍNH repo này, không phải org
+    # secret dùng chung (ADR-0003 mục 4.1).
+    environment:
+      name: production
+      url: https://lich.tsumind.com
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Không để `GITHUB_TOKEN` nằm lại trong `.git/config` suốt các bước
+          # dựng. Scorecard chấm điểm mục này, và job này không push gì cả.
+          persist-credentials: false
+
+      - name: Node theo .nvmrc
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      # Vì sao không dùng Cloudflare Pages build: bản dựng cần Rust (lõi lịch đi
+      # vào trang qua WebAssembly), mà môi trường build của Pages không có Rust.
+      - name: Bộ công cụ Rust (lõi đi vào website qua WebAssembly)
+        run: rustup show
+
+      # `npm ci` theo ĐÚNG `package-lock.json`, và chạy ở đây - TRƯỚC khi có
+      # bất kỳ secret nào trong môi trường. Xem chú thích ở bước triển khai.
+      - name: Cài phụ thuộc
+        working-directory: apps/web
+        run: npm ci
+
+      # `prebuild` dựng lõi sang WebAssembly và sinh dữ liệu tháng dựng sẵn.
+      - name: Dựng website
+        working-directory: apps/web
+        run: npm run build
+
+      # Cổng chạy TRƯỚC khi đẩy lên: một bản dựng vượt ngân sách hoặc có mã nội
+      # dòng sẽ hỏng im lặng dưới CSP của production. Thà đỏ ở đây.
+      - name: Cổng ngân sách và CSP
+        working-directory: apps/web
+        run: npm run check:budget
+
+      # `MUST NOT` quay lại `cloudflare/wrangler-action`. Action đó đặt
+      # `CLOUDFLARE_API_TOKEN` vào `process.env` RỒI mới chạy `npm i wrangler@4`
+      # (không ghim, không `--ignore-scripts`), nên mọi script `postinstall` của
+      # wrangler và toàn bộ phụ thuộc bắc cầu của nó chạy với token production
+      # đọc được trong môi trường - ngay trong chuỗi phát hành. Rà độc lập của
+      # PR #6 đo được điều này trên chính bundle của SHA đã ghim.
+      #
+      # Cách hiện tại: wrangler là devDependency GHIM CHÍNH XÁC trong
+      # `apps/web/package-lock.json`, đã cài ở bước trên khi chưa có secret nào;
+      # token chỉ xuất hiện ở `env:` của ĐÚNG bước này, không phải của cả job.
+      - name: Triển khai lên Cloudflare Pages
+        working-directory: apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --no-install wrangler pages deploy dist \
+            --project-name=lich-tsumind \
+            --branch=main

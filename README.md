@@ -2,6 +2,10 @@
 
 > Lịch Việt âm dương xem được khi không có mạng - thuộc hệ sinh thái TsuMIND.
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/tsumind-org/app-lich/badge)](https://scorecard.dev/viewer/?uri=github.com/tsumind-org/app-lich)
+[![CI](https://github.com/tsumind-org/app-lich/actions/workflows/ci.yml/badge.svg)](https://github.com/tsumind-org/app-lich/actions/workflows/ci.yml)
+[![Giấy phép: MIT](https://img.shields.io/badge/Gi%E1%BA%A5y%20ph%C3%A9p-MIT-blue.svg)](LICENSE)
+
 ## Giới thiệu
 
 **TsuLich** (tên đầy đủ: *Lịch Việt âm dương*) cho xem ngày, tháng, năm theo cả lịch dương và lịch

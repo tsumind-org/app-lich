@@ -50,6 +50,20 @@ P1, P2 và P5 **không** phụ thuộc điểm chặn này; làm được ngay.
 
 ## Kế hoạch huy hiệu (ADR-0012)
 
+> Khuôn bảng theo `CERTIFICATION.md` mục 3.
+
+| Mã | Huy hiệu | Trạng thái | Hồ sơ | Hạn | Người làm |
+| --- | --- | --- | --- | --- | --- |
+| C1 | OpenSSF Best Practices | **đang soạn** - repo đã công khai 13/12/2026 nên mọi bằng chứng đã có URL; hồ sơ soạn ở phiên sau | `docs/certification/openssf-best-practices.md` | trước P9 | agent soạn + điền, 👤 đăng nhập |
+| C2 | OpenSSF Scorecard | **đã bật** 13/12/2026 - `.github/workflows/scorecard.yml`, chạy hằng tuần, công khai điểm qua OIDC | tab Security + scorecard.dev | đích >= 7 | agent |
+| C3 | Chữ ký + chứng thực bản phát hành | chưa - chờ khoá ký (nhóm D-06, 👤) | - | P9 | 👤 tạo khoá, agent dựng CI |
+| C8 | Google Play - Data safety, IARC | **đã soạn** - từng trường có nguồn trong repo | `docs/store/google-play.md` | P10 | agent soạn, 👤 nộp |
+| C9 | Search Console + Bing (Domain `tsumind.com`) | chưa - chờ `lich.tsumind.com` triển khai | `apps/web/public/robots.txt` | khi website lên | phiên điều phối + agent |
+| C10 | Nhãn hiệu | không áp dụng: có phí (nguyên tắc chi phí 0) | - | - | - |
+| C11 | Quyền tác giả | không áp dụng: có phí (nguyên tắc chi phí 0) | - | - | - |
+
+Bảng cũ (giữ để đối chiếu khi nào đủ điều kiện):
+
 | Huy hiệu / chứng nhận | Khi nào đủ điều kiện | Phase |
 | --- | --- | --- |
 | OpenSSF Best Practices (passing) | Sau P3: có CI, test, `SECURITY.md`, giấy phép | P3 |

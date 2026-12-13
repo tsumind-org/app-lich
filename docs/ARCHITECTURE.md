@@ -490,7 +490,8 @@ chuỗi băm SHA-256 từng tệp và một ghi chú trung thực rằng dòng b
 1. **Video giới thiệu 30-90 giây** (`PRODUCT_POLICY.md` mục 5). Chưa làm được: máy không có `ffmpeg`
    nên không xuất được bản WebM cạnh MP4, và video `MUST` tự lưu trữ trên R2 hoặc GitHub Release -
    cả hai đều cần repo GitHub đã có (phiếu `BG-TM4VX`). Để P9 cùng bước triển khai.
-2. **Đo LCP và CLS thật** bằng Lighthouse sau khi triển khai (P9).
+2. **Đo LCP và CLS thật** bằng Lighthouse sau khi triển khai (P9). Workflow triển khai đã có; chỉ
+   còn chờ secret.
 3. **CI dựng lại website hằng tháng** để tháng dựng sẵn không cũ - thêm `schedule` vào workflow
    triển khai khi làm P9. Chưa thêm bây giờ vì chưa có bước triển khai, dựng lại mà không triển khai
    thì không tới được người dùng.

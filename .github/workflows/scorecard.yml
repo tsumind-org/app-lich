@@ -1,0 +1,72 @@
+name: Scorecard
+
+# OpenSSF Scorecard - huy hiệu C2 của `CERTIFICATION.md` mục 2, đích >= 7.
+#
+# Scorecard chấm điểm thực hành bảo mật chuỗi cung ứng từ CHÍNH repo này: nhánh
+# có được bảo vệ không, action có ghim SHA không, có quét mã không, có
+# `SECURITY.md` không... Nó chỉ chạy với repo **công khai**, nên workflow này
+# mới thêm được từ 13/12/2026 khi repo lên GitHub.
+#
+# Kết quả đẩy vào tab Security dạng SARIF; điểm công khai ở
+# https://scorecard.dev/viewer/?uri=github.com/tsumind-org/app-lich
+on:
+  branch_protection_rule:
+  schedule:
+    # 02:20 UTC thứ hai hằng tuần = 09:20 giờ Việt Nam.
+    - cron: '20 2 * * 1'
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+# Mặc định chỉ đọc; từng quyền ghi khai ngay tại job cần nó
+# (`SECURITY_BASELINE.md` mục 4.3, và chính Scorecard chấm điểm mục này).
+permissions: read-all
+
+jobs:
+  analysis:
+    name: Chấm điểm chuỗi cung ứng
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Chốt nhánh cho nhất quán với workflow triển khai. Job này không chạm secret
+    # nào, nên hậu quả tối đa của một lượt chạy tay từ nhánh lạ chỉ là đẩy một tệp
+    # SARIF tuỳ ý vào tab Security - nhỏ, nhưng không có lý do để mở.
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      # Đẩy kết quả SARIF vào tab Security.
+      security-events: write
+      # Scorecard đọc nhật ký lượt chạy để chấm tiêu chí CI-Tests.
+      actions: read
+      contents: read
+      # Phát hành điểm công khai qua OIDC, không cần token dài hạn nào.
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Chạy Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: scorecard.sarif
+          results_format: sarif
+          # Công khai điểm để gắn huy hiệu vào README (ADR-0012). Không dùng
+          # token riêng: `publish_results` đi qua OIDC của chính lượt chạy.
+          publish_results: true
+
+      # Giữ tệp SARIF 5 ngày để đối chiếu khi điểm tụt mà không rõ vì sao.
+      - name: Lưu kết quả
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard-sarif
+          path: scorecard.sarif
+          retention-days: 5
+
+      # Ghim vào COMMIT của `v4.39.6`, không phải đối tượng thẻ của nhãn `v4`.
+      # `v4` là nhãn DI ĐỘNG: upstream `tag -f v4` là đối tượng thẻ cũ thành rác
+      # và có thể bị thu hồi, lượt chạy sẽ đỏ không rõ nguyên nhân. Nội dung thì
+      # bất biến ở cả hai dạng, nên đây là bẫy vận hành chứ không phải lỗ hổng.
+      - name: Đẩy vào tab Security
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: scorecard.sarif
