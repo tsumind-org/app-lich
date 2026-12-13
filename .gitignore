@@ -119,9 +119,14 @@ x86/
 *.pyo
 *.class
 *.jar
-# Wrapper Gradle `MUST` được commit (xem apps/mobile/android/.gitignore). Mẫu
-# cũ neo ở gốc repo nên KHÔNG khớp `apps/mobile/android/gradle/wrapper/...`;
-# `**/` cho nó khớp ở mọi cấp - đây là hình trạng monorepo (AGENTS.md B.1).
+# Dòng chuẩn của bộ quy ước; cổng `check-standards.sh` mục 2 đòi ĐÚNG NGUYÊN VĂN
+# dòng này. Nó neo ở gốc repo nên chỉ khớp `<gốc>/gradle/wrapper/...`.
+!gradle/wrapper/gradle-wrapper.jar
+# Repo này là monorepo (hình trạng B, AGENTS.md mục B.1): wrapper nằm ở
+# `apps/mobile/android/gradle/wrapper/`, dòng trên KHÔNG với tới. `**/` cho nó
+# khớp mọi cấp. Giữ CẢ HAI dòng: bỏ dòng trên là cổng quy ước đỏ, bỏ dòng này
+# là jar không vào được repo và CI đứng ở `./gradlew: No such file or directory`.
+# Đã gửi phiếu `XD-U6WQK` báo bộ quy ước rằng mẫu chuẩn hụt với hình trạng B.
 !**/gradle/wrapper/gradle-wrapper.jar
 *.war
 

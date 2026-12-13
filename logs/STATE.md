@@ -328,7 +328,9 @@
      `distributionSha256Sum` vào `gradle-wrapper.properties`, và thêm cổng
      **`scripts/check-gradle-wrapper.sh`** (ba nhánh đã thử âm). `.gitignore` gốc cũng phải sửa:
      miễn trừ cũ `!gradle/wrapper/gradle-wrapper.jar` neo ở gốc repo nên không khớp đường dẫn trong
-     `apps/mobile/` - đổi thành `!**/gradle/wrapper/gradle-wrapper.jar`.
+     `apps/mobile/` - nhưng cổng quy ước mục 2 lại đòi **đúng nguyên văn** dòng cũ, nên phải giữ
+     **cả hai** dòng. Đã gửi phiếu `XD-U6WQK` đề nghị bộ quy ước đổi dòng chuẩn sang dạng `**/`
+     (khớp cả hình trạng A lẫn B), kèm hai cổng đáng đưa lên dùng chung.
   **Mẹo dùng lại được**: cổng chạy trên máy **không thay được lượt CI đầu tiên**. Repo nào chưa
   từng chạy CI thật thì `MUST` coi mọi thứ liên quan runner (SHA action, phiên bản công cụ, phụ
   thuộc chỉ có trên CI) là **chưa kiểm**, dù mọi cổng cục bộ đã xanh. Riêng với công cụ Dart/Node:
