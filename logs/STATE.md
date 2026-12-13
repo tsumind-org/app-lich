@@ -34,10 +34,14 @@
    `kvm:x:993:tsudev`; đăng nhập lại một lần là nhận nhóm đó vĩnh viễn, khỏi phụ thuộc ACL.
    Việc đang chờ nó: nhìn một thông báo nhắc việc nổ thật (phiếu `BG-U3PQW` mục 2).
 5. **Khoá ký phát hành** (nhóm D-06, ngoài phạm vi agent) - chặn phần đóng gói app của **P9**.
-6. **Hai secret Cloudflare** trong Environment `production` của repo:
-   `CLOUDFLARE_API_TOKEN` (phạm vi nhỏ nhất: *Account* → `Cloudflare Pages: Edit`) và
-   `CLOUDFLARE_ACCOUNT_ID`. Đặt ở **Environment secret của repo**, không phải org secret
-   (ADR-0003 mục 4.1). Có hai thứ này là `lich.tsumind.com` lên được.
+6. ~~Hai secret Cloudflare~~ - **xong 13/12/2026**: `CLOUDFLARE_API_TOKEN` và
+   `CLOUDFLARE_ACCOUNT_ID` đã nằm trong Environment `production` của repo (chủ dự án đặt bằng tài
+   khoản `nguyentrangtinhsu`).
+   **Việc lặp lại `MUST` nhớ**: `SECURITY_BASELINE.md` mục 12.2 giới hạn token ghi production
+   tối đa **30 ngày**. Token hết hạn sẽ làm lượt `schedule` dựng lại hằng tháng **hỏng im lặng** -
+   lượt chạy đỏ mà không ai nhìn. Khoảng **12/01/2027** chủ dự án xoay khoá: tạo token mới cùng
+   phạm vi (*Account* đến `Cloudflare Pages: Edit`), dán đè secret cũ, rồi thu hồi token cũ trên
+   Cloudflare.
 
 ## Đang thực hiện
 
@@ -301,6 +305,40 @@
   `docs/ARCHITECTURE.md` mục 9.
 
 ## Sự cố trong lúc làm việc
+
+- 13/12/2026 (P9) - **Rà độc lập bắt được lỗ hổng thật trong workflow triển khai.** PR #6 thuộc làn
+  C (ADR-0020) nên `duyet-pr.py` đòi subagent opus rà độc lập; subagent kết luận **CÓ VẤN ĐỀ**, hai
+  điểm, cả hai đều đúng:
+  1. `cloudflare/wrangler-action` đặt `CLOUDFLARE_API_TOKEN` vào `process.env` **rồi mới** chạy
+     `npm i wrangler@4` - không ghim phiên bản, không `--ignore-scripts`. Nghĩa là mọi script
+     `postinstall` của wrangler và toàn bộ phụ thuộc bắc cầu của nó chạy với **token production đọc
+     được trong môi trường**, ngay trong chuỗi phát hành. Subagent đo thẳng trên bundle của SHA đã
+     ghim (`DEFAULT_WRANGLER_VERSION = "4"`, `authenticationSetup` gọi trước `installWrangler`).
+     Khắc phục: **bỏ hẳn action đó**. Wrangler nay là devDependency ghim chính xác 4.173.1 trong
+     `apps/web/package-lock.json`, cài ở bước `npm ci` khi chưa có secret nào; token chỉ xuất hiện
+     ở `env:` của đúng bước triển khai, không phải của cả job.
+  2. `workflow_dispatch` chạy được từ nhánh bất kỳ bởi người có quyền write, nên một lượt chạy tay
+     từ nhánh tuỳ ý đọc được hai secret và đẩy nội dung nhánh đó lên `lich.tsumind.com`. Khắc phục:
+     `if: github.ref == 'refs/heads/main'` ở mức job. Environment đã đặt `protected_branches` nhưng
+     đó là ô cài đặt trên web ai có quyền admin cũng gỡ được; dòng `if` nằm trong mã nên muốn đổi
+     phải qua PR có người duyệt.
+  Thêm `persist-credentials: false` cho bước checkout của workflow triển khai (điểm nhỏ subagent
+  nêu, và chính Scorecard chấm điểm mục đó).
+  **Mẹo dùng lại được**: action deploy của bên thứ ba có thể **cài gói lúc chạy** sau khi đã nạp
+  token vào môi trường. Trước khi dùng một action chạm bí mật production, `MUST` đọc xem nó có
+  `npm i`/`pip install` gì không và thứ tự so với lúc đặt biến môi trường. Đường an toàn: cài công
+  cụ bằng lockfile của chính repo rồi gọi bằng `npx --no-install`.
+
+- 13/12/2026 (P3) - **`duyet-pr.py` trượt vì máy thiếu `~/.local/share/tsumind/tai-khoan-may.tsv`.**
+  Thông báo chỉ nói "tài khoản active sai / danh sách lệch" nên dễ đi sai hướng; chạy thẳng
+  `./.standards/scripts/kiem-tai-khoan-may.sh` mới thấy nguyên nhân thật là **thiếu tệp**.
+  Khắc phục: chép **nguyên văn** `.standards/templates/tai-khoan-may.tsv` sang
+  `~/.local/share/tsumind/`, `diff` khớp hoàn toàn - không sửa một dòng nào. Tệp đó chỉ là siêu dữ
+  liệu (login, vai trò, phạm vi), **không chứa token**. Sau đó `kiem-tai-khoan-may.sh` báo OK:
+  `tsumind-tsudev` = `agent` = ACTIVE, `nguyentrangtinhsu` = `nguoi-duyet` = không active, đúng
+  ADR-0005.
+  **Mẹo dùng lại được**: máy mới hoặc máy chưa từng duyệt PR `MUST` cài tệp này trước, nếu không
+  mọi lệnh `duyet-pr.py` đều trượt với một thông báo không chỉ đúng nguyên nhân.
 
 - 13/12/2026 (P3) - **Lượt CI đầu tiên trên GitHub đỏ ba chỗ**, cả ba đều là lỗi thật nằm im trong
   repo từ các phiên trước, không cổng nào trên máy bắt được:
