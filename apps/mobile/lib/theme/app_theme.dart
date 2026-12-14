@@ -124,10 +124,39 @@ abstract final class AppTheme {
         scrolledUnderElevation: 1,
         centerTitle: false,
       ),
+      // `indicatorColor` là một viên rất nhạt (14% `primary`), nên màu biểu
+      // tượng `MUST` khai tay: để mặc định thì Material 3 lấy
+      // `onSecondaryContainer`, màu không tính theo viên này và tụt tương phản
+      // (`DESIGN_SYSTEM.md` mục 1.1, cổng `check-giao-dien-app.py` luật A1).
+      // Số đo của `test/theme/tuong_phan_dieu_huong_test.dart` trên đúng bộ
+      // token hiện tại: biểu tượng đang chọn trên viên 4,35 (Sáng) và 7,01
+      // (Tối); biểu tượng thường trên nền thanh 9,90 và 9,12; nhãn đang chọn
+      // 5,30 và 8,83. Ngưỡng là 3,0 cho biểu tượng và 4,5 cho nhãn.
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: bgSurface,
         indicatorColor: primary.withValues(alpha: 0.14),
         elevation: 0,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> trangThai) => IconThemeData(
+            color: trangThai.contains(WidgetState.selected)
+                ? primary
+                : textSecondary,
+          ),
+        ),
+        // Nhãn đi cùng biểu tượng: để mặc định thì tab đang chọn mang
+        // `onSurface` còn tab thường mang `onSurfaceVariant`, hai màu gần nhau
+        // nên mắt phải dựa hẳn vào viên nhạt để biết đang ở tab nào.
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (Set<WidgetState> trangThai) => TextStyle(
+            fontSize: FontSizes.xs,
+            fontWeight: trangThai.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w500,
+            color: trangThai.contains(WidgetState.selected)
+                ? primary
+                : textSecondary,
+          ),
+        ),
       ),
       dividerTheme: DividerThemeData(color: border, space: 1, thickness: 1),
       inputDecorationTheme: InputDecorationTheme(
