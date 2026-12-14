@@ -619,6 +619,7 @@ PY
     warn "thiếu $IU_GATE - nâng bộ quy ước lên >= 13.76.1 (./scripts/sync-standards.sh; bản cũ hơn thiếu cổng trong sync-scripts.list)"
   elif iu_out="$(bash "$IU_GATE" --root "$ROOT" 2>&1)"; then
     pass "cài theo người dùng, Start Menu TsuMIND, cập nhật một chạm (check-install-update.sh)"
+    while IFS= read -r iu_l; do [[ -n "$iu_l" ]] && warn "cổng cài đặt: $iu_l"; done < <(printf '%s\n' "$iu_out" | sed -n 's/^ *LƯU Ý //p')
   else
     iu_tom="$(printf '%s\n' "$iu_out" | sed -n 's/^ *TRƯỢT //p' | head -4 | paste -sd ';' -)"
     [[ -n "$iu_tom" ]] || iu_tom="cổng lỗi: $(printf '%s\n' "$iu_out" | tail -2 | paste -sd ' ' -)"
