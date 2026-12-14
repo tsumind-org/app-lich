@@ -654,6 +654,34 @@ jobs:
           # Nếu token không với tới được zone thì DỪNG ở đây một cách tử tế. Đây
           # là ca đã đo được 13/12/2026, nên nó `MUST` có lối ra rõ ràng chứ
           # không phải một dòng lỗi curl trần.
+          # In trạng thái tên miền TRƯỚC khi đụng tới zone. Lượt đọc này chỉ cần
+          # *Account* `Pages Write` - thứ token luôn có - trong khi cả khối zone
+          # bên dưới cần *Zone* `DNS Edit`. Bản trước gộp hai thứ lại nên khi
+          # token không thấy zone, bước thoát sớm và KHÔNG BAO GIỜ in trạng thái
+          # tên miền; đúng lúc 14/12/2026 cần biết tên miền đang `pending` hay
+          # `active` thì log không có. Hai phép đọc độc lập nhau thì `MUST NOT`
+          # để phép yếu hơn chặn phép mạnh hơn.
+          bao_trang_thai() {
+            local r=0 ds2 tt2
+            ds2=$(goi "$api_domain") || r=$?
+            if [ "$r" -ne 0 ] || ! phong_bi_ok "$ds2"; then
+              echo "LƯU Ý: không đọc lại được trạng thái tên miền (thoát $r)."
+              return 0
+            fi
+            tt2=$(printf '%s' "$ds2" | jq -r --arg d "$TEN_MIEN" '.result // [] | map(select(.name == $d)) | .[0].status // "khong-thay"' 2>/dev/null) || tt2="khong-doc-duoc"
+            echo "Trạng thái của $TEN_MIEN theo Cloudflare Pages: $tt2"
+            case "$tt2" in
+              active)
+                echo "  nghĩa là Pages đã thấy DNS trỏ đúng và chứng thư đã cấp." ;;
+              pending|initializing)
+                echo "  nghĩa là Pages ĐÃ nhận tên miền nhưng chưa thấy DNS trỏ tới, hoặc còn"
+                echo "  đang cấp chứng thư. Ngay sau khi bản ghi DNS xuất hiện, trang có thể trả"
+                echo "  522 vài phút - đó là quãng cấp chứng thư, không phải hỏng." ;;
+            esac
+          }
+
+          bao_trang_thai
+
           rc=0
           zs=$(goi "$cf/zones?name=${ZONE}") || rc=$?
           if [ "$rc" -ne 0 ] || ! phong_bi_ok "$zs"; then

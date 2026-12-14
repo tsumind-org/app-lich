@@ -22,10 +22,14 @@ trả dữ liệu thật qua WebAssembly.
 
 **Số đo Lighthouse 13.8.0**, mỗi dạng 3 lượt lấy **trung vị**:
 
-| | LCP | CLS | TBT | FCP | Điểm hiệu năng |
-| --- | --- | --- | --- | --- | --- |
-| Máy tính | **361 ms** | **0** | 0 ms | 361 ms | **100** |
-| Di động | **1 552 ms** | **0** | 18 ms | 1 552 ms | **98** |
+| | LCP | CLS | TBT | Điểm hiệu năng |
+| --- | --- | --- | --- | --- |
+| Máy tính | **333 ms** | **0** | 0 ms | **100** |
+| Di động | **1 161 ms** | **0** | 6 ms | **100** |
+
+Đo 14/12/2026 trên **đúng tên miền sản phẩm** `https://lich.tsumind.com` sau khi chủ dự án tạo bản
+ghi CNAME. Lượt đo đầu (trên `lich-tsumind.pages.dev`) cho 361 ms / 1 552 ms và điểm 98 ở di động;
+con số ở bảng trên là con số nên dùng, vì nó đi qua đúng đường mà người dùng thật đi.
 
 Ngưỡng "tốt" của Core Web Vitals là LCP ≤ 2 500 ms và CLS ≤ 0,1, nên cả hai dạng đạt với biên rộng.
 
@@ -187,10 +191,16 @@ Không thấy zone tsumind.com trong phạm vi của token.
 Nửa đầu xong (token đủ *Account* `Pages Write`), nửa sau không: token **không nhìn thấy** zone
 `tsumind.com`. Hai việc này cần **hai quyền khác nhau**, và đó là điểm mấu chốt mà bản trước bỏ sót.
 
-Nên bản ghi CNAME vẫn là việc của chủ dự án, nhưng nay có **hai đường** thay vì một, và cả hai đều
-một thao tác: tạo tay một bản ghi, **hoặc** cấp cho token thêm *Zone* -> `DNS` -> `Edit` rồi chạy
-lại workflow - lần đó bước sẽ tự tạo, và từ đó về sau không ai phải làm tay nữa. Bảng đầy đủ ở
-`logs/STATE.md` mục 👤 điểm 8.
+**Kết thúc**: chủ dự án tạo tay bản ghi CNAME ngày 14/12/2026, và `https://lich.tsumind.com` đã lên
+sóng - 9 trang đều 200, chứng thư hợp lệ, đủ header.
+
+> **Bẫy đáng nhớ**: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút. Đó là quãng
+> Cloudflare cấp chứng thư cho tên miền tuỳ chỉnh, **không phải hỏng**. Lần đầu gặp rất dễ tưởng
+> bản ghi sai rồi đi sửa lung tung. Bước gắn tên miền nay in sẵn câu cảnh báo đó ra log.
+
+Token triển khai vẫn **không** có quyền *Zone*, nên nếu phải dựng lại hạ tầng từ đầu thì bản ghi
+CNAME vẫn là việc tay. Muốn tự động hẳn: cấp cho token thêm *Zone* -> `DNS` -> `Edit` trên zone
+`tsumind.com`. `logs/STATE.md` mục 👤 điểm 8 có cảnh báo về chuyện token gắn với một người dùng.
 
 ### 3.2. Bộ quy ước lên 13.90.0 giữa phiên
 
@@ -335,9 +345,9 @@ Nối tiếp tám dòng ở `BG-U3PQW` mục 5. Mọi dòng dưới đây đều
 | Phase | Trạng thái |
 | --- | --- |
 | P0, P1, P2, P3, P4c, P5, P6, P7 | ✅ xong |
-| **P4** | 🔸 tiêu chí **LCP/CLS đã đo xong** (mục 1.1), khép được một trong hai việc còn mở. Việc còn lại: **video giới thiệu 30-90 giây** (`PRODUCT_POLICY.md` mục 5) vẫn chặn vì máy không có `ffmpeg` để xuất WebM cạnh MP4 |
+| **P4** | 🔸 website **đã lên sóng ở đúng `https://lich.tsumind.com`** và tiêu chí **LCP/CLS đã đo xong** trên chính tên miền đó (mục 1.1). Việc còn lại duy nhất: **video giới thiệu 30-90 giây** (`PRODUCT_POLICY.md` mục 5), vẫn chặn vì máy không có `ffmpeg` để xuất WebM cạnh MP4 |
 | **P8** | ⛔ chặn: chưa có máy Android thật; thêm việc 4.2 (tương phản điều hướng) |
-| **P9** | 🔸 phần triển khai website **xong** (CI tự dựng, tự triển khai, tự gắn tên miền, tự tạo DNS khi đủ quyền); còn **một bản ghi CNAME** cần chủ dự án. Phần ký + đóng gói vẫn chặn vì chưa có khoá ký |
+| **P9** | 🔸 phần triển khai website **XONG TRỌN VẸN**: CI tự dựng, tự triển khai, tự gắn tên miền, tự tạo DNS khi đủ quyền, dựng lại hằng ngày; bản ghi CNAME chủ dự án đã tạo 14/12/2026 và `https://lich.tsumind.com` đã lên sóng. Phần ký + đóng gói vẫn chặn vì chưa có khoá ký |
 | P10 | 🔸 hồ sơ Play đã soạn; nộp chặn sau P9 |
 | P11 | ⬜ chưa bắt đầu; **không** bị chặn kỹ thuật - vẫn là phase lớn duy nhất làm được ngay |
 
