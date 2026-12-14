@@ -337,6 +337,17 @@ Nối tiếp tám dòng ở `BG-U3PQW` mục 5. Mọi dòng dưới đây đều
     vào lại thấy yên tâm. Xét cả `type`, `content` và `proxied`.
 14. **`MUST NOT` đặt `cron` theo giờ UTC tròn cho "dễ nhớ".** `0 0 * * *` rơi vào 07:00 sáng giờ
     Việt Nam. Và tránh quãng đầu giờ: GitHub ghi rõ lượt `schedule` có thể bị hoãn lúc tải cao.
+15. **`MUST NOT` thêm một nhánh "im lặng" vào bước gắn tên miền mà không dựng bảng chân trị đầy
+    đủ.** Bước đó cố ý không bao giờ đỏ, nên `::warning::` là kênh báo hiệu DUY NHẤT; một nhánh
+    chặn thiếu điều kiện sẽ dập cảnh báo cho cả những trạng thái nặng như `khong-thay` và `error`.
+    Đã xảy ra thật ở bản đầu của PR #16. **Im lặng sai nặng hơn ồn ào sai.**
+16. **`MUST NOT` tin con số của một giàn thử giả lập chưa đối chiếu với số lượt gọi thật.** Bước
+    chạm endpoint `/domains` **bốn** lượt trên đường tên miền chưa gắn (GET kiểm, POST gắn, hai
+    lượt `bao_trang_thai`), nên giàn thử đếm theo URL mà không tách phương thức sẽ lệch một bậc và
+    đè nhầm lượt. Một con số 0 từ giàn thử sai trông y hệt một con số 0 từ phép sửa đúng.
+17. **`MUST NOT` để phép kiểm cần quyền MẠNH hơn chặn phép kiểm cần quyền YẾU hơn.** Đọc trạng thái
+    tên miền chỉ cần *Account* `Pages Write`, còn khối zone cần *Zone* `DNS Edit`; gộp hai thứ làm
+    một khiến bước thoát sớm và không bao giờ in trạng thái, đúng lúc cần nhất.
 
 ---
 
