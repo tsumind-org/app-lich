@@ -633,7 +633,20 @@ jobs:
             # chỉ còn chờ Cloudflare cấp chứng thư. Cùng loại cảnh báo sai với ca
             # `active`, nhẹ hơn vì `pending` tự hết trong vài phút, nhưng vẫn là
             # một dòng bảo người ta làm thứ không cần làm.
-            if [ -n "${DA_TAO:-}" ]; then
+            #
+            # Phép kiểm `TT_HIEN` ở đây là BẮT BUỘC, `MUST NOT` bỏ cho gọn. Bản
+            # đầu chỉ xét `DA_TAO` nên nó dập cảnh báo cho MỌI trạng thái khác
+            # `active` - gồm `khong-thay` (tên miền không còn trong project) và
+            # `error`. Khi đó bước in "tên miền KHÔNG còn nằm trong danh sách của
+            # project" rồi ngay dòng sau trấn an "chỉ còn chờ cấp chứng thư", và
+            # `::warning::` bằng 0 nên giao diện Actions không hiện gì. Trên một
+            # bước cố ý không bao giờ đỏ thì `::warning::` là kênh báo hiệu DUY
+            # NHẤT, nên im lặng sai nặng hơn cảnh báo sai. Rà độc lập PR #16 đo
+            # được cả hai ca.
+            #
+            # `TT_HIEN` rỗng (lượt đọc cuối hỏng) cũng rơi xuống nhánh cảnh báo,
+            # có chủ đích: ta vừa GHI vào DNS mà không xác nhận được kết quả.
+            if [ -n "${DA_TAO:-}" ] && { [ "${TT_HIEN:-}" = pending ] || [ "${TT_HIEN:-}" = initializing ]; }; then
               echo "Bản ghi DNS cho $TEN_MIEN vừa được tạo trong lượt chạy này."
               echo "Còn lại là chờ Cloudflare thấy nó và cấp chứng thư - thường vài phút."
               echo "Trong quãng đó https://$TEN_MIEN có thể trả 522; đó KHÔNG phải hỏng."
