@@ -12,8 +12,8 @@ name: Triển khai website
 #   NGÀY. `MUST` lấy nhịp NGẮN NHẤT, nếu không thì người tắt JavaScript thấy
 #   ngày hôm qua. Bản trước đặt hằng tháng và đã hỏng đúng kiểu đó (xem
 #   `logs/STATE.md`, sự cố 14/12/2026).
-#   Giờ chạy chọn có chủ đích: `17:10 UTC` = `00:10` hôm sau ở Việt Nam, nên
-#   trang đổi sang ngày mới trong vòng mười phút sau nửa đêm giờ Việt Nam. Đặt
+#   Giờ chạy chọn có chủ đích: `17:37 UTC` = `00:37` hôm sau ở Việt Nam, nên
+#   trang đổi sang ngày mới ngay trong giờ đầu sau nửa đêm giờ Việt Nam. Đặt
 #   `0 0 * * *` thì lượt dựng rơi vào 07:00 sáng giờ Việt Nam, tức bảy tiếng đầu
 #   mỗi ngày trang vẫn mang ngày hôm trước.
 #
@@ -37,10 +37,18 @@ on:
     # sáng giờ Việt Nam, tức bảy tiếng đầu mỗi ngày trang vẫn mang ngày hôm
     # trước - đúng cái bẫy mà PR #10 vừa sửa ở tầng múi giờ.
     #
-    # Không dùng khoá `timezone:` cạnh `cron:` dù nó diễn đạt ý rõ hơn: giữ UTC
-    # là thứ chắc chắn chạy được ở mọi phiên bản của runner, và phép quy đổi đã
-    # được kiểm bằng `date` lẫn `zdump` (Việt Nam không có giờ mùa hè, lần đổi
-    # offset cuối cùng là năm 1975).
+    # Không dùng khoá `timezone:` cạnh `cron:`, và lý do `MUST` ghi cho đúng.
+    # KHÔNG phải vì sợ nó bị bỏ qua im lặng: lược đồ workflow của GitHub từ chối
+    # khoá lạ bằng `Invalid workflow file`, tức một lượt đỏ ầm ĩ, chứ không âm
+    # thầm rơi về UTC. Tài liệu GitHub hiện hành CÓ đỡ `timezone:` và không đánh
+    # nhãn beta - rà độc lập PR #12 dẫn nguồn để bác lại lý do sai tôi viết đầu
+    # tiên.
+    #
+    # Lý do thật: UTC chạy được không phụ thuộc phiên bản runner, phép quy đổi đã
+    # kiểm bằng `date` lẫn `zdump`, và Việt Nam KHÔNG có giờ mùa hè (lần đổi
+    # offset cuối cùng là năm 1975) nên `timezone:` ở đây không mua thêm gì ngoài
+    # tính tự diễn đạt. Ai thấy dạng kia dễ đọc hơn thì đổi được, chỉ cần giữ
+    # đúng mốc 00:3x giờ Việt Nam.
     - cron: '37 17 * * *'
   workflow_dispatch: {}
 
@@ -60,7 +68,7 @@ jobs:
   # Vì sao cần, dù `main` đã được ruleset bảo vệ: ruleset chỉ chặn lúc GỘP. Ba
   # ngã vào workflow này không đi qua lúc gộp:
   #
-  # - `schedule` hằng tháng dựng lại đỉnh `main` ở một thời điểm bất kỳ. Nếu một
+  # - `schedule` hằng ngày dựng lại đỉnh `main` ở một thời điểm bất kỳ. Nếu một
   #   lượt CI trên `main` đỏ sau khi gộp (phụ thuộc thượng nguồn đổi, action bị
   #   rút, hai lượt gộp chen nhau), lượt schedule vẫn đẩy nguyên cây đó lên
   #   production mà không ai nhìn - và đỏ im lặng là đúng kiểu hỏng khó thấy
@@ -123,7 +131,7 @@ jobs:
           # đỏ luôn thay vì chờ hết 35 phút. Lý do: check nào định xuất hiện thì
           # đã xuất hiện trong vòng vài giây sau `push`. Ca suy biến có thật -
           # nhiều commit trong lịch sử `main` (trước lúc áp ruleset) trả
-          # `total_count: 0` - và nếu rơi vào lượt `schedule` hằng tháng thì đó
+          # `total_count: 0` - và nếu rơi vào lượt `schedule` hằng ngày thì đó
           # là một lượt đỏ 45 phút MỖI NGÀY mà không ai ngồi nhìn (nhịp dựng
           # lại là hằng ngày từ 14/12/2026, đừng đọc con số này thành mỗi tháng).
           han_xuat_hien=$(( $(date +%s) + 5 * 60 ))
@@ -697,13 +705,26 @@ jobs:
             # lên - mà nếu chỉ đếm số bản ghi thì log lại đọc vào thấy yên tâm.
             # `MUST NOT` tự sửa: bước này cố ý không có `PUT`/`PATCH`/`DELETE`,
             # vì ghi đè bản ghi DNS của người khác là việc phải có người quyết.
+            # `ascii_downcase | rtrimstr(".")`: tên miền không phân biệt hoa thường,
+            # và một bản ghi hoàn toàn đúng vẫn có thể trả về dạng FQDN tuyệt đối
+            # `lich-tsumind.pages.dev.` kèm dấu chấm cuối. So khớp tuyệt đối sẽ
+            # báo động giả trên một bản ghi đúng, mà báo động giả thì lần sau
+            # không ai đọc nữa.
             dung=$(printf '%s' "$bg" | jq -r --arg c "${PROJECT}.pages.dev" \
-                     '.result // [] | map(select(.type == "CNAME" and .content == $c and (.proxied // false) == true)) | length') || dung=loi
-            if [ "$dung" = "0" ]; then
+                     '.result // [] | map(select((.type // "") == "CNAME"
+                        and ((.content // "") | ascii_downcase | rtrimstr(".")) == ($c | ascii_downcase)
+                        and (.proxied // false) == true)) | length') || dung=loi
+            if [ "$dung" = loi ]; then
+              echo "::warning::Không đối chiếu được bản ghi DNS hiện có (jq hỏng)"
+              echo "Bước này KHÔNG khẳng định bản ghi đang đúng hay sai - hãy tự nhìn dòng trên."
+            elif [ "$dung" = "0" ]; then
               echo "::warning::${TEN_MIEN} ĐÃ CÓ bản ghi DNS nhưng KHÔNG đúng thứ cần"
               echo "Cần: CNAME -> ${PROJECT}.pages.dev, proxy BẬT. Thấy: xem dòng ngay trên."
               echo "Bước này cố ý KHÔNG tự sửa hay xoá bản ghi của ai. Việc của người:"
               echo "sửa bản ghi đó cho đúng, hoặc xoá nó rồi chạy lại workflow này."
+              echo "LƯU Ý: khối hướng dẫn ngay dưới nói 'chạy lại thì bước sẽ tự tạo' -"
+              echo "điều đó chỉ đúng khi CHƯA có bản ghi nào. Ở đây đã có một cái sai,"
+              echo "nên chạy lại mà không sửa hay xoá nó thì bước vẫn không tạo gì."
             fi
           else
             echo "Chưa có bản ghi DNS cho ${TEN_MIEN}, tạo bây giờ."
