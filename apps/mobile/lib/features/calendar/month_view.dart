@@ -6,9 +6,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/chuoi_tsulich.dart';
 import '../../models/calendar_day.dart';
 import '../../services/calendar_service.dart';
+import '../../services/so_tay.dart';
 import '../../settings/display_settings.dart';
+import '../../settings/reminder_settings.dart';
 import '../../theme/design_tokens.dart';
 import '../../widgets/async_panel.dart';
+import '../notes/so_tay_view.dart';
 import 'day_detail_card.dart';
 import 'month_grid.dart';
 
@@ -18,6 +21,8 @@ class MonthView extends StatefulWidget {
   const MonthView({
     required this.service,
     required this.settings,
+    required this.soTay,
+    required this.reminders,
     this.initialDate,
     super.key,
   });
@@ -27,6 +32,12 @@ class MonthView extends StatefulWidget {
 
   /// Cài đặt hiển thị của người dùng.
   final DisplaySettings settings;
+
+  /// Sổ tay ghi chú, để chấm dấu lên ô ngày có ghi chú.
+  final SoTay soTay;
+
+  /// Cài đặt nhắc việc, chuyển tiếp cho màn sổ tay.
+  final ReminderSettings reminders;
 
   /// Ngày mở màn, mặc định là hôm nay. Chỉ test truyền vào để cố định đồng hồ.
   final DateTime? initialDate;
@@ -50,12 +61,17 @@ class _MonthViewState extends State<MonthView> {
     _anchor = DateTime(now.year, now.month);
     _selected = DateTime(now.year, now.month, now.day);
     widget.settings.addListener(_onSettingsChanged);
+    // Sổ tay nạp sau khung hình đầu (`main.dart`), nên lưới `MUST` nghe nó:
+    // không nghe thì chấm ghi chú chỉ xuất hiện ở lần vẽ lại kế tiếp vì một lý
+    // do khác, tức gần như không bao giờ.
+    widget.soTay.addListener(_onSettingsChanged);
     _load();
   }
 
   @override
   void dispose() {
     widget.settings.removeListener(_onSettingsChanged);
+    widget.soTay.removeListener(_onSettingsChanged);
     super.dispose();
   }
 
@@ -140,6 +156,23 @@ class _MonthViewState extends State<MonthView> {
     return Scaffold(
       appBar: AppBar(
         title: Text(strings.monthTitle(_anchor.month, _anchor.year)),
+        // Nút sổ tay nằm ở ô `leading` chứ không phải trong `actions`: ba nút
+        // điều hướng tháng đã chiếm hết phần phải, thêm nút thứ tư vào đó làm
+        // tiêu đề bị cắt thành "Tháng 12 năm 20...". Đo trên giả lập 1080x2400.
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (BuildContext context) => SoTayView(
+                soTay: widget.soTay,
+                service: widget.service,
+                reminders: widget.reminders,
+                ngayMoMan: _selected,
+              ),
+            ),
+          ),
+          icon: const Icon(Icons.menu_book_outlined),
+          tooltip: strings.soTayTieuDe,
+        ),
         actions: <Widget>[
           IconButton(
             onPressed: canGoBack ? () => _moveMonth(-1) : null,
@@ -174,6 +207,10 @@ class _MonthViewState extends State<MonthView> {
                     weekStartsOnMonday: widget.settings.weekStartsOnMonday,
                     showLunarDay: widget.settings.showLunarDay,
                     showHolidayName: widget.settings.showHolidayName,
+                    ngayCoGhiChu: widget.soTay.ngayCoGhiChu(
+                      _anchor.year,
+                      _anchor.month,
+                    ),
                     onSelect: _select,
                   ),
                   const SizedBox(height: Spacing.x4),

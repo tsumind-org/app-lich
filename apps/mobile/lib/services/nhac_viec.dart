@@ -1,10 +1,10 @@
 /// Nhắc việc tại chỗ: báo trước ngày rằm, mùng 1 và ngày lễ Việt Nam.
 ///
-/// Phạm vi ở Phase P6 cố ý **không có lời nhắc người dùng tự đặt**: lời nhắc tự
-/// đặt mang chữ người dùng gõ (tên giỗ, tên việc riêng), tức dữ liệu **D2** mà
-/// `docs/ARCHITECTURE.md` mục 6 bắt buộc mã hoá bằng kho khoá hệ điều hành -
-/// việc đó thuộc Phase P11 cùng sổ tay ghi chú. Những mốc ở đây đều do **lõi
-/// lịch tính ra**, không có một chữ nào của người dùng, nên vẫn là D1.
+/// Từ P11 có **hai** nguồn mốc. Nguồn thứ nhất ở chính tệp này: mùng 1, rằm và
+/// ngày lễ, đều do lõi lịch tính ra nên là D1. Nguồn thứ hai ở
+/// `moc_ghi_chu.dart`: lời nhắc người dùng tự đặt, mang chữ họ gõ nên là
+/// **D2** - vì vậy từ P11 cả danh sách mốc `MUST` được lưu mã hoá
+/// (`KhoAnToan.TEP_MOC_NHAC`), và thông báo của mốc D2 đặt cờ `riengTu`.
 ///
 /// Lõi Rust tính mốc; phía Kotlin chỉ đặt báo thức và hiện thông báo. Không có
 /// một dòng tính lịch nào ngoài lõi.
@@ -16,7 +16,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/calendar_day.dart';
+import '../models/ghi_chu.dart';
 import 'calendar_service.dart';
+import 'moc_ghi_chu.dart';
 
 /// Số ngày nhìn tới trước khi đặt lời nhắc.
 ///
@@ -32,6 +34,7 @@ class MocNhac {
     required this.khi,
     required this.tieuDe,
     required this.noiDung,
+    this.riengTu = false,
   });
 
   /// Thời điểm hiện thông báo.
@@ -43,11 +46,18 @@ class MocNhac {
   /// Dòng nội dung của thông báo.
   final String noiDung;
 
+  /// Mốc mang chữ người dùng gõ, nên thông báo không được phơi trên màn khoá.
+  ///
+  /// Đúng với mốc sinh từ ghi chú (dữ liệu **D2**); sai với mùng 1, rằm và
+  /// ngày lễ - những thứ lõi lịch tính ra và ai cũng tra được.
+  final bool riengTu;
+
   /// Dạng mà phía Kotlin đọc (`NhacViec.kt`).
   Map<String, Object> toJson() => <String, Object>{
     'khi': khi.millisecondsSinceEpoch,
     'tieuDe': tieuDe,
     'noiDung': noiDung,
+    'riengTu': riengTu,
   };
 
   @override
@@ -55,10 +65,11 @@ class MocNhac {
       other is MocNhac &&
       other.khi == khi &&
       other.tieuDe == tieuDe &&
-      other.noiDung == noiDung;
+      other.noiDung == noiDung &&
+      other.riengTu == riengTu;
 
   @override
-  int get hashCode => Object.hash(khi, tieuDe, noiDung);
+  int get hashCode => Object.hash(khi, tieuDe, noiDung, riengTu);
 }
 
 /// Những loại mốc mà app nhắc được.
@@ -162,7 +173,7 @@ const MethodChannel kenhNhacViec = MethodChannel('com.tsumind.tsulich/widget');
 
 /// Tính lại mốc nhắc rồi đẩy sang hệ điều hành.
 ///
-/// [loai] rỗng nghĩa là người dùng tắt hết: hàm huỷ báo thức đang chờ.
+/// [loai] rỗng và [ghiChu] không có mốc nào thì hàm huỷ báo thức đang chờ.
 ///
 /// Mọi lỗi đều **nuốt có chủ đích**: nhắc việc là tiện ích phụ, không đáng để
 /// một lỗi của nó chặn người dùng xem lịch. Nền tảng không có kênh (test, bản
@@ -174,30 +185,51 @@ Future<void> capNhatNhacViec(
   required int gio,
   required int phut,
   required DateTime bayGio,
+  Iterable<GhiChu> ghiChu = const <GhiChu>[],
   int soNgay = soNgayNhinToi,
 }) async {
   try {
-    if (loai.isEmpty) {
+    final List<MocNhac> moc = <MocNhac>[];
+
+    if (loai.isNotEmpty) {
+      final List<CalendarDay> ngayList = <CalendarDay>[];
+      // Nhìn thêm `baoTruoc` ngày về phía trước: mốc báo trước của một ngày nằm
+      // ở quá khứ so với chính ngày đó, nên cắt đúng `soNgay` sẽ hụt mốc cuối.
+      for (int i = 0; i < soNgay + baoTruoc; i++) {
+        final DateTime ngay = DateTime(bayGio.year, bayGio.month, bayGio.day + i);
+        ngayList.add(await service.dayInfo(ngay));
+      }
+
+      moc.addAll(
+        dungMocNhac(
+          ngayList,
+          loai: loai,
+          baoTruoc: baoTruoc,
+          gio: gio,
+          phut: phut,
+          tuSau: bayGio,
+        ),
+      );
+    }
+
+    // Nguồn mốc thứ hai: ghi chú người dùng tự đặt (P11). Nó độc lập với
+    // `loai`, nên `MUST NOT` thoát sớm khi `loai` rỗng - người tắt hết nhắc
+    // mùng 1, rằm, ngày lễ vẫn có quyền đặt lời nhắc giỗ riêng.
+    moc.addAll(
+      await dungMocGhiChu(
+        ghiChu,
+        service: service,
+        bayGio: bayGio,
+        soNgay: soNgay,
+      ),
+    );
+
+    if (moc.isEmpty) {
       await kenhNhacViec.invokeMethod<void>('huyNhacViec');
       return;
     }
 
-    final List<CalendarDay> ngayList = <CalendarDay>[];
-    // Nhìn thêm `baoTruoc` ngày về phía trước: mốc báo trước của một ngày nằm
-    // ở quá khứ so với chính ngày đó, nên cắt đúng `soNgay` sẽ hụt mất mốc cuối.
-    for (int i = 0; i < soNgay + baoTruoc; i++) {
-      final DateTime ngay = DateTime(bayGio.year, bayGio.month, bayGio.day + i);
-      ngayList.add(await service.dayInfo(ngay));
-    }
-
-    final List<MocNhac> moc = dungMocNhac(
-      ngayList,
-      loai: loai,
-      baoTruoc: baoTruoc,
-      gio: gio,
-      phut: phut,
-      tuSau: bayGio,
-    );
+    moc.sort((MocNhac a, MocNhac b) => a.khi.compareTo(b.khi));
 
     await kenhNhacViec.invokeMethod<void>(
       'datNhacViec',

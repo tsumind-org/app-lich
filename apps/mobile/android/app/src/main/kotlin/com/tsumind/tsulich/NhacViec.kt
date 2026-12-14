@@ -33,10 +33,16 @@ import org.json.JSONObject
  */
 object NhacViec {
 
-    /** Kho riêng của phần nhắc việc. */
-    const val KHO = "tsulich_nhac_viec"
+    /**
+     * Kho cũ của phần nhắc việc, chỉ còn để DỌN.
+     *
+     * Trước P11 danh sách mốc nằm ở đây, không mã hoá, và khi đó là đủ: mốc
+     * chỉ có mùng 1, rằm và ngày lễ. Từ P11 mốc mang chữ người dùng gõ nên nó
+     * chuyển sang [KhoAnToan]; hằng số này còn lại để xoá kho cũ đúng một lần.
+     */
+    const val KHO_CU = "tsulich_nhac_viec"
 
-    /** Danh sách mốc nhắc, JSON mảng các `{khi, tieuDe, noiDung}`. */
+    /** Khoá trong kho cũ. */
     const val KHOA_MOC = "moc_json"
 
     /** Kênh thông báo. Đổi id là người dùng mất cài đặt kênh cũ, nên giữ nguyên. */
@@ -63,23 +69,32 @@ object NhacViec {
      * Ghi danh sách mốc mới rồi đặt lại báo thức.
      *
      * [json] là mảng JSON đã sắp theo thời gian tăng dần, mỗi phần tử có `khi`
-     * (mili giây từ mốc Unix), `tieuDe` và `noiDung`.
+     * (mili giây từ mốc Unix), `tieuDe`, `noiDung` và `riengTu`.
      */
     fun datLai(context: Context, json: String) {
-        context.getSharedPreferences(KHO, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KHOA_MOC, json)
-            .apply()
+        KhoAnToan.ghi(context, KhoAnToan.TEP_MOC_NHAC, json)
+        donKhoCu(context)
         datMocKeTiep(context)
     }
 
     /** Huỷ báo thức và xoá danh sách (người dùng tắt nhắc việc). */
     fun huy(context: Context) {
-        context.getSharedPreferences(KHO, Context.MODE_PRIVATE)
-            .edit()
-            .remove(KHOA_MOC)
-            .apply()
+        KhoAnToan.xoa(context, KhoAnToan.TEP_MOC_NHAC)
+        donKhoCu(context)
         quanLyBaoThuc(context).cancel(pendingIntent(context))
+    }
+
+    /**
+     * Xoá kho cũ không mã hoá, nếu máy còn sót lại từ bản trước P11.
+     *
+     * Nâng cấp app mà để lại kho cũ thì mốc nhắc của bản cũ nằm nguyên ở đó,
+     * không khoá, mãi mãi. Gọi được nhiều lần; lần sau không làm gì.
+     */
+    private fun donKhoCu(context: Context) {
+        val kho = context.getSharedPreferences(KHO_CU, Context.MODE_PRIVATE)
+        if (kho.contains(KHOA_MOC)) {
+            kho.edit().clear().apply()
+        }
     }
 
     /**
@@ -155,7 +170,14 @@ object NhacViec {
 
     /** Đọc danh sách mốc đã lưu; rỗng khi chưa có hoặc dữ liệu hỏng. */
     private fun doc(context: Context): List<JSONObject> = boc(
-        context.getSharedPreferences(KHO, Context.MODE_PRIVATE).getString(KHOA_MOC, null),
+        try {
+            KhoAnToan.doc(context, KhoAnToan.TEP_MOC_NHAC)
+        } catch (loi: KhoHongException) {
+            // Kho hỏng ở đây KHÔNG được làm sập receiver báo thức: mất lời nhắc
+            // đã đủ tệ, sập thêm thì app tự tắt ngay lúc người dùng không mở
+            // nó. Sổ tay là nơi báo chuyện kho hỏng cho người dùng.
+            null
+        },
     )
 
     /** Tạo kênh thông báo. Gọi được nhiều lần, lần sau không làm gì. */
@@ -174,8 +196,15 @@ object NhacViec {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(kenh)
     }
 
-    /** Hiện một thông báo nhắc việc. */
-    fun hien(context: Context, tieuDe: String, noiDung: String) {
+    /**
+     * Hiện một thông báo nhắc việc.
+     *
+     * [riengTu] đúng với mốc sinh từ ghi chú người dùng. Khi đó thông báo đặt
+     * `VISIBILITY_PRIVATE`, nên màn hình khoá chỉ hiện tên app chứ không phơi
+     * "Giỗ ông nội" cho người cầm máy lên đọc. Mốc mùng 1, rằm và ngày lễ thì
+     * không cần: chúng là dữ liệu lịch công khai.
+     */
+    fun hien(context: Context, tieuDe: String, noiDung: String, riengTu: Boolean = false) {
         taoKenh(context)
 
         val moApp = PendingIntent.getActivity(
@@ -193,6 +222,13 @@ object NhacViec {
             .setContentText(noiDung)
             .setStyle(NotificationCompat.BigTextStyle().bigText(noiDung))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setVisibility(
+                if (riengTu) {
+                    NotificationCompat.VISIBILITY_PRIVATE
+                } else {
+                    NotificationCompat.VISIBILITY_PUBLIC
+                },
+            )
             .setAutoCancel(true)
             .setContentIntent(moApp)
             .build()
@@ -240,6 +276,7 @@ class NhacViecReceiver : BroadcastReceiver() {
                         context,
                         moc.optString("tieuDe"),
                         moc.optString("noiDung"),
+                        moc.optBoolean("riengTu"),
                     )
                 }
                 // Mốc vừa nhắc đã thành quá khứ, nên lần đặt này lấy mốc sau nó.
