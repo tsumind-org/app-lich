@@ -160,8 +160,9 @@ const jsonLd = JSON.stringify({
       <div>
         <MonthGrid days={days} selected={buildDay} />
         <p class="note">
-          Bản tĩnh này dựng ngày {stamp.builtAt} cho {monthTitle}. Mở bằng trình duyệt có JavaScript
-          thì lịch tự nhảy tới tháng hiện tại và chuyển tháng được.
+          Bản tĩnh này dựng ngày {stamp.builtAt} cho {monthTitle}, và được dựng lại mỗi ngày. Mở
+          bằng trình duyệt có JavaScript thì lịch tự nhảy tới đúng ngày hôm nay theo đồng hồ máy
+          bạn, và chuyển tháng được.
         </p>
       </div>
     </div>
