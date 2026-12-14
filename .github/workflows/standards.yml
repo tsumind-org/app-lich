@@ -85,7 +85,8 @@ jobs:
       - name: Tương phản điều hướng và bộ chọn giao diện
         run: |
           python3 -I .standards/scripts/check-giao-dien-app.py \
-            apps/mobile/lib apps/mobile/android/app/src/main/res apps/web/src
+            apps/mobile/lib apps/mobile/android/app/src/main/res \
+            apps/web/src apps/web/public
 
       # Lõi khai không gọi mạng ngoài E1-E5 của ADR-0008. Cổng này chặn mọi đích
       # đến xuất hiện trong mã mà chưa khai ở `network-egress.json`.
