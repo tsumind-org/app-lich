@@ -245,7 +245,8 @@ tháng `SHOULD` gọi `month_info_vietnam` một lần thay vì gọi `day_info_
 | --- | --- | --- |
 | Dữ liệu lịch, tiết khí, can chi, ngày lễ | **D0** | Kết quả tính toán, công khai, không có gì riêng tư |
 | Cài đặt người dùng (hiển thị, cỡ chữ) | **D1** | Chỉ trong thiết bị |
-| Ghi chú và sự kiện người dùng tự tạo (phase sau) | **D2** | Người dùng tự tạo; app **không thu thập, không truyền đi**. Mã hoá khi lưu bằng kho khoá của hệ điều hành |
+| Ghi chú và sự kiện người dùng tự tạo (từ P11) | **D2** | Người dùng tự tạo; app **không thu thập, không truyền đi**. Mã hoá khi lưu bằng kho khoá của hệ điều hành - xem mục 11.8 |
+| Danh sách mốc nhắc đã tính sẵn (từ P11) | **D2** | Mỗi mốc mang tiêu đề và nội dung của ghi chú, nên nó **thừa kế mức của ghi chú** chứ không phải D1 như trước P11. Cùng lớp mã hoá, cùng tệp khuôn |
 
 - **Không có D3.** Không mật khẩu, không token phiên, không khoá API trong sản phẩm - vì sản phẩm
   không có tài khoản (ADR-0008).
@@ -253,6 +254,12 @@ tháng `SHOULD` gọi `month_info_vietnam` một lần thay vì gọi `day_info_
   nhân theo Luật 91/2025/QH15 và NĐ 356/2025/ND-CP. Đối chiếu lại khi thêm tính năng chạm dữ liệu.
 - Ghi chú D2 `MUST` dùng `EncryptedSharedPreferences`/Keystore trên Android
   (`LANGUAGE_SELECTION.md` mục 4), không để ở bộ nhớ ngoài không mã hoá.
+- **Bẫy đã trả giá ở P11**: mã hoá đúng một kho là chưa đủ. Dữ liệu D2 chảy sang
+  đâu thì chỗ đó cũng lên D2. Danh sách mốc nhắc là ví dụ: trước P11 nó là D1 và
+  nằm ở `SharedPreferences` thường, hoàn toàn hợp lệ; thêm một nguồn mốc mang
+  chữ người dùng là nó thành D2 ngay, mà không dòng mã nào ở kho đó đổi. Phase
+  sau thêm nguồn dữ liệu nào `MUST` rà lại **đường đi** của nó, không chỉ chỗ
+  lưu đầu tiên.
 
 ## 7. Mạng: không có, trừ hai việc đã khai (ADR-0008)
 
@@ -703,17 +710,26 @@ app mở  →  lõi Rust tính 60 ngày  →  MethodChannel  →  SharedPreferen
 
 ### 11.7. Nhắc việc tại chỗ
 
-Phạm vi ở P6 cố ý **không có lời nhắc người dùng tự đặt**. Lời nhắc tự đặt mang
-chữ người dùng gõ (tên giỗ, việc riêng), tức **D2** mà mục 6 bắt buộc mã hoá
-bằng kho khoá hệ điều hành - việc đó thuộc **P11** cùng sổ tay ghi chú. Ba loại
-mốc hiện có đều do **lõi lịch tính ra**, không chữ nào của người dùng, nên vẫn
-là D1 và không phát sinh nghĩa vụ mã hoá.
+Từ **P11** có **hai nguồn mốc**, gộp lại rồi đẩy sang hệ điều hành bằng đúng
+một đường.
 
-| Nhắc gì | Nguồn |
-| --- | --- |
-| Ngày mùng 1 âm lịch | `lunarDay == 1` của lõi |
-| Ngày rằm | `lunarDay == 15` của lõi |
-| Ngày lễ Việt Nam | danh sách `holidays` của lõi |
+| Nhắc gì | Nguồn | Mức |
+| --- | --- | --- |
+| Ngày mùng 1 âm lịch | `lunarDay == 1` của lõi | D1 |
+| Ngày rằm | `lunarDay == 15` của lõi | D1 |
+| Ngày lễ Việt Nam | danh sách `holidays` của lõi | D1 |
+| Lời nhắc người dùng tự đặt (giỗ, sinh nhật, hẹn) | sổ tay ghi chú, mục 11.9 | **D2** |
+
+**Hệ quả của nguồn thứ hai, và đây là phần dễ bỏ sót nhất của cả P11**: từ lúc
+một mốc mang chữ người dùng gõ, **cả danh sách mốc** lên D2. Trước P11 danh
+sách nằm ở `SharedPreferences` thường và đúng là đủ; sau P11 nó `MUST` nằm
+trong `KhoAnToan.TEP_MOC_NHAC`. Kho cũ được dọn sạch đúng một lần khi app nâng
+cấp (`NhacViec.donKhoCu`), nếu không thì mốc của bản cũ nằm lại đó không khoá,
+mãi mãi.
+
+Thông báo của mốc D2 đặt `VISIBILITY_PRIVATE`, nên màn hình khoá chỉ hiện tên
+app chứ không phơi "Giỗ ông nội". Mốc D1 giữ `VISIBILITY_PUBLIC`: "Rằm tháng
+11" trên màn hình khoá là đúng và có ích.
 
 **Một báo thức mỗi lần, không phải một báo thức mỗi mốc.** App tính sẵn danh
 sách mốc của 120 ngày rồi ghi vào kho riêng; Kotlin đặt báo thức cho mốc gần
@@ -741,9 +757,56 @@ Cổng `scripts/check-android-permissions.sh` có thêm danh sách **`QUYEN_CAM`
 đỏ ngay, kể cả khi một gói bên thứ ba chèn vào.
 
 Hồ sơ Data safety của Google Play **vẫn khai "không thu thập dữ liệu"**: cả hai
-quyền đều không đọc dữ liệu nào của người dùng.
+quyền đều không đọc dữ liệu nào của người dùng, và ghi chú D2 không rời thiết bị
+nên không phải "thu thập" theo khung của Play (`docs/store/google-play.md` mục 3).
 
-### 11.8. Việc còn mở của app
+### 11.8. Sổ tay ghi chú và kho mã hoá (P11)
+
+Ghi chú là thứ **duy nhất** trong app mang chữ người dùng gõ, tức **D2** mà mục
+6 bắt buộc mã hoá bằng kho khoá của hệ điều hành.
+
+**Chọn tự bọc Keystore, không dùng `androidx.security:security-crypto`.** Hai
+đường đều hợp lệ theo `LANGUAGE_SELECTION.md` mục 4. Lý do chọn đường tự bọc:
+
+1. `EncryptedSharedPreferences` kéo theo **Tink**, một phụ thuộc lớn so với
+   ngân sách APK 25 MB mỗi ABI.
+2. Google đã **ngừng phát triển** gói đó.
+3. Phần việc cần ở đây nhỏ và đứng yên: một khoá AES-256, hai tệp. Tự bọc thì
+   không thêm phụ thuộc nào phải ghim phiên bản và rà bản quyền.
+
+**Khuôn tệp**: `[1 byte phiên bản][12 byte IV][bản mã, đã gồm thẻ xác thực 16
+byte]`. IV do chính `Cipher` sinh - Keystore bật
+`setRandomizedEncryptionRequired(true)` theo mặc định và **cấm** truyền IV vào
+lúc mã hoá, nên không dòng nào trong app tự chế số ngẫu nhiên. Ghi ra tệp tạm
+rồi đổi tên, để mất nguồn giữa chừng không bỏ lại một tệp nửa vời.
+
+**Ba điều cố ý không làm:**
+
+| Không làm gì | Vì sao |
+| --- | --- |
+| Không `setUserAuthenticationRequired` | lời nhắc phải nổ được khi màn hình đang khoá, mà receiver lúc đó cần đọc được tiêu đề |
+| Không sao lưu | `data_extraction_rules.xml` đã loại trừ toàn bộ (ADR-0008 mục 2.2); khoá Keystore vốn không rời máy, nên hai điều này nhất quán chứ không phải lỗ hổng |
+| Không nuốt lỗi "kho hỏng" | khoá mất (gỡ app rồi cài lại, khôi phục từ máy khác) thì ghi chú cũ không cứu được. Hiện sổ tay trống ở ca đó khiến người dùng tưởng mình chưa từng ghi gì - **sai lệch nặng hơn một dòng báo lỗi khó nghe**. Màn sổ tay hiện thẳng khối báo lỗi kèm nút bắt đầu lại |
+
+**Mã hoá chạy trên luồng nền.** Keystore và `fd.sync()` có thể chờ hàng trăm
+mili giây; đo được một lượt **ANR thật** trên giả lập khi chúng chạy trên luồng
+giao diện, đúng lúc dịch vụ `com.android.keychain` của hệ cũng đang nghẽn. Mọi
+việc chạm `KhoAnToan` đi qua `MainActivity.chayNen`: một luồng duy nhất (hai
+lượt ghi cùng lúc vào một tệp là hỏng tệp), trả lời Dart trên luồng chính.
+
+**Ba bẫy lịch của lời nhắc lặp hằng năm**, cả ba đều làm lời nhắc nổ sai ngày mà
+không báo lỗi gì, nên cả ba có test riêng ở
+`test/services/moc_ghi_chu_test.dart`:
+
+1. **Giỗ ngày 30 âm.** Tháng âm có 29 hoặc 30 ngày tuỳ năm. Năm mà tháng đó chỉ
+   có 29 ngày thì lõi ném lỗi, và phép tra lùi về ngày 29 - đúng tập quán làm
+   giỗ vào ngày cuối tháng.
+2. **Tháng nhuận trùng tháng giỗ.** Mốc neo luôn lưu `lunarLeap = false` và phép
+   tra cũng luôn hỏi tháng **thường**: giỗ không nhảy sang tháng nhuận.
+3. **Sinh nhật 29/02.** `DateTime(2027, 2, 29)` **không** báo lỗi mà tự trôi
+   sang 01/03, nên phải tự kẹp về 28/02 ở năm thường.
+
+### 11.9. Việc còn mở của app
 
 1. ~~Chưa chạy trên thiết bị hoặc giả lập thật.~~ **Đã chạy 11/12/2026** trên giả lập
    `tsulich_a36_x86_64` (Android 36, x86_64, KVM). Chủ dự án đã nhận giấy phép Android SDK và cấp

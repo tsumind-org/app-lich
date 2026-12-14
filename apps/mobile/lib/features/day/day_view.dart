@@ -10,17 +10,32 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/chuoi_tsulich.dart';
 import '../../models/calendar_day.dart';
 import '../../services/calendar_service.dart';
+import '../../services/so_tay.dart';
+import '../../settings/reminder_settings.dart';
 import '../../theme/design_tokens.dart';
 import '../../widgets/async_panel.dart';
 import '../calendar/day_detail_card.dart';
+import '../notes/so_tay_view.dart';
 
 /// Màn hình một ngày.
 class DayView extends StatefulWidget {
   /// Tạo màn một ngày.
-  const DayView({required this.service, this.initialDate, super.key});
+  const DayView({
+    required this.service,
+    required this.soTay,
+    required this.reminders,
+    this.initialDate,
+    super.key,
+  });
 
   /// Nguồn số liệu lịch.
   final CalendarService service;
+
+  /// Sổ tay ghi chú, mở bằng nút ở thanh trên.
+  final SoTay soTay;
+
+  /// Cài đặt nhắc việc, chuyển tiếp cho màn sổ tay.
+  final ReminderSettings reminders;
 
   /// Ngày mở màn, mặc định là hôm nay. Chỉ test truyền vào để cố định đồng hồ.
   final DateTime? initialDate;
@@ -109,6 +124,22 @@ class _DayViewState extends State<DayView> {
       appBar: AppBar(
         title: Text(
           strings.shortDate(_current.day, _current.month),
+        ),
+        // Cùng ô `leading` như màn Lịch tháng: nút sổ tay ở hai màn `MUST` nằm
+        // một chỗ, nếu không người dùng phải tìm lại mỗi lần đổi tab.
+        leading: IconButton(
+          onPressed: () => Navigator.of(context).push<void>(
+            MaterialPageRoute<void>(
+              builder: (BuildContext context) => SoTayView(
+                soTay: widget.soTay,
+                service: widget.service,
+                reminders: widget.reminders,
+                ngayMoMan: _current,
+              ),
+            ),
+          ),
+          icon: const Icon(Icons.menu_book_outlined),
+          tooltip: strings.soTayTieuDe,
         ),
         actions: <Widget>[
           IconButton(

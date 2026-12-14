@@ -183,15 +183,21 @@ void main() {
       expect(moc.first.khi.isBefore(moc.last.khi), isTrue);
     });
 
-    test('toJson đúng ba khoá mà phía Kotlin đọc', () {
+    test('toJson đúng bốn khoá mà phía Kotlin đọc', () {
       final MocNhac moc = MocNhac(
         khi: DateTime(2026, 12, 24, 7),
         tieuDe: 'Rằm tháng 11',
         noiDung: 'Hôm nay: 24/12/2026.',
       );
 
-      expect(moc.toJson().keys.toSet(), <String>{'khi', 'tieuDe', 'noiDung'});
+      expect(
+        moc.toJson().keys.toSet(),
+        <String>{'khi', 'tieuDe', 'noiDung', 'riengTu'},
+      );
       expect(moc.toJson()['khi'], DateTime(2026, 12, 24, 7).millisecondsSinceEpoch);
+      // Mốc của lõi lịch là dữ liệu công khai, nên KHÔNG đặt cờ riêng tư: màn
+      // hình khoá hiện "Rằm tháng 11" là đúng và có ích.
+      expect(moc.toJson()['riengTu'], isFalse);
     });
   });
 }

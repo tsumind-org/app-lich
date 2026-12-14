@@ -75,10 +75,23 @@ Nguồn từng con số: `docs/ARCHITECTURE.md` mục 5 (múi giờ, các năm l
 | Câu hỏi | Trả lời | Bằng chứng |
 | --- | --- | --- |
 | App có thu thập hoặc chia sẻ dữ liệu người dùng không? | **Không** | `network-egress.json`; `check-network-egress.sh` xanh trong CI; app không có mã mạng nào ngoài mở trình duyệt tới hai tên miền đã khai |
+| App có **lưu** dữ liệu người dùng tự tạo không? | **Có, chỉ trong thiết bị** - sổ tay ghi chú và lời nhắc tự đặt | `apps/mobile/lib/models/ghi_chu.dart`, `apps/mobile/lib/services/kho_ghi_chu.dart` |
+| Dữ liệu đó có được mã hoá khi lưu không? | **Có** - AES-256-GCM, khoá trong Android Keystore, không rời thiết bị | `apps/mobile/android/app/src/main/kotlin/com/tsumind/tsulich/KhoAnToan.kt` |
 | Dữ liệu có được mã hoá khi truyền không? | Không áp dụng - không truyền gì | như trên |
-| Người dùng có xoá được dữ liệu không? | Có - gỡ app là hết; cài đặt nằm trong vùng dữ liệu của app | `apps/mobile/lib/settings/` |
+| Người dùng có xoá được dữ liệu không? | Có - xoá từng ghi chú ngay trong app, hoặc gỡ app là hết sạch | `apps/mobile/lib/features/notes/` |
 | App có thư viện quảng cáo hay phân tích không? | **Không** | `apps/mobile/pubspec.yaml` - 5 phụ thuộc, không gói nào gọi mạng |
 | App có tính năng AI tạo sinh không? | **Không** | toàn bộ phép tính là thuật toán thiên văn trong `crates/tsulich-core/` |
+
+**Vì sao sổ tay ghi chú KHÔNG làm đổi câu trả lời "không thu thập"**: khung của
+Google Play định nghĩa *thu thập* (collect) là dữ liệu **rời khỏi thiết bị** sang
+máy chủ của nhà phát triển hay bên thứ ba. Ghi chú của TsuLich không rời thiết
+bị: không có mã mạng nào chạm tới nó, cổng `check-network-egress.sh` chặn ngay
+lượt CI nếu có. Dữ liệu xử lý hoàn toàn trên máy (*on-device processing only*)
+không phải khai trong Data safety.
+
+Nhưng im lặng về nó thì sai theo hướng khác: người đọc sẽ hiểu là app không lưu
+gì cả. Nên **ba dòng mới ở bảng trên và mục "Sổ tay ghi chú" trong chính sách
+quyền riêng tư `MUST` nói rõ là có ghi chú và ghi chú được mã hoá.**
 
 `MUST` giữ tờ khai này khớp từng dòng với `apps/web/src/pages/privacy.astro`
 (`STORE_SUBMISSION.md` mục 3).
@@ -90,7 +103,7 @@ Danh sách lấy từ **manifest đã gộp** của bản dựng, không phải 
 
 | Quyền | Có ở bản phát hành? | Lý do khai với Play |
 | --- | --- | --- |
-| `android.permission.POST_NOTIFICATIONS` | Có | Hiện lời nhắc ngày rằm, mùng 1 và ngày lễ. App xin khi người dùng bật tính năng, không xin lúc khởi động. Không có quyền này thì phần còn lại của app vẫn chạy đủ |
+| `android.permission.POST_NOTIFICATIONS` | Có | Hiện lời nhắc ngày rằm, mùng 1, ngày lễ, và lời nhắc người dùng tự đặt trong sổ tay. App xin khi người dùng bật tính năng, không xin lúc khởi động. Không có quyền này thì phần còn lại của app vẫn chạy đủ |
 | `android.permission.RECEIVE_BOOT_COMPLETED` | Có | Báo thức của `AlarmManager` mất hết khi tắt nguồn; quyền này để đặt lại lời nhắc mà không bắt người dùng mở app |
 | `com.tsumind.tsulich.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Có | Quyền **tự khai của chính app** (tiền tố là `applicationId`), do `androidx.core` thêm. Không xin gì của hệ, **không hiện trên Play Console** |
 | `android.permission.INTERNET` | **Không** | Chỉ có ở bản debug (Flutter tool thêm để hot reload). Phiên nộp `MUST` chạy lại cổng quyền trên manifest của bản **release** và dán kết quả vào `logs/store/google-play.md` |

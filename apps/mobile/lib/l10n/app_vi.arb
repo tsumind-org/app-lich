@@ -1,5 +1,130 @@
 {
   "@@locale": "vi",
+  "soTayThieuQuyen": "Chưa bật được lời nhắc: hệ điều hành đang chặn thông báo của TsuLich. Vào Cài đặt của máy, mục Thông báo, để bật lại.",
+  "@soTayThieuQuyen": {
+    "description": "Báo khi người dùng đặt lời nhắc cho ghi chú mà hệ chặn thông báo"
+  },
+  "soTayGioNhac": "Giờ nhắc",
+  "@soTayGioNhac": {
+    "description": "Nhãn phần chọn giờ hiện lời nhắc của một ghi chú"
+  },
+  "soTayBaoTruoc": "Báo trước",
+  "@soTayBaoTruoc": {
+    "description": "Nhãn phần chọn báo trước mấy ngày"
+  },
+  "soTayBaoTruocDung": "Đúng hôm đó",
+  "@soTayBaoTruocDung": {
+    "description": "Lựa chọn báo trước 0 ngày"
+  },
+  "soTayBaoTruocNgay": "Trước {ngay} ngày",
+  "@soTayBaoTruocNgay": {
+    "description": "Lựa chọn báo trước n ngày",
+    "placeholders": {
+      "ngay": {
+        "type": "int"
+      }
+    }
+  },
+  "soTayTieuDe": "Sổ tay",
+  "@soTayTieuDe": {
+    "description": "Tiêu đề màn sổ tay ghi chú, và nhãn nút mở nó"
+  },
+  "soTayTrong": "Chưa có ghi chú nào",
+  "@soTayTrong": {
+    "description": "Dòng hiện khi sổ tay chưa có ghi chú nào"
+  },
+  "soTayTrongGoiY": "Bấm dấu cộng để ghi việc cần nhớ: giỗ, sinh nhật, hẹn. Ghi chú chỉ nằm trong máy này và được mã hoá.",
+  "@soTayTrongGoiY": {
+    "description": "Câu gợi ý dưới dòng sổ tay trống"
+  },
+  "soTayThem": "Thêm ghi chú",
+  "@soTayThem": {
+    "description": "Nút thêm một ghi chú mới"
+  },
+  "soTaySua": "Sửa ghi chú",
+  "@soTaySua": {
+    "description": "Tiêu đề màn sửa một ghi chú đã có"
+  },
+  "soTayXoa": "Xoá ghi chú",
+  "@soTayXoa": {
+    "description": "Nút xoá một ghi chú"
+  },
+  "soTayXoaHoi": "Xoá ghi chú này? Không lấy lại được.",
+  "@soTayXoaHoi": {
+    "description": "Câu hỏi xác nhận trước khi xoá một ghi chú"
+  },
+  "soTayLuu": "Lưu",
+  "@soTayLuu": {
+    "description": "Nút lưu ghi chú"
+  },
+  "soTayHuy": "Huỷ",
+  "@soTayHuy": {
+    "description": "Nút bỏ qua, không lưu"
+  },
+  "soTayNhanTieuDe": "Tiêu đề",
+  "@soTayNhanTieuDe": {
+    "description": "Nhãn ô nhập tiêu đề ghi chú"
+  },
+  "soTayThieuTieuDe": "Ghi chú cần một tiêu đề",
+  "@soTayThieuTieuDe": {
+    "description": "Lỗi hiện khi người dùng lưu mà chưa nhập tiêu đề"
+  },
+  "soTayNhanNoiDung": "Nội dung (không bắt buộc)",
+  "@soTayNhanNoiDung": {
+    "description": "Nhãn ô nhập nội dung dài của ghi chú"
+  },
+  "soTayNhanNgay": "Ngày",
+  "@soTayNhanNgay": {
+    "description": "Nhãn phần chọn ngày của ghi chú"
+  },
+  "soTayNhanLap": "Lặp lại",
+  "@soTayNhanLap": {
+    "description": "Nhãn phần chọn kiểu lặp của ghi chú"
+  },
+  "soTayLapKhong": "Không lặp",
+  "@soTayLapKhong": {
+    "description": "Kiểu lặp: chỉ đúng một ngày"
+  },
+  "soTayLapAm": "Hằng năm theo âm lịch",
+  "@soTayLapAm": {
+    "description": "Kiểu lặp: hằng năm theo ngày âm lịch, dùng cho giỗ"
+  },
+  "soTayLapDuong": "Hằng năm theo dương lịch",
+  "@soTayLapDuong": {
+    "description": "Kiểu lặp: hằng năm theo ngày dương lịch, dùng cho sinh nhật"
+  },
+  "soTayNhac": "Nhắc tôi",
+  "@soTayNhac": {
+    "description": "Công tắc bật lời nhắc cho một ghi chú"
+  },
+  "soTayAmLich": "{ngay}/{thang} âm lịch",
+  "@soTayAmLich": {
+    "description": "Ngày âm lịch của ngày neo, hiện dưới ô chọn ngày",
+    "placeholders": {
+      "ngay": {
+        "type": "int"
+      },
+      "thang": {
+        "type": "int"
+      }
+    }
+  },
+  "soTayKhoHongTieuDe": "Không mở được sổ tay",
+  "@soTayKhoHongTieuDe": {
+    "description": "Tiêu đề khối báo lỗi khi kho ghi chú không giải mã được"
+  },
+  "soTayKhoHongGiaiThich": "Khoá mã hoá của máy này không còn mở được dữ liệu cũ. Ghi chú cũ không lấy lại được. Bạn có thể bắt đầu một sổ tay mới.",
+  "@soTayKhoHongGiaiThich": {
+    "description": "Giải thích vì sao kho ghi chú hỏng và còn làm được gì"
+  },
+  "soTayBatDauLai": "Bắt đầu sổ tay mới",
+  "@soTayBatDauLai": {
+    "description": "Nút xoá kho hỏng và bắt đầu lại"
+  },
+  "soTayCoGhiChu": "có ghi chú",
+  "@soTayCoGhiChu": {
+    "description": "Phần đọc màn hình thêm vào ô lịch của ngày có ghi chú"
+  },
   "appName": "TsuLich",
   "@appName": {
     "description": "Tên ứng dụng, hiện ở thanh tiêu đề và trình chuyển ứng dụng"
@@ -28,9 +153,9 @@
   "@nextMonth": {
     "description": "Nhãn đọc màn hình cho nút tiến một tháng"
   },
-  "monthTitle": "Tháng {month} năm {year}",
+  "monthTitle": "Tháng {month}/{year}",
   "@monthTitle": {
-    "description": "Tiêu đề tháng dương lịch",
+    "description": "Tiêu đề tháng dương lịch trên thanh trên. Dạng ngắn vì thanh trên còn nút sổ tay và ba nút điều hướng tháng; năm đầy đủ vẫn hiện ở thẻ chi tiết ngày ngay dưới lưới",
     "placeholders": {
       "month": {
         "type": "int"
