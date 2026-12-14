@@ -26,8 +26,9 @@
       Ghi lại một điều đáng biết: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút -
       đó là quãng Cloudflare cấp chứng thư, **không phải hỏng**. Đừng đi sửa gì trong quãng đó.
 
-> **Phiên sau đọc `logs/handover/20261213_BG-U5HTN_lo-trinh-con-lai-p8-p11-va-token.md` trước.**
-> Phiếu đó là bản đồ đường đi còn lại (P8 → P11), kèm **bảng token cần cấp** và thứ tự phụ thuộc.
+> **Phiên sau đọc `logs/handover/20261214_BG-TSQG3_website-len-song-do-lcp-va-ho-so-c1.md` trước.**
+> Đó là phiếu mới nhất: website đã lên sóng, số đo nghiệm thu, **17 dòng `MUST NOT`**, và bảng việc
+> còn lại. Phiếu cũ `BG-U5HTN` vẫn đúng cho phần **token và lộ trình P8 → P11**, đọc sau.
 
 👤 **Chờ chủ dự án** (không chặn việc đang làm):
 1. ~~Phiếu `BG-TM4VX` mục 2.1~~ - **XONG 13/12/2026**. Repo công khai
@@ -139,6 +140,9 @@
 | Task | Agent | Bắt đầu |
 | --- | --- | --- |
 | (không có) | | |
+
+> Phiên **P9 phần website** đóng lúc 14/12/2026. Cây sạch, không file nào khoá, 11 PR gộp trong
+> phiên (#7 tới #17), không nhánh phụ nào còn mở ngoài ba PR Dependabot có từ trước.
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
