@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Khởi tạo CodeQL
-        uses: github/codeql-action/init@89716f1c7b395d312f59b6b513cd0a36c87abca5 # v4
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: rust
           # Lõi là một crate thuần, không bước sinh mã nào, nên CodeQL đọc thẳng
@@ -44,6 +44,6 @@ jobs:
           build-mode: none
 
       - name: Phân tích
-        uses: github/codeql-action/analyze@89716f1c7b395d312f59b6b513cd0a36c87abca5 # v4
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:rust
