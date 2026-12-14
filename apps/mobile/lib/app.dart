@@ -10,6 +10,7 @@ import 'features/settings/settings_view.dart';
 import 'features/year/year_view.dart';
 import 'l10n/generated/chuoi_tsulich.dart';
 import 'services/calendar_service.dart';
+import 'services/so_tay.dart';
 import 'settings/display_settings.dart';
 import 'settings/reminder_settings.dart';
 import 'theme/app_theme.dart';
@@ -21,6 +22,7 @@ class TsuLichApp extends StatelessWidget {
     required this.service,
     required this.settings,
     required this.reminders,
+    required this.soTay,
     required this.appVersion,
     super.key,
   });
@@ -33,6 +35,9 @@ class TsuLichApp extends StatelessWidget {
 
   /// Cài đặt nhắc việc.
   final ReminderSettings reminders;
+
+  /// Sổ tay ghi chú của người dùng.
+  final SoTay soTay;
 
   /// Phiên bản app, hiện ở màn cài đặt.
   final String appVersion;
@@ -61,6 +66,7 @@ class TsuLichApp extends StatelessWidget {
         service: service,
         settings: settings,
         reminders: reminders,
+        soTay: soTay,
         appVersion: appVersion,
       ),
     );
@@ -74,6 +80,7 @@ class HomeShell extends StatefulWidget {
     required this.service,
     required this.settings,
     required this.reminders,
+    required this.soTay,
     required this.appVersion,
     super.key,
   });
@@ -86,6 +93,9 @@ class HomeShell extends StatefulWidget {
 
   /// Cài đặt nhắc việc.
   final ReminderSettings reminders;
+
+  /// Sổ tay ghi chú.
+  final SoTay soTay;
 
   /// Phiên bản app.
   final String appVersion;
@@ -163,9 +173,18 @@ class _HomeShellState extends State<HomeShell> {
   Widget _buildScreen(int index) {
     switch (index) {
       case 0:
-        return DayView(service: widget.service);
+        return DayView(
+          service: widget.service,
+          soTay: widget.soTay,
+          reminders: widget.reminders,
+        );
       case 1:
-        return MonthView(service: widget.service, settings: widget.settings);
+        return MonthView(
+          service: widget.service,
+          settings: widget.settings,
+          soTay: widget.soTay,
+          reminders: widget.reminders,
+        );
       case 2:
         return YearView(service: widget.service);
       case 3:
@@ -174,6 +193,7 @@ class _HomeShellState extends State<HomeShell> {
         return SettingsView(
           settings: widget.settings,
           reminders: widget.reminders,
+          soTay: widget.soTay,
           service: widget.service,
           appVersion: widget.appVersion,
         );

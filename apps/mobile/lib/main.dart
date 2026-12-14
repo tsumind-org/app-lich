@@ -4,8 +4,11 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'models/ghi_chu.dart';
+import 'services/kho_ghi_chu.dart';
 import 'services/nhac_viec.dart';
 import 'services/rust_calendar_service.dart';
+import 'services/so_tay.dart';
 import 'services/widget_lich.dart';
 import 'settings/display_settings.dart';
 import 'settings/reminder_settings.dart';
@@ -26,6 +29,10 @@ Future<void> main() async {
   await settings.load();
   await reminders.load();
 
+  // Sổ tay KHÔNG nạp ở đây mà nạp sau khung hình đầu: nó đọc qua kênh sang
+  // Keystore, mà ngân sách khởi động nguội là 1,5 giây.
+  final SoTay soTay = SoTay(const KhoGhiChuKenh());
+
   final RustCalendarService service = RustCalendarService();
 
   runApp(
@@ -33,6 +40,7 @@ Future<void> main() async {
       service: service,
       settings: settings,
       reminders: reminders,
+      soTay: soTay,
       appVersion: appVersion,
     ),
   );
@@ -42,11 +50,22 @@ Future<void> main() async {
   // tự nuốt lỗi nên không cần `await`.
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     final DateTime bayGio = DateTime.now();
+
+    // Nạp sổ tay ở đây chứ không để màn sổ tay tự nạp: lưới lịch tháng cần
+    // biết ngày nào có ghi chú để chấm dấu, mà người dùng thấy lưới trước khi
+    // họ mở sổ tay. Để màn sổ tay nạp thì chấm chỉ hiện sau lần đầu mở sổ tay,
+    // và biến mất sau mỗi lần khởi động lại app.
+    await soTay.nap();
+
     await capNhatWidgetLich(service, tuNgay: bayGio);
 
     // Đặt lại mốc nhắc mỗi lần mở app: danh sách cũ sẽ cạn sau vài tháng, và
     // đây là chỗ duy nhất chắc chắn chạy được mà không cần quyền nền nào.
-    if (reminders.coBat) {
+    //
+    // Điều kiện `MUST` xét cả hai nguồn mốc. Chỉ xét `reminders.coBat` thì
+    // người tắt hết nhắc mùng 1, rằm, ngày lễ nhưng có đặt lời nhắc giỗ sẽ
+    // không bao giờ được tính lại mốc, và lời nhắc của họ lặng lẽ cạn.
+    if (reminders.coBat || soTay.danhSach.any((GhiChu g) => g.nhac)) {
       await capNhatNhacViec(
         service,
         loai: reminders.loaiDangBat,
@@ -54,6 +73,7 @@ Future<void> main() async {
         gio: reminders.gio,
         phut: reminders.phut,
         bayGio: bayGio,
+        ghiChu: soTay.danhSach,
       );
     }
   });
