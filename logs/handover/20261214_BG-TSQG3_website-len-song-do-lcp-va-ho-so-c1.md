@@ -173,8 +173,24 @@ mục 👤 điểm 8 có bảng đầy đủ.
 Điểm đáng giữ: bước đó **không làm đỏ** lượt phát hành vì chuyện này, chỉ phát `::warning::` rồi in
 bảng CNAME. Website vẫn lên sóng, và người đọc log biết ngay phải làm gì.
 
-> **Mẹo dùng lại được**: "lượt triển khai xanh" `MUST NOT` được coi là "website lên sóng". Cổng
+> > **Mẹo dùng lại được**: "lượt triển khai xanh" `MUST NOT` được coi là "website lên sóng". Cổng
 > nghiệm thu thật là một lượt gọi HTTP vào **đúng tên miền sản phẩm**, không phải màu của lượt chạy CI.
+
+**Phiên này đã làm nốt phần làm được** (PR #12): bước nay tự tra zone, kiểm bản ghi, và tạo CNAME
+nếu chưa có. Lượt chạy thật 14/12/2026 tách bạch đúng hai nửa:
+
+```
+Tên miền lich.tsumind.com đã gắn vào project, không gắn lại.
+Không thấy zone tsumind.com trong phạm vi của token.
+```
+
+Nửa đầu xong (token đủ *Account* `Pages Write`), nửa sau không: token **không nhìn thấy** zone
+`tsumind.com`. Hai việc này cần **hai quyền khác nhau**, và đó là điểm mấu chốt mà bản trước bỏ sót.
+
+Nên bản ghi CNAME vẫn là việc của chủ dự án, nhưng nay có **hai đường** thay vì một, và cả hai đều
+một thao tác: tạo tay một bản ghi, **hoặc** cấp cho token thêm *Zone* -> `DNS` -> `Edit` rồi chạy
+lại workflow - lần đó bước sẽ tự tạo, và từ đó về sau không ai phải làm tay nữa. Bảng đầy đủ ở
+`logs/STATE.md` mục 👤 điểm 8.
 
 ### 3.2. Bộ quy ước lên 13.90.0 giữa phiên
 
@@ -193,53 +209,38 @@ lớp bản sắc đỏ Tết tạm trong `apps/web/src/styles/global.css` còn 
 
 ## 4. Việc MỚI phiên này mở ra
 
-### 4.1. 🟠 Trang chủ đánh dấu ngày DỰNG là "hôm nay" - chủ dự án chọn hướng
+### 4.1. ✅ Trang chủ đánh dấu ngày DỰNG là "hôm nay" - ĐÃ SỬA XONG trong phiên
 
-Đo 14/12/2026: trang live hiện thẻ ngày `Chủ nhật 13/12`, và ô **13** trong lịch tháng mang vòng đỏ
-`day-cell--today`, trong khi hôm nay là **thứ hai 14/12**. Đã xác nhận **có JavaScript chạy** bằng
-ảnh chụp trang sau khi dựng xong, không chỉ đọc HTML thô bằng `curl`.
+Chủ dự án uỷ quyền chọn hướng, nên phiên này làm luôn. **Ba tầng, và tầng nào cũng phải sửa** - bỏ
+sót một tầng là lỗi còn nguyên một phần:
 
-**Hai tầng nguyên nhân, đừng gộp làm một:**
-
-1. **Nhịp dựng lại sai đơn vị.** Thẻ ngày cũ đi theo **ngày**, mà `schedule` chỉ dựng lại **mùng 1
-   hằng tháng** (`cron: '10 0 1 * *'`). `docs/ARCHITECTURE.md` mục 10.8 điểm 3 **có** liệu trước
-   việc "tháng dựng sẵn sẽ cũ" và đặt lịch đó cho nó - nhưng **lịch tháng** cũ theo tháng còn **thẻ
-   ngày** cũ theo ngày, hai nhịp khác nhau mà chỉ có một cơ chế dựng lại.
-   Phần trình duyệt có `syncWithClock`, nhưng đọc kỹ thì nó chỉ vẽ lại khi **khác tháng**
-   (`apps/web/src/scripts/calendar-island.ts` dòng 121-128), nên trong cùng một tháng nó không làm
-   gì. Nút "Hôm nay" tính lại đúng, nhưng chỉ **khi bấm** - mà người vào trang để xem ngày hôm nay
-   thì không có lý do gì để bấm một nút tên là "Hôm nay".
-
-2. **Bản dựng lấy ngày theo múi giờ MÁY DỰNG, không phải UTC+7.** `scripts/build-web-data.sh` dùng
-   `date +%Y`, `date +%-m`, `date +%-d` trần, mà runner GitHub chạy **UTC**. Bằng chứng đo được:
-   lượt dựng lúc **18:35 UTC ngày 13/12** đã là **01:35 ngày 14/12 giờ Việt Nam**, mà nó vẫn sinh ra
-   ngày 13/12. Nghĩa là **dù có dựng lại hằng ngày thì bảy giờ đầu của mỗi ngày Việt Nam vẫn sai**.
-   Đây đúng là cái bẫy `AGENTS.md` mục B.5 cảnh báo, chỉ khác một chỗ quan trọng: múi giờ không bị
-   **viết cứng**, nó **vắng mặt** - nên nó lặng lẽ thừa hưởng múi giờ của máy, và trên máy lập trình
-   viên ở Việt Nam thì mọi thứ trông đúng.
-
-**Để công bằng với bản hiện tại**: thẻ đó **không** mang nhãn "Hôm nay" - nó là thẻ chi tiết một
-ngày - và trang **có** ghi "Bản tĩnh này dựng ngày 13/12/2026 cho Tháng 12 năm 2026". Nên đây không
-phải chuyện trang nói dối. Nhưng **vòng đỏ trên ô 13 thì đúng là một lời khẳng định bằng hình**, và
-ghi chú kia lại nằm ở cột bên kia của bố cục.
-
-**Tầng 2 đã SỬA XONG trong phiên này** (PR #10): `scripts/build-web-data.sh` nay lấy ngày theo
-`Asia/Ho_Chi_Minh`, gọi `date` một lần rồi tách ba biến. Thử âm ở đúng mốc lượt dựng thật
-(18:35 UTC ngày 13/12 ⇒ 14/12) và ở biên năm (17:30 UTC ngày 31/12 ⇒ 01/01/2027). Nên việc còn lại
-cho chủ dự án **thuần là chọn nhịp**:
-
-| Hướng | Được | Mất |
+| Tầng | Lỗi | Sửa ở |
 | --- | --- | --- |
-| **Dựng lại hằng ngày** - `cron` từ `10 0 1 * *` sang `10 0 * * *` | Một dòng; giữ triết lý "trang là HTML tĩnh"; JS ban đầu vẫn 2,0 KB; đúng cho cả người tắt JS | Vẫn sai trong quãng 00:00 tới 07:10 giờ VN mỗi ngày; mỗi ngày một lượt dựng (1 phút 13 giây, miễn phí với repo công khai) |
-| **Nới `syncWithClock` để so cả ngày** | Luôn đúng cho người bật JavaScript, không phụ thuộc nhịp dựng | Thêm việc vào đường tới hạn; **CLS đang đo được 0** và rất đáng giữ, nên phải vẽ lại mà không xô bố cục; người tắt JS vẫn thấy ngày dựng |
-| **Rẻ nhất**: bỏ `day-cell--today` khỏi bản tĩnh, để JS gắn | Trang tĩnh thôi khẳng định ngày nào là hôm nay; không đổi nhịp dựng, không thêm mã vào đường tới hạn | Người tắt JS không còn thấy ô nào được đánh dấu |
+| Bản dựng | `date` trần lấy ngày theo múi giờ máy dựng, mà runner chạy UTC | PR #10 |
+| Nhịp dựng lại | `schedule` hằng tháng, trong khi thẻ ngày cũ đi theo **ngày** | PR #12 |
+| Trình duyệt | `syncWithClock` chỉ so **tháng**, nên cùng tháng thì không vẽ lại | PR #11 |
 
-Làm **cả ba** cũng hợp lý: sửa múi giờ, cron hằng ngày lo người tắt JS, JS lo phần còn lại.
+Tầng thứ ba hoá ra là **hai lỗi chồng nhau**, và đây là phần đáng ghi nhất: ngoài việc chỉ so tháng,
+`state.selectedDay` còn được khởi tạo bằng `findTodayOrFirst()`, tức bằng **ngày hôm nay**, trong
+khi DOM đang hiện **ngày dựng**. Hai thứ lệch nhau ngay từ lúc khởi tạo, nên **dù sửa lỗi so tháng
+thì phép so `state.selectedDay !== day` vẫn thấy "không có gì đổi" và bỏ qua**. Nay khởi tạo bằng
+`markedDay()`, đọc thẳng ô mà bản dựng đã đánh dấu.
 
-> **Mẹo dùng lại được**: với trang dựng sẵn, `MUST` hỏi "nội dung này cũ đi theo nhịp nào" cho
-> **từng khối**, rồi lấy nhịp **ngắn nhất** làm nhịp dựng lại. Và `MUST` hỏi tiếp "ngày giờ ở đây
-> lấy từ đồng hồ nào" - `date` trần trong một script dựng là một quyết định múi giờ ngầm, và nó
-> luôn ngầm chọn sai ở CI.
+Nhánh cùng-tháng cố ý **không** gọi `showMonth`: số liệu cả tháng đã nằm sẵn trong trang, gọi nó sẽ
+kéo 28 KB wasm cho việc không cần, phá lời hứa "chỉ xem tháng hiện tại thì không tải một byte wasm
+nào" ghi ở đầu tệp.
+
+**Thử nghiệm quyết định**: dựng một trang tĩnh đánh dấu **ngày 13** trong khi hôm nay là **14**, mở
+bằng Chrome thật. Vòng đỏ nhảy sang ô 14, thẻ hiện "14/12, Mùng 6 tháng 11 năm Bính Ngọ, ngày Nhâm
+Tuất", và **CLS vẫn 0** - phép vẽ lại chỉ ghi chữ vào các ô `data-field` có sẵn và bật tắt một
+class, không chèn hay bỏ phần tử nào.
+
+Nhịp dựng lại chọn `37 17 * * *` = **00:37 giờ Việt Nam**. Hai điều đáng giữ: `0 0 * * *` cho "đẹp"
+sẽ rơi vào 07:00 sáng giờ Việt Nam, tức bảy tiếng đầu mỗi ngày trang vẫn mang ngày hôm trước; và
+phút `:37` tránh quãng đầu giờ, nơi GitHub ghi rõ lượt `schedule` có thể bị hoãn vì tải cao.
+
+> `MUST` biết: GitHub **tự tắt** lượt `schedule` của repo công khai khi repo không có hoạt động nào
+> trong 60 ngày. Một nhịp hằng ngày chết im lặng đúng là kiểu hỏng mà nhịp này sinh ra để diệt.
 
 ### 4.2. 🟠 Lỗi tương phản điều hướng trong app, và cổng kiểm mới chưa nối vào CI
 
@@ -314,6 +315,18 @@ Nối tiếp tám dòng ở `BG-U3PQW` mục 5. Mọi dòng dưới đây đều
    là triển khai mã chưa qua CI.
 10. **`MUST NOT` đo LCP bằng một lượt Lighthouse duy nhất.** Biến thiên đo được tới vài trăm mili
     giây; `MUST` 3 lượt lấy trung vị.
+11. **`MUST NOT` để một lời gọi `jq` trần trong bước gắn tên miền.** Ống trần hay phép gán trần
+    thất bại sẽ giết cả bước dưới `bash -e` (đo được mã thoát 5 và 127), và khối hướng dẫn CNAME
+    không kịp in ra - tức mất đúng thứ người đọc log cần. Dùng `|| true` cho ống chỉ in log, hoặc
+    `|| rc=$?` cho phép gán.
+12. **`MUST NOT` tin mã thoát của `curl` là đủ để biết Cloudflare đã thành công.**
+    `--fail-with-body` chỉ bật từ HTTP 400 trở lên, nên một lượt trả **200 kèm `"success": false`**
+    đi lọt. Mọi lượt gọi `MUST` qua `phong_bi_ok`.
+13. **`MUST NOT` coi "có bản ghi trùng tên" là "có bản ghi đúng".** Một `A` trỏ máy chủ cũ hay một
+    `CNAME` trỏ project khác đều làm trang không bao giờ lên, mà nếu chỉ đếm `length` thì log đọc
+    vào lại thấy yên tâm. Xét cả `type`, `content` và `proxied`.
+14. **`MUST NOT` đặt `cron` theo giờ UTC tròn cho "dễ nhớ".** `0 0 * * *` rơi vào 07:00 sáng giờ
+    Việt Nam. Và tránh quãng đầu giờ: GitHub ghi rõ lượt `schedule` có thể bị hoãn lúc tải cao.
 
 ---
 
@@ -324,7 +337,7 @@ Nối tiếp tám dòng ở `BG-U3PQW` mục 5. Mọi dòng dưới đây đều
 | P0, P1, P2, P3, P4c, P5, P6, P7 | ✅ xong |
 | **P4** | 🔸 tiêu chí **LCP/CLS đã đo xong** (mục 1.1), khép được một trong hai việc còn mở. Việc còn lại: **video giới thiệu 30-90 giây** (`PRODUCT_POLICY.md` mục 5) vẫn chặn vì máy không có `ffmpeg` để xuất WebM cạnh MP4 |
 | **P8** | ⛔ chặn: chưa có máy Android thật; thêm việc 4.2 (tương phản điều hướng) |
-| **P9** | 🔸 phần triển khai website **xong**; phần ký + đóng gói vẫn chặn vì chưa có khoá ký |
+| **P9** | 🔸 phần triển khai website **xong** (CI tự dựng, tự triển khai, tự gắn tên miền, tự tạo DNS khi đủ quyền); còn **một bản ghi CNAME** cần chủ dự án. Phần ký + đóng gói vẫn chặn vì chưa có khoá ký |
 | P10 | 🔸 hồ sơ Play đã soạn; nộp chặn sau P9 |
 | P11 | ⬜ chưa bắt đầu; **không** bị chặn kỹ thuật - vẫn là phase lớn duy nhất làm được ngay |
 
