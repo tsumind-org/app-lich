@@ -74,6 +74,20 @@ jobs:
             apps/mobile/android/app/src/main/res \
             --bo-qua 'apps/web/public/anh/*' --bo-qua 'assets/store/*' --css apps/web/src
 
+      # Tương phản thanh điều hướng + bộ chọn Sáng/Tối/Hệ thống (ADR-0033,
+      # `DESIGN_SYSTEM.md` mục 1.1). Cổng TĨNH: nó trả lời "có khai màu biểu
+      # tượng không", còn "màu khai ra có đọc được trên nền thật không" là việc
+      # của `apps/mobile/test/theme/tuong_phan_dieu_huong_test.dart` - hai thứ
+      # bổ sung nhau, cổng này KHÔNG thay test đo.
+      # Không dùng `--bo-qua`: cổng tự bỏ tệp test và mã sinh theo mẫu tên, và
+      # mọi tệp còn lại của repo này đều đạt, nên một ngoại lệ ở đây sẽ là
+      # ngoại lệ không có lý do - thứ `DESIGN_SYSTEM.md` mục 1.1 đòi phải ghi.
+      - name: Tương phản điều hướng và bộ chọn giao diện
+        run: |
+          python3 -I .standards/scripts/check-giao-dien-app.py \
+            apps/mobile/lib apps/mobile/android/app/src/main/res \
+            apps/web/src apps/web/public
+
       # Lõi khai không gọi mạng ngoài E1-E5 của ADR-0008. Cổng này chặn mọi đích
       # đến xuất hiện trong mã mà chưa khai ở `network-egress.json`.
       - name: Đường mạng của sản phẩm đúng như đã khai
