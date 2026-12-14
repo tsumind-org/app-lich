@@ -65,7 +65,12 @@ if (root && grid && titleEl && bootstrap?.textContent) {
       year: first.solarYear,
       month: first.solarMonth,
       days: initial,
-      selectedDay: findTodayOrFirst(initial),
+      // Khởi tạo theo ô mà BẢN DỰNG đã đánh dấu, KHÔNG phải theo hôm nay. Trạng
+      // thái phải khớp với thứ đang hiện trên màn hình; nếu không thì
+      // `syncWithClock` bên dưới thấy "không có gì đổi" rồi bỏ qua, trong khi
+      // DOM vẫn mang ngày dựng. Đó đúng là lỗi đã xảy ra thật - xem
+      // `logs/STATE.md`, mục sự cố ngày 14/12/2026.
+      selectedDay: markedDay() ?? findTodayOrFirst(initial),
     };
 
     enableControls();
@@ -81,6 +86,14 @@ function enableControls(): void {
       button.hidden = false;
     }
   }
+}
+
+/** Ngày mà bản dựng tĩnh đã đánh dấu, đọc thẳng từ DOM. */
+function markedDay(): number | undefined {
+  const cell = grid?.querySelector<HTMLElement>('.day-cell--today[data-day]');
+  const value = cell?.dataset['day'];
+  const day = value ? Number(value) : Number.NaN;
+  return Number.isFinite(day) ? day : undefined;
 }
 
 /** Ngày hôm nay nếu nằm trong tháng, nếu không thì ngày 1. */
@@ -120,10 +133,27 @@ function attachEvents(state: State): void {
 /** Nếu đồng hồ máy đã sang tháng khác bản dựng, vẽ lại cho đúng. */
 async function syncWithClock(state: State): Promise<void> {
   const now = new Date();
-  const sameMonth = state.year === now.getFullYear() && state.month === now.getMonth() + 1;
+  const year = now.getFullYear();
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
 
-  if (!sameMonth) {
-    await showMonth(state, now.getFullYear(), now.getMonth() + 1, now.getDate());
+  // Khác THÁNG: phải nạp lõi WebAssembly để tính tháng mới.
+  if (state.year !== year || state.month !== month) {
+    await showMonth(state, year, month, day);
+    return;
+  }
+
+  // Cùng tháng nhưng khác NGÀY: số liệu cả tháng đã nằm sẵn trong trang, nên chỉ
+  // cần chọn lại ngày. `MUST NOT` gọi `showMonth` ở nhánh này - nó kéo theo 28 KB
+  // wasm cho một việc mà dữ liệu đã có, phá lời hứa "chỉ xem tháng hiện tại thì
+  // không tải một byte wasm nào" ghi ở đầu tệp.
+  //
+  // Nhánh này tồn tại vì trang là HTML dựng sẵn: ngày được đánh dấu là ngày của
+  // LÚC DỰNG, không phải lúc người ta mở trang. Bản dựng lại chạy hằng ngày lúc
+  // nửa đêm giờ Việt Nam, nhưng người xem ở múi giờ khác - hoặc mở trang trong
+  // quãng vài phút trước lượt dựng - vẫn thấy ngày cũ nếu thiếu nhánh này.
+  if (state.selectedDay !== day && state.days.some((item) => item.solarDay === day)) {
+    selectDay(state, day);
   }
 }
 
