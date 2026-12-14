@@ -90,7 +90,32 @@
    **Nếu phải dựng lại từ đầu**: token triển khai vẫn **không** có quyền *Zone*, nên bản ghi CNAME
    vẫn là việc tay. Muốn tự động hẳn thì cấp cho token thêm *Zone* -> `DNS` -> `Edit` trên zone
    `tsumind.com` (đọc kỹ cảnh báo về "token gắn với một người dùng" ở lịch sử mục này).
-9. 🟠 **Lỗi tương phản điều hướng trong app, và cổng kiểm mới chưa nối vào CI.** Bộ quy ước
+9. 🟡 **Bản ghi `A` proxied làm bước gắn tên miền tự mâu thuẫn** - lỗi **có sẵn từ trước**, lượt rà
+   độc lập PR #16 phát hiện khi dựng bảng chân trị, nằm ngoài phạm vi PR đó nên để lại đây.
+
+   Một bản ghi `A` proxied cũng là cách **hợp lệ** để tên miền tuỳ chỉnh của Pages lên `active`.
+   Nhưng phép đối chiếu của bước chỉ chấp nhận `CNAME` trỏ đúng `lich-tsumind.pages.dev`, nên với
+   bản ghi `A` nó in trong cùng một lượt:
+
+   ```
+   ::warning::lich.tsumind.com ĐÃ CÓ bản ghi DNS nhưng KHÔNG đúng thứ cần
+   ...
+   ĐẠT: https://lich.tsumind.com đã lên sóng.
+   ```
+
+   Cùng họ với cảnh báo sai mà PR #15 và #16 đã dọn. Chưa gặp trong đời thật vì bản ghi hiện tại là
+   `CNAME` đúng, nên để mức 🟡.
+
+   **Hướng sửa**: khi `TT_HIEN = active` thì `MUST NOT` phát cảnh báo "bản ghi sai" - Cloudflare đã
+   tự nói nó chạy được. Chỉ nên hạ xuống một dòng ghi chú rằng bản ghi không phải dạng bước này tự
+   quản được.
+
+   **Hai góp ý nhỏ cùng lượt rà, gộp làm một lần**: dòng `ĐẠT` ở ca lượt đọc cuối hỏng nên thêm
+   "(theo lượt đọc trước)" cho khỏi nghe chắc nịch; và `khong-doc-duoc` nay dính qua hai lượt đọc
+   nên sinh dòng `giữ nguyên kết luận của lượt đọc trước: khong-doc-duoc`, mà "không đọc được"
+   không phải một kết luận.
+
+10. 🟠 **Lỗi tương phản điều hướng trong app, và cổng kiểm mới chưa nối vào CI.** Bộ quy ước
    **13.90.0** (về giữa phiên 14/12/2026) mang theo cổng `check-giao-dien-app.py` (ADR-0033,
    `DESIGN_SYSTEM.md` mục 1.1). Chạy thử trên repo này thì nó bắt **một lỗi thật**:
    `apps/mobile/lib/theme/app_theme.dart:127` đặt `NavigationBarThemeData(indicatorColor:
@@ -104,7 +129,7 @@
    khi không, cho cả bản sáng và bản tối.
    **Làm cùng một lượt**: nối `check-giao-dien-app.py` vào `.github/workflows/standards.yml`. Nối
    trước khi sửa là CI đỏ ngay, nên hai việc này đi chung một PR.
-10. **Nộp hồ sơ huy hiệu C1** (OpenSSF Best Practices). Hồ sơ đã soạn xong ở
+11. **Nộp hồ sơ huy hiệu C1** (OpenSSF Best Practices). Hồ sơ đã soạn xong ở
    `docs/certification/openssf-best-practices.{md,json}`, 67 tiêu chí, mọi bằng chứng đã có URL
    công khai. 👤 đăng nhập bestpractices.dev bằng GitHub `tsumind-tsudev`, thêm dự án
    `https://github.com/tsumind-org/app-lich`, rồi điền theo tệp JSON.
@@ -456,6 +481,37 @@
   `docs/ARCHITECTURE.md` mục 9.
 
 ## Sự cố trong lúc làm việc
+
+- 14/12/2026 (P9) - **Ba vòng rà độc lập liên tiếp bắt ba lỗi cảnh báo sai, và tôi sai cả hai
+  chiều.** Bước gắn tên miền cố ý **không bao giờ làm đỏ** lượt chạy, nên `::warning::` là kênh báo
+  hiệu **duy nhất** của nó. Cả hai hướng hỏng đều nặng, và tôi mắc đủ cả hai:
+
+  | PR | Hướng hỏng | Lỗi |
+  | --- | --- | --- |
+  | #15 | **ồn ào sai** | Tên miền `active` mà vẫn giục tạo tay bản ghi đã tồn tại. Với nhịp hằng ngày là **365 cảnh báo sai mỗi năm** |
+  | #16 (bản đầu) | **im lặng sai** | Cờ `DA_TAO` dập cảnh báo cho **mọi** trạng thái khác `active`, gồm `khong-thay` và `error` |
+
+  Ca `error` của bản đầu #16 là ca chí mạng: nhánh `*)` **do chính tôi viết** in `MUST NOT coi nó là
+  'đã xong'`, rồi cờ của tôi coi nó là đã xong ngay dòng sau.
+
+  **Mẹo dùng lại được**: với một bước cố ý không bao giờ đỏ, `MUST` dựng **bảng chân trị đầy đủ**
+  cho mọi tổ hợp cờ và trạng thái trước khi thêm bất kỳ nhánh "im lặng" nào. Lượt rà làm đúng thế
+  (2 giá trị cờ x 10 giá trị trạng thái) và tìm ra ngay hai ô sai. Và **im lặng sai nặng hơn ồn ào
+  sai**: ồn ào thì người ta còn thấy mà bực, im lặng thì không ai biết có chuyện.
+
+- 14/12/2026 (P9) - **Giàn thử giả lập đo sai một đường khác hẳn đường đang muốn đo.** Thử âm ba ca
+  mới của PR #16 đều báo 0 cảnh báo, suýt làm tôi kết luận phép sửa không ăn rồi đi sửa nhầm chỗ.
+  Nguyên nhân ở **giàn thử**, không ở mã: bước gọi endpoint `/domains` nhiều lượt, mà biến giả lập
+  của tôi đè từ lượt **thứ hai** thay vì lượt cuối, nên lượt đọc đầu đã hỏng và `TT_HIEN` không bao
+  giờ có giá trị.
+
+  Lượt rà còn đính chính tiếp con số tôi tưởng đã đúng: trên đường tên miền **chưa gắn**, endpoint
+  đó bị chạm **bốn** lượt chứ không phải ba, vì có thêm lượt `POST` gắn tên miền. Giàn thử đếm theo
+  URL mà **không tách phương thức** sẽ lệch chỉ số đúng một bậc và lại đè nhầm lượt.
+
+  **Mẹo dùng lại được**: giàn thử giả lập theo lượt gọi `MUST` biết đúng số lượt mà mã thật gọi, và
+  `MUST` tách theo **cả endpoint lẫn phương thức**. Một con số 0 từ giàn thử sai trông y hệt một con
+  số 0 từ phép sửa đúng.
 
 - 14/12/2026 (P9) - **Rà độc lập bắt ba lỗi thật trong bước tạo bản ghi DNS, qua ba lượt.**
   PR #12 thuộc làn C nên `duyet-pr.py` đòi subagent opus rà độc lập; lượt một kết luận **CÓ VẤN ĐỀ**
