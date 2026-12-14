@@ -88,6 +88,15 @@ jobs:
             apps/mobile/lib apps/mobile/android/app/src/main/res \
             apps/web/src apps/web/public
 
+      # Bước gắn tên miền trong workflow triển khai cố ý KHÔNG BAO GIỜ làm đỏ
+      # lượt chạy, nên `::warning::` là kênh báo hiệu duy nhất của nó và không
+      # cổng nào bắt được lỗi ở đó. Giàn thử này là chỗ bảng chân trị của bước
+      # đó chạy được: nó trích đúng đoạn `run:` ra khỏi YAML, thay `curl` bằng
+      # bản giả tách theo CẢ endpoint LẪN phương thức, rồi soi từng dòng ra.
+      # Chín ca, gồm cả ba ca hồi quy của PR #15, #16 và lỗi bản ghi A proxied.
+      - name: Giàn thử bước gắn tên miền
+        run: python3 -I scripts/thu-buoc-ten-mien.py
+
       # Lõi khai không gọi mạng ngoài E1-E5 của ADR-0008. Cổng này chặn mọi đích
       # đến xuất hiện trong mã mà chưa khai ở `network-egress.json`.
       - name: Đường mạng của sản phẩm đúng như đã khai
