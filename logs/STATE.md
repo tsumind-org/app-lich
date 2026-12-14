@@ -10,36 +10,17 @@
       phông tự lưu trữ, ảnh hồ sơ Google Play) làm ngay sau đó.
 - [x] ~~**Hai secret của Environment `production`**~~ - **xong 13/12/2026**, và lượt triển khai đầu
       tiên đã **thành công**: website lên sóng ở `lich-tsumind.pages.dev`.
-- [ ] 🟠 **Trang chủ đánh dấu ngày DỰNG là "hôm nay", không phải ngày người xem.** Đo 14/12/2026:
-      trang live hiện thẻ ngày `Chủ nhật 13/12` và ô **13** trong lịch tháng mang vòng đỏ
-      `day-cell--today`, trong khi hôm nay là thứ hai 14/12. Đã xác nhận **có JavaScript chạy** bằng
-      ảnh chụp trang, không chỉ đọc HTML thô.
+- [x] ~~**Trang chủ đánh dấu ngày DỰNG là "hôm nay"**~~ - **xong 14/12/2026**. Ba tầng đều đã sửa:
+      bản dựng lấy ngày theo `Asia/Ho_Chi_Minh` thay vì đồng hồ máy dựng (PR #10); `schedule` dựng
+      lại **hằng ngày** lúc `37 17 * * *` = 00:37 giờ Việt Nam thay vì hằng tháng (PR #12); và phía
+      trình duyệt `syncWithClock` nay so cả **ngày** chứ không chỉ tháng, với `state.selectedDay`
+      khởi tạo bằng ô mà bản dựng đã đánh dấu để trạng thái khớp màn hình (PR #11).
+      Thử nghiệm: trang tĩnh đánh dấu ngày 13 mở lúc ngày 14 thì vòng đỏ nhảy sang ô 14, thẻ hiện
+      "14/12, Mùng 6 tháng 11, ngày Nhâm Tuất", và **CLS vẫn 0**.
 
-      **Hai tầng nguyên nhân, cần phân biệt:**
-      1. **Nhịp dựng lại sai đơn vị.** Thẻ ngày cũ đi theo **ngày**, mà `schedule` chỉ dựng lại
-         **mùng 1 hằng tháng** (`cron: '10 0 1 * *'`). Phần trình duyệt có `syncWithClock`, nhưng nó
-         chỉ vẽ lại khi **khác tháng** (`calendar-island.ts` dòng 121-128), nên trong cùng một tháng
-         nó không làm gì. Nút "Hôm nay" tính lại đúng, nhưng chỉ **khi bấm**.
-      2. ~~**Bản dựng lấy ngày theo múi giờ MÁY DỰNG**~~ - **đã sửa ở PR #10.**
-         `scripts/build-web-data.sh` từng dùng `date` trần, mà runner GitHub chạy **UTC**: lượt dựng
-         18:35 UTC ngày 13/12 đã là 01:35 ngày 14/12 giờ Việt Nam mà vẫn sinh ra 13/12, tức **dù có
-         dựng lại hằng ngày thì bảy giờ đầu mỗi ngày Việt Nam vẫn sai**. Đúng cái bẫy `AGENTS.md`
-         mục B.5 cảnh báo, chỉ khác chỗ: múi giờ không bị viết cứng, nó **vắng mặt**, nên lặng lẽ
-         thừa hưởng múi giờ của máy - và chỉ sai trên CI, không bao giờ sai trên máy ở Việt Nam.
-
-      **Không phải là**: trang nói dối. Thẻ đó **không** mang nhãn "Hôm nay", và trang **có** ghi
-      "Bản tĩnh này dựng ngày 13/12/2026 cho Tháng 12 năm 2026". Nhưng vòng đỏ trên ô 13 thì đúng là
-      lời khẳng định bằng hình, và ghi chú lại nằm ở cột bên kia.
-
-      Chủ dự án chọn hướng - mục 👤 điểm 7.
 - [ ] 🔴 **Tạo bản ghi CNAME cho `lich.tsumind.com`** - việc cuối cùng chặn website lên đúng tên
-      miền sản phẩm, và **chỉ chủ dự án làm được**. Bước tự gắn của PR #8 đã chạy và **thành công
-      một nửa**: API Cloudflare **nhận** tên miền (trả `trạng thái initializing`), nên token có đủ
-      quyền. Nhưng sau **hơn 10 phút** tên miền vẫn không phân giải, tức Cloudflare **không tự tạo
-      bản ghi DNS** - zone `tsumind.com` không nằm cùng tài khoản Cloudflare với project Pages. Việc
-      còn lại là đúng một bản ghi, xem mục 👤 điểm 8.
-- [ ] **Xoá lớp bản sắc tạm** trong `apps/web/src/styles/global.css` ngay khi phiếu `HD-TZ3MC` xong
-      ở repo bộ quy ước (lúc đó `.standards/tokens/products.css` đã có `data-product="tsulich"`).
+      miền sản phẩm, và **chỉ chủ dự án làm được**. Đã thử bằng máy và **không qua được**: xem mục
+      👤 điểm 8 cho hai đường sửa (mỗi đường một thao tác).
 
 > **Phiên sau đọc `logs/handover/20261213_BG-U5HTN_lo-trinh-con-lai-p8-p11-va-token.md` trước.**
 > Phiếu đó là bản đồ đường đi còn lại (P8 → P11), kèm **bảng token cần cấp** và thứ tự phụ thuộc.
@@ -91,14 +72,24 @@
    **Hướng rẻ nhất nếu chưa muốn động vào gì**: bỏ vòng đỏ `day-cell--today` khỏi bản dựng tĩnh và
    để JS gắn nó. Khi đó trang tĩnh không còn khẳng định ngày nào là hôm nay, chỉ còn ghi chú "bản
    tĩnh dựng ngày ..." - đúng sự thật, không cần đổi nhịp dựng.
-8. 🔴 **Tạo bản ghi CNAME cho `lich.tsumind.com`** - đã đo, đây đúng là việc còn lại duy nhất.
-   Bước tự gắn của PR #8 chạy lúc 18:35 ngày 13/12/2026 và API Cloudflare **đã nhận** tên miền
-   (`đã nhận: lich.tsumind.com (trạng thái initializing)`), nên token `Cloudflare Pages: Edit`
-   **đủ quyền**, không cần cấp thêm gì. Nhưng tên miền đứng mãi ở `initializing` và sau hơn 10 phút
-   vẫn không phân giải ⇒ zone `tsumind.com` **không nằm cùng tài khoản Cloudflare** với project
-   Pages, nên Cloudflare không tự sinh bản ghi được.
+8. 🔴 **Tạo bản ghi CNAME cho `lich.tsumind.com`.** Đã **thử bằng máy và không qua được**, nên
+   đây chắc chắn là việc của người.
 
-   Việc của 👤, làm **một lần** trên Cloudflare Dashboard của tài khoản giữ zone `tsumind.com`:
+   PR #12 thêm bước tự gắn tên miền **và** tự tạo bản ghi DNS. Lượt chạy thật 14/12/2026 cho kết
+   quả tách bạch hai nửa:
+
+   ```
+   Tên miền lich.tsumind.com đã gắn vào project, không gắn lại.
+   Không thấy zone tsumind.com trong phạm vi của token.
+   ```
+
+   Tức nửa đầu **xong** (token có đủ *Account* -> `Pages Write`), nửa sau **không**: token không
+   nhìn thấy zone `tsumind.com`, nên nó nằm ở **tài khoản Cloudflare khác** với project Pages. Bước
+   không làm đỏ lượt chạy, chỉ phát `::warning::` và in ra đúng việc cần - đúng thiết kế.
+
+   Hai đường, chủ dự án chọn một. **Cả hai đều chỉ tốn một thao tác.**
+
+   **Đường 1 - tạo tay một bản ghi** trên Cloudflare Dashboard của tài khoản giữ zone `tsumind.com`:
 
    | Trường | Giá trị |
    | --- | --- |
@@ -107,14 +98,18 @@
    | trỏ tới | `lich-tsumind.pages.dev` |
    | proxy | **BẬT** (đám mây cam) |
 
-   Xong là `https://lich.tsumind.com` lên ngay, không cần chạy lại workflow (bản triển khai đã nằm
-   sẵn ở đó). Bước gắn tên miền in đúng bảng này ra log mỗi lượt chạy nên không ai phải nhớ.
+   **Đường 2 - cấp cho token thêm quyền** *Zone* -> `DNS` -> `Edit` trên zone `tsumind.com`, rồi
+   chạy lại workflow "Triển khai website". Bước sẽ tự tạo bản ghi, và từ đó về sau việc này không
+   bao giờ phải làm tay nữa.
 
-   **Sau khi lên**, ba việc nhỏ đi kèm: (a) đo lại LCP/CLS trên đúng tên miền sản phẩm để thay số đo
-   hiện đang lấy trên `lich-tsumind.pages.dev`; (b) đổi bốn câu trả lời và `fields.homepage_url`
-   trong `docs/certification/openssf-best-practices.{md,json}` sang tên miền riêng; (c) gửi phiếu
-   `WEB` ngắn cuối cùng cho website chính để họ mở liên kết trên `tsumind.com/apps` - phiếu
-   `WEB-TA00C` mục 4 đã dặn họ chờ đúng tín hiệu đó.
+   Xong là `https://lich.tsumind.com` lên ngay, **không cần dựng lại gì** - bản triển khai đã nằm
+   sẵn ở đó và tên miền đã gắn vào project.
+
+   **Ba việc nhỏ đi kèm sau khi tên miền lên**, phiên sau làm: (a) đo lại LCP/CLS trên đúng tên miền
+   sản phẩm để thay số đo hiện lấy trên `lich-tsumind.pages.dev`; (b) đổi bốn câu trả lời và
+   `fields.homepage_url` trong `docs/certification/openssf-best-practices.{md,json}` sang tên miền
+   riêng; (c) gửi phiếu `WEB` ngắn cuối cùng cho website chính để họ mở liên kết trên
+   `tsumind.com/apps` - phiếu `WEB-TA00C` mục 4 đã dặn họ chờ đúng tín hiệu đó.
 9. 🟠 **Lỗi tương phản điều hướng trong app, và cổng kiểm mới chưa nối vào CI.** Bộ quy ước
    **13.90.0** (về giữa phiên 14/12/2026) mang theo cổng `check-giao-dien-app.py` (ADR-0033,
    `DESIGN_SYSTEM.md` mục 1.1). Chạy thử trên repo này thì nó bắt **một lỗi thật**:
@@ -311,6 +306,21 @@
 
 ## Quyết định quan trọng
 
+- 14/12/2026 - **Nhịp dựng lại website là `37 17 * * *` (00:37 giờ Việt Nam), không phải giờ UTC
+  tròn.** Lý do: `0 0 * * *` rơi vào 07:00 sáng giờ Việt Nam, tức bảy tiếng đầu mỗi ngày trang vẫn
+  mang ngày hôm trước. Phút `:37` thay vì `:10` vì GitHub ghi rõ lượt `schedule` có thể bị hoãn lúc
+  tải cao, và "tải cao" gồm quãng đầu mỗi giờ. Không dùng khoá `timezone:` dù nó diễn đạt rõ hơn:
+  UTC chạy được không phụ thuộc phiên bản runner, và Việt Nam không có giờ mùa hè nên khoá đó không
+  mua thêm gì.
+- 14/12/2026 - **Bước gắn tên miền tự tạo bản ghi DNS nhưng `MUST NOT` tự sửa hay xoá bản ghi đang
+  có.** Lý do: ghi đè một bản ghi DNS của người khác là việc phải có người quyết, nhất là khi zone
+  nằm ở tài khoản khác. Khi thấy bản ghi trùng tên mà sai kiểu hoặc sai đích, bước chỉ cảnh báo và
+  nói rõ việc cần làm. Đánh đổi: ca đó vẫn cần một thao tác tay.
+- 14/12/2026 - **Phía trình duyệt khởi tạo trạng thái theo ô mà BẢN DỰNG đã đánh dấu, không theo
+  ngày hôm nay.** Lý do: trạng thái phải khớp với thứ đang hiện trên màn hình, nếu không phép so
+  "có gì đổi không" sẽ so nhầm hai thứ và kết luận là không có gì đổi - đúng lỗi đã xảy ra thật.
+  Đánh đổi: phải đọc một class CSS từ DOM, tức hòn đảo phụ thuộc vào khuôn HTML của bản dựng.
+
 - 14/12/2026 - **Cổng chờ CI là một job TRONG workflow triển khai, không đổi sang kích hoạt bằng
   `workflow_run`.** Lý do: `workflow_run` chỉ nổ sau MỘT workflow cụ thể, mà 8 check bắt buộc trải
   trên **bốn** workflow (`ci`, `standards`, `security`, `codeql`), nên muốn phủ đủ thì phải nghe cả
@@ -466,6 +476,38 @@
   `docs/ARCHITECTURE.md` mục 9.
 
 ## Sự cố trong lúc làm việc
+
+- 14/12/2026 (P9) - **Rà độc lập bắt ba lỗi thật trong bước tạo bản ghi DNS, qua ba lượt.**
+  PR #12 thuộc làn C nên `duyet-pr.py` đòi subagent opus rà độc lập; lượt một kết luận **CÓ VẤN ĐỀ**
+  với một điểm chặn gộp, lượt hai bắt thêm bốn điểm sót, lượt ba mới **KHÔNG VẤN ĐỀ**.
+
+  1. **Điểm chặn gộp**: thân POST gửi `{"name": "lich"}` trong khi tài liệu Create DNS Record ghi
+     trường đó là "complete DNS record name, including the zone name". Cloudflare trên thực tế có
+     nối zone vào tên tương đối, nhưng đó là hành vi **không được tài liệu hoá ở endpoint này** -
+     nếu API thi hành theo nghĩa đen thì bước ăn lỗi 1004 và **mục đích chính của PR không đạt**.
+     Thêm nữa lượt GET ngay trên đã hỏi bằng FQDN, tức đọc và ghi dùng hai dạng tên khác nhau mà
+     không được lợi gì.
+  2. **Hai lời gọi `jq` trần làm ĐỎ bước**, phá đúng bất biến "không bao giờ làm đỏ lượt chạy" mà
+     chính bước tự công bố: ống in danh sách bản ghi thoát **5** khi `result` không phải mảng, và
+     phép gán `than=$(jq -nc ...)` thoát **127** khi jq hỏng. Cả hai nuốt luôn khối hướng dẫn CNAME.
+     Trớ trêu là chú thích cảnh báo đúng cái bẫy đó nằm cách 15 dòng bên dưới.
+  3. **`--fail-with-body` chỉ bật từ HTTP 400 trở lên**, nên một lượt trả **200 kèm
+     `"success": false`** đi lọt với mã thoát 0. Nhánh tệ nhất: ở lượt đọc bản ghi DNS, thân lỗi 200
+     cho `result: null` nên `length` ra 0 và mã đi thẳng vào nhánh TẠO - tức **ghi dựa trên một lượt
+     đọc chưa bao giờ nhận được**.
+
+  **Mẹo dùng lại được**: với API trả phong bì (`{success, errors, result}`), mã thoát của `curl`
+  `MUST NOT` là phép kiểm duy nhất. `--fail-with-body` không thấy gì dưới mã 400, nên `MUST` xét
+  thêm `.success`. Và mọi lời gọi `jq` trong một bước "không được phép đỏ" `MUST` có lối thoát.
+
+- 14/12/2026 (P9) - **Tôi viết một chú thích viện lý do SAI, và rà độc lập bác lại bằng tài liệu.**
+  Tôi ghi rằng không dùng khoá `timezone:` cạnh `cron:` vì sợ nó "bị bỏ qua im lặng" rồi lượt dựng
+  rơi về 07:37 sáng giờ Việt Nam. Thực tế: lược đồ workflow của GitHub **từ chối khoá lạ** bằng
+  `Invalid workflow file`, tức một lượt đỏ ầm ĩ; và tài liệu hiện hành **có** đỡ `timezone:`, không
+  nhãn beta. Quyết định giữ UTC vẫn đúng (không phụ thuộc phiên bản runner, và Việt Nam không có
+  giờ mùa hè nên khoá đó không mua thêm gì), nhưng lý do thì đã sửa lại.
+  **Mẹo dùng lại được**: một chú thích viện lý do sai **tệ hơn không có chú thích**, vì nó khiến
+  người sau tránh một thứ không đáng tránh. Chú thích nêu lý do `MUST` kiểm được như mã.
 
 - 14/12/2026 (C1) - **`SECURITY.md` ở gốc repo là bản sao NGUYÊN VĂN chính sách của repo
   `tsumind-standards`.** `diff` khớp từng ký tự với `.standards/SECURITY.md`. Hậu quả không phải
