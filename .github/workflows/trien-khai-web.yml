@@ -609,6 +609,9 @@ jobs:
           # Rỗng nghĩa là chưa đọc, hoặc đọc không nổi.
           TT_HIEN=""
 
+          # `DA_TAO=1` nghĩa là chính lượt chạy này vừa tạo bản ghi DNS.
+          DA_TAO=""
+
           huong_dan_cname() {
             # CHẶN TRƯỚC: tên miền đã `active` thì bản ghi DNS đã tồn tại và đã
             # đúng - giục người ta tạo nó nữa là một cảnh báo SAI. Với nhịp dựng
@@ -623,6 +626,30 @@ jobs:
               echo "chạy ở https://$TEN_MIEN. Không cần tạo hay sửa bản ghi nào."
               echo "Phần zone ở trên chỉ nói token không đủ quyền để TỰ quản bản ghi DNS - đó"
               echo "không phải lỗi khi bản ghi đã tồn tại và đúng."
+              return 0
+            fi
+
+            # Vừa tự tạo bản ghi xong thì `MUST NOT` giục tạo tay: việc đã làm rồi,
+            # chỉ còn chờ Cloudflare cấp chứng thư. Cùng loại cảnh báo sai với ca
+            # `active`, nhẹ hơn vì `pending` tự hết trong vài phút, nhưng vẫn là
+            # một dòng bảo người ta làm thứ không cần làm.
+            #
+            # Phép kiểm `TT_HIEN` ở đây là BẮT BUỘC, `MUST NOT` bỏ cho gọn. Bản
+            # đầu chỉ xét `DA_TAO` nên nó dập cảnh báo cho MỌI trạng thái khác
+            # `active` - gồm `khong-thay` (tên miền không còn trong project) và
+            # `error`. Khi đó bước in "tên miền KHÔNG còn nằm trong danh sách của
+            # project" rồi ngay dòng sau trấn an "chỉ còn chờ cấp chứng thư", và
+            # `::warning::` bằng 0 nên giao diện Actions không hiện gì. Trên một
+            # bước cố ý không bao giờ đỏ thì `::warning::` là kênh báo hiệu DUY
+            # NHẤT, nên im lặng sai nặng hơn cảnh báo sai. Rà độc lập PR #16 đo
+            # được cả hai ca.
+            #
+            # `TT_HIEN` rỗng (lượt đọc cuối hỏng) cũng rơi xuống nhánh cảnh báo,
+            # có chủ đích: ta vừa GHI vào DNS mà không xác nhận được kết quả.
+            if [ -n "${DA_TAO:-}" ] && { [ "${TT_HIEN:-}" = pending ] || [ "${TT_HIEN:-}" = initializing ]; }; then
+              echo "Bản ghi DNS cho $TEN_MIEN vừa được tạo trong lượt chạy này."
+              echo "Còn lại là chờ Cloudflare thấy nó và cấp chứng thư - thường vài phút."
+              echo "Trong quãng đó https://$TEN_MIEN có thể trả 522; đó KHÔNG phải hỏng."
               return 0
             fi
 
@@ -655,10 +682,18 @@ jobs:
           # nuốt mã lỗi của lệnh con.
           bao_trang_thai() {
             local r=0 ds2
-            TT_HIEN=""
             ds2=$(goi "$api_domain") || r=$?
             if [ "$r" -ne 0 ] || ! phong_bi_ok "$ds2"; then
+              # `MUST NOT` đặt `TT_HIEN=""` ở đây. Hàm này được gọi hai lần, và
+              # giữa hai lần đó KHÔNG có gì gỡ tên miền khỏi project - bước chỉ
+              # tạo bản ghi DNS, không bao giờ gỡ tên miền. Nên một trục trặc
+              # mạng ở lượt đọc sau `MUST NOT` xoá kết luận `active` mà lượt đọc
+              # trước đã chứng minh được; xoá là cảnh báo sai quay lại nguyên vẹn,
+              # đúng cái lỗ PR #15 vừa bịt. Rà độc lập PR #15 đo được ca đó.
               echo "LƯU Ý: không đọc được trạng thái tên miền (thoát $r)."
+              if [ -n "${TT_HIEN:-}" ]; then
+                echo "  giữ nguyên kết luận của lượt đọc trước: $TT_HIEN"
+              fi
               return 0
             fi
             TT_HIEN=$(printf '%s' "$ds2" | jq -r --arg d "$TEN_MIEN" '.result // [] | map(select(.name == $d)) | .[0].status // "khong-thay"' 2>/dev/null) || TT_HIEN="khong-doc-duoc"
@@ -831,6 +866,7 @@ jobs:
               exit 0
             fi
             printf '%s' "$tao" | jq -r '"  đã tạo: " + (.result.type // "?") + " " + (.result.name // "?") + " -> " + (.result.content // "?")' || true
+            DA_TAO=1
           fi
 
           # ---------- báo trạng thái cuối ----------
