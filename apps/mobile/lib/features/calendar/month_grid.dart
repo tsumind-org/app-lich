@@ -39,6 +39,7 @@ class MonthGrid extends StatelessWidget {
     required this.weekStartsOnMonday,
     required this.showLunarDay,
     required this.showHolidayName,
+    required this.ngayCoGhiChu,
     required this.onSelect,
     super.key,
   });
@@ -60,6 +61,12 @@ class MonthGrid extends StatelessWidget {
 
   /// Có hiện tên ngày lễ trong ô hay không.
   final bool showHolidayName;
+
+  /// Những ngày dương trong tháng này có ghi chú neo vào.
+  ///
+  /// Nhận sẵn một [Set] thay vì cả sổ tay: lưới có tới 42 ô, mỗi ô tra một
+  /// lần, nên phép tra `MUST` là O(1).
+  final Set<int> ngayCoGhiChu;
 
   /// Gọi khi người dùng chọn một ngày.
   final ValueChanged<CalendarDay> onSelect;
@@ -125,6 +132,7 @@ class MonthGrid extends StatelessWidget {
               isToday: day.sameSolarDate(today),
               showLunarDay: showLunarDay,
               showHolidayName: showHolidayName,
+              coGhiChu: ngayCoGhiChu.contains(day.solarDay),
               onTap: () => onSelect(day),
             );
           },
@@ -142,6 +150,7 @@ class _DayCell extends StatelessWidget {
     required this.isToday,
     required this.showLunarDay,
     required this.showHolidayName,
+    required this.coGhiChu,
     required this.onTap,
   });
 
@@ -150,6 +159,7 @@ class _DayCell extends StatelessWidget {
   final bool isToday;
   final bool showLunarDay;
   final bool showHolidayName;
+  final bool coGhiChu;
   final VoidCallback onTap;
 
   /// Nhãn ngày âm: mùng 1 ghi cả tháng âm, các ngày khác chỉ ghi số.
@@ -175,7 +185,8 @@ class _DayCell extends StatelessWidget {
       label: '${day.weekdayName} ${day.solarDay}/${day.solarMonth}, '
           '${strings.lunarDayLate(day.lunarDay)} tháng ${day.lunarMonth}'
           '${day.lunarLeap ? strings.leapSuffix : ''}'
-          '${day.publicHoliday ? ', ${strings.publicHolidayTag}' : ''}',
+          '${day.publicHoliday ? ', ${strings.publicHolidayTag}' : ''}'
+          '${coGhiChu ? ', ${strings.soTayCoGhiChu}' : ''}',
       child: Material(
         color: isSelected
             ? theme.colorScheme.primary.withValues(alpha: 0.12)
@@ -202,12 +213,30 @@ class _DayCell extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(
-                  '${day.solarDay}',
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    color: dayColor,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Row(
+                  children: <Widget>[
+                    Text(
+                      '${day.solarDay}',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: dayColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    // Chấm báo ngày có ghi chú. Chỉ là dấu hiệu phụ: chỗ nói
+                    // thành lời là nhãn `Semantics` ở trên, vì
+                    // `ACCESSIBILITY.md` không cho màu sắc làm kênh duy nhất.
+                    if (coGhiChu) ...<Widget>[
+                      const SizedBox(width: Spacing.x1),
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 if (showLunarDay)
                   Text(

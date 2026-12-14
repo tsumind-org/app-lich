@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tsulich/app.dart';
+import 'package:tsulich/services/kho_ghi_chu.dart';
+import 'package:tsulich/services/so_tay.dart';
 import 'package:tsulich/settings/display_settings.dart';
 import 'package:tsulich/settings/reminder_settings.dart';
 
@@ -33,6 +35,7 @@ Future<FakeCalendarService> dungApp(WidgetTester tester) async {
       service: service,
       settings: settings,
       reminders: reminders,
+      soTay: SoTay(KhoGhiChuBoNho()),
       appVersion: '0.1.0',
     ),
   );
@@ -67,7 +70,7 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
 
     // Màn mở đầu là lịch tháng: tiêu đề của nó phải có mặt.
-    expect(find.text('Tháng 12 năm 2026'), findsOneWidget);
+    expect(find.text('Tháng 12/2026'), findsOneWidget);
   });
 
   testWidgets('đi được sang tab hôm nay và tab năm', (

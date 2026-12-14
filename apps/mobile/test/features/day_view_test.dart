@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tsulich/features/day/day_view.dart';
 import 'package:tsulich/l10n/generated/chuoi_tsulich.dart';
 import 'package:tsulich/services/calendar_service.dart';
+import 'package:tsulich/services/kho_ghi_chu.dart';
+import 'package:tsulich/services/so_tay.dart';
+import 'package:tsulich/settings/reminder_settings.dart';
 
 import '../services/fake_calendar_service.dart';
 
@@ -29,7 +32,12 @@ Future<void> dungManNgay(
         ChuoiTsuLich.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
-      home: DayView(service: service, initialDate: ngayCoDinh),
+      home: DayView(
+        service: service,
+        soTay: SoTay(KhoGhiChuBoNho()),
+        reminders: ReminderSettings(),
+        initialDate: ngayCoDinh,
+      ),
     ),
   );
   await tester.pumpAndSettle();

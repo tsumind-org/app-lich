@@ -3,7 +3,11 @@
  * Chính sách quyền riêng tư.
  *
  * Bản này viết đúng theo thực tế hiện tại của sản phẩm: không thu thập dữ liệu
- * cá nhân nào (ADR-0008, `docs/ARCHITECTURE.md` mục 6). Hồ sơ pháp lý đầy đủ
+ * cá nhân nào (ADR-0008, `docs/ARCHITECTURE.md` mục 6). Từ P11 app có sổ tay
+ * ghi chú - dữ liệu **D2** do người dùng tự viết. Nó vẫn KHÔNG phải "thu
+ * thập" theo khung của Google Play vì không rời thiết bị, nhưng câu chữ `MUST`
+ * nói rõ là có ghi chú và ghi chú được mã hoá; im lặng về nó là để người đọc
+ * tự suy ra app không lưu gì cả, tức sai. Hồ sơ pháp lý đầy đủ
  * theo `LEGAL_COMPLIANCE.md` và hồ sơ nộp Google Play thuộc Phase P10; trang
  * này `MUST` được rà lại ở phase đó trước khi phát hành app.
  */
@@ -11,18 +15,19 @@ import Base from '../layouts/Base.astro';
 
 const description =
   'TsuLich không thu thập dữ liệu cá nhân, không tài khoản, không quảng cáo, không gửi gì ra ' +
-  'ngoài máy bạn. Chính sách quyền riêng tư đầy đủ.';
+  'ngoài máy bạn. Ghi chú trong sổ tay được mã hoá và không rời khỏi máy.';
 ---
 
 <Base title="Chính sách quyền riêng tư" description={description} path="/privacy">
   <section class="section">
     <div class="shell">
       <h1>Chính sách quyền riêng tư</h1>
-      <p class="note">Cập nhật ngày 13/12/2026.</p>
+      <p class="note">Cập nhật ngày 15/12/2026.</p>
 
       <h2>Tóm trong một câu</h2>
       <p>
-        TsuLich không thu thập, không lưu và không truyền đi dữ liệu cá nhân nào của bạn.
+        TsuLich không thu thập, không lưu và không truyền đi dữ liệu cá nhân nào của bạn. Ghi chú
+        bạn tự viết trong app nằm lại trong máy bạn, được mã hoá, và không bao giờ rời khỏi máy.
       </p>
 
       <h2>Website này</h2>
@@ -52,16 +57,47 @@ const description =
       </ul>
       <p>
         Ngoài hai việc đó, app không gửi một yêu cầu mạng nào: không thống kê sử dụng, không báo lỗi
-        tự động, không quảng cáo. Ghi chú bạn tự tạo (ở bản sau) được mã hoá khi lưu bằng kho khoá
-        của hệ điều hành.
+        tự động, không quảng cáo.
+      </p>
+
+      <h3>Sổ tay ghi chú</h3>
+      <p>
+        App có một sổ tay để bạn ghi những việc cần nhớ: ngày giỗ, sinh nhật, một cái hẹn. Đây là
+        thứ duy nhất trong app mang chữ do chính bạn viết, nên nó được giữ chặt hơn mọi thứ khác:
+      </p>
+      <ul>
+        <li>
+          Ghi chú được <strong>mã hoá</strong> khi lưu, bằng một khoá AES-256 nằm trong kho khoá của
+          hệ điều hành (Android Keystore). Khoá đó không bao giờ rời khỏi máy bạn và chính app cũng
+          không đọc được nó - app chỉ nhờ hệ điều hành mã hoá và giải mã hộ.
+        </li>
+        <li>
+          Ghi chú <strong>không</strong> được sao lưu lên đám mây và <strong>không</strong> đi theo
+          luồng chuyển dữ liệu sang máy mới của hệ điều hành. Đổi máy là bắt đầu lại một sổ tay
+          trắng. Đây là chọn lựa có chủ đích: dữ liệu không rời máy thì không có đường nào để lộ.
+        </li>
+        <li>
+          Lời nhắc bạn đặt cho một ghi chú cũng mang chữ bạn viết, nên danh sách lời nhắc cũng được
+          mã hoá như vậy. Khi lời nhắc hiện ra lúc màn hình đang khoá, hệ điều hành chỉ cho thấy tên
+          app chứ không cho thấy nội dung ghi chú.
+        </li>
+        <li>
+          Không một chữ nào trong sổ tay được gửi đi đâu. TsuMIND không nhìn thấy, không nhận được
+          và không có cách nào lấy được ghi chú của bạn.
+        </li>
+      </ul>
+      <p>
+        Theo khung phân loại của Google Play, sổ tay <strong>không phải</strong> là "thu thập dữ
+        liệu": dữ liệu được coi là thu thập khi nó rời khỏi thiết bị, mà ở đây nó không rời. Hồ sơ
+        An toàn dữ liệu của app vì vậy vẫn khai "không thu thập, không chia sẻ".
       </p>
 
       <h3>App xin đúng hai quyền, cả hai cho phần nhắc việc</h3>
       <ul>
         <li>
-          <strong>Hiện thông báo</strong> - để báo trước ngày mùng 1, ngày rằm và ngày lễ. App chỉ
-          xin quyền này đúng lúc bạn bật tính năng nhắc việc, không xin lúc mở app. Từ chối thì chỉ
-          phần nhắc việc không chạy, phần còn lại nguyên vẹn.
+          <strong>Hiện thông báo</strong> - để báo trước ngày mùng 1, ngày rằm, ngày lễ, và những
+          lời nhắc bạn tự đặt trong sổ tay. App chỉ xin quyền này đúng lúc bạn bật một lời nhắc,
+          không xin lúc mở app. Từ chối thì chỉ phần nhắc việc không chạy, phần còn lại nguyên vẹn.
         </li>
         <li>
           <strong>Chạy sau khi khởi động lại máy</strong> - lời nhắc đã hẹn bị hệ điều hành xoá mỗi
@@ -81,8 +117,9 @@ const description =
       <h2>Quyền của bạn theo pháp luật Việt Nam</h2>
       <p>
         Vì không có dữ liệu cá nhân nào được thu thập, không có hồ sơ nào để truy cập, sửa hay xoá
-        theo yêu cầu. Nếu điều này thay đổi ở một bản sau, trang này sẽ được cập nhật trước khi bản
-        đó phát hành, kèm ngày cập nhật.
+        theo yêu cầu. Ghi chú trong sổ tay nằm trong máy bạn và do bạn toàn quyền: sửa hay xoá ngay
+        trong app, xoá app là xoá sạch. Nếu điều này thay đổi ở một bản sau, trang này sẽ được cập
+        nhật trước khi bản đó phát hành, kèm ngày cập nhật.
       </p>
 
       <h2>Liên hệ</h2>

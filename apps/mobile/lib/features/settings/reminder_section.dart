@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../services/calendar_service.dart';
 import '../../services/nhac_viec.dart';
+import '../../services/so_tay.dart';
 import '../../settings/reminder_settings.dart';
 import '../../theme/design_tokens.dart';
 
@@ -17,6 +18,7 @@ class ReminderSection extends StatelessWidget {
   const ReminderSection({
     required this.settings,
     required this.service,
+    required this.soTay,
     super.key,
   });
 
@@ -25,6 +27,13 @@ class ReminderSection extends StatelessWidget {
 
   /// Nguồn số liệu lịch, dùng để tính lại mốc nhắc sau mỗi thay đổi.
   final CalendarService service;
+
+  /// Sổ tay ghi chú - nguồn mốc thứ hai.
+  ///
+  /// `MUST` truyền vào mọi lượt tính lại: hàm tính ghi đè **cả** danh sách
+  /// mốc, nên quên nó ở đây là mỗi lần người dùng gạt một công tắc trong Cài
+  /// đặt thì toàn bộ lời nhắc giỗ của họ biến mất.
+  final SoTay soTay;
 
   /// Bật một loại nhắc: xin quyền trước, chỉ bật khi được đồng ý.
   Future<void> _bat(
@@ -63,6 +72,7 @@ class ReminderSection extends StatelessWidget {
     gio: settings.gio,
     phut: settings.phut,
     bayGio: DateTime.now(),
+    ghiChu: soTay.danhSach,
   );
 
   String _nhanBaoTruoc(int ngay) => switch (ngay) {

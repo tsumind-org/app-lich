@@ -9,8 +9,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tsulich/features/calendar/month_view.dart';
 import 'package:tsulich/l10n/generated/chuoi_tsulich.dart';
+import 'package:tsulich/models/ghi_chu.dart';
 import 'package:tsulich/services/calendar_service.dart';
+import 'package:tsulich/services/kho_ghi_chu.dart';
+import 'package:tsulich/services/so_tay.dart';
 import 'package:tsulich/settings/display_settings.dart';
+import 'package:tsulich/settings/reminder_settings.dart';
 
 import '../services/fake_calendar_service.dart';
 
@@ -26,6 +30,7 @@ final DateTime ngayCoDinh = DateTime(2026, 12, 11);
 Future<DisplaySettings> dungManLich(
   WidgetTester tester, {
   required CalendarService service,
+  SoTay? soTay,
 }) async {
   tester.view.physicalSize = const Size(1000, 2600);
   tester.view.devicePixelRatio = 1;
@@ -48,6 +53,8 @@ Future<DisplaySettings> dungManLich(
       home: MonthView(
         service: service,
         settings: settings,
+        soTay: soTay ?? SoTay(KhoGhiChuBoNho()),
+        reminders: ReminderSettings(),
         initialDate: ngayCoDinh,
       ),
     ),
@@ -61,7 +68,7 @@ void main() {
   testWidgets('hiện đúng tháng của ngày mở màn', (WidgetTester tester) async {
     await dungManLich(tester, service: FakeCalendarService());
 
-    expect(find.text('Tháng 12 năm 2026'), findsOneWidget);
+    expect(find.text('Tháng 12/2026'), findsOneWidget);
     // 31 ô ngày của tháng 12.
     expect(find.text('31'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
@@ -103,7 +110,7 @@ void main() {
     await tester.tap(find.byTooltip('Tháng sau'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Tháng 1 năm 2027'), findsOneWidget);
+    expect(find.text('Tháng 1/2027'), findsOneWidget);
     expect(service.monthInfoCalls, 2);
   });
 
@@ -114,11 +121,11 @@ void main() {
 
     await tester.tap(find.byTooltip('Tháng trước'));
     await tester.pumpAndSettle();
-    expect(find.text('Tháng 11 năm 2026'), findsOneWidget);
+    expect(find.text('Tháng 11/2026'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Về hôm nay'));
     await tester.pumpAndSettle();
-    expect(find.text('Tháng 12 năm 2026'), findsOneWidget);
+    expect(find.text('Tháng 12/2026'), findsOneWidget);
   });
 
   testWidgets('lỗi của lõi hiện kèm nút thử lại, không nuốt im lặng', (
@@ -158,5 +165,96 @@ void main() {
     await dungManLich(tester, service: FakeCalendarService());
 
     expect(find.textContaining('từ năm 1900 đến năm 2100'), findsOneWidget);
+  });
+
+  testWidgets('ngày có ghi chú được chấm dấu, và nói thành lời cho trình đọc màn hình', (
+    WidgetTester tester,
+  ) async {
+    final SoTay soTay = SoTay(
+      KhoGhiChuBoNho(<GhiChu>[
+        GhiChu(
+          id: 'a',
+          tieuDe: 'Giỗ ông nội',
+          noiDung: '',
+          namDuong: 2026,
+          thangDuong: 12,
+          ngayDuong: 14,
+          thangAm: 11,
+          ngayAm: 16,
+          amNhuan: false,
+          kieuLap: KieuLap.hangNamAm,
+          nhac: false,
+          baoTruoc: 0,
+          gio: 7,
+          phut: 0,
+          taoLuc: DateTime(2026),
+          suaLuc: DateTime(2026),
+        ),
+      ]),
+    );
+    await soTay.nap();
+
+    await dungManLich(tester, service: FakeCalendarService(), soTay: soTay);
+
+    // Chấm là dấu hiệu nhìn; `ACCESSIBILITY.md` không cho màu sắc làm kênh duy
+    // nhất, nên nhãn đọc màn hình của đúng ô 14 phải nói ra điều đó.
+    final Iterable<Semantics> o = tester
+        .widgetList<Semantics>(find.byType(Semantics))
+        .where((Semantics s) => s.properties.label?.startsWith('Thứ hai 14/12') ?? false);
+    expect(o, hasLength(1));
+    expect(o.first.properties.label, contains('có ghi chú'));
+
+    // Ô 15 không có ghi chú thì nhãn `MUST NOT` nhắc tới ghi chú.
+    final Iterable<Semantics> khong = tester
+        .widgetList<Semantics>(find.byType(Semantics))
+        .where((Semantics s) => s.properties.label?.startsWith('Thứ ba 15/12') ?? false);
+    expect(khong, hasLength(1));
+    expect(khong.first.properties.label, isNot(contains('có ghi chú')));
+  });
+
+  testWidgets('sổ tay nạp SAU khi lưới đã dựng thì chấm vẫn hiện ra', (
+    WidgetTester tester,
+  ) async {
+    // `main.dart` nạp sổ tay sau khung hình đầu để giữ ngân sách khởi động
+    // nguội, nên lưới gần như luôn được dựng TRƯỚC khi sổ tay có dữ liệu. Lưới
+    // không nghe sổ tay thì chấm không bao giờ hiện - lỗi này đã gặp thật trên
+    // giả lập ngày 15/12/2026.
+    final SoTay soTay = SoTay(
+      KhoGhiChuBoNho(<GhiChu>[
+        GhiChu(
+          id: 'a',
+          tieuDe: 'Giỗ ông nội',
+          noiDung: '',
+          namDuong: 2026,
+          thangDuong: 12,
+          ngayDuong: 14,
+          thangAm: 11,
+          ngayAm: 16,
+          amNhuan: false,
+          kieuLap: KieuLap.hangNamAm,
+          nhac: false,
+          baoTruoc: 0,
+          gio: 7,
+          phut: 0,
+          taoLuc: DateTime(2026),
+          suaLuc: DateTime(2026),
+        ),
+      ]),
+    );
+
+    // Dựng lưới khi sổ tay CHƯA nạp.
+    await dungManLich(tester, service: FakeCalendarService(), soTay: soTay);
+
+    Iterable<Semantics> o14() => tester
+        .widgetList<Semantics>(find.byType(Semantics))
+        .where((Semantics s) => s.properties.label?.startsWith('Thứ hai 14/12') ?? false);
+
+    expect(o14().first.properties.label, isNot(contains('có ghi chú')));
+
+    // Giờ mới nạp, đúng như `main.dart` làm sau khung hình đầu.
+    await soTay.nap();
+    await tester.pumpAndSettle();
+
+    expect(o14().first.properties.label, contains('có ghi chú'));
   });
 }
