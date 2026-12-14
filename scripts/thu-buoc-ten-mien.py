@@ -184,6 +184,36 @@ CAC_CA: list[dict] = [
         khong=["::warning::"],
     ),
     ca(
+        "tên miền pending, bản ghi CNAME trỏ project KHÁC: VẪN phải kêu bản ghi sai",
+        # Ca này là thứ chặn phép sửa 1 đi quá tay. Nhánh im lặng mới chỉ được
+        # dập cảnh báo khi `TT_HIEN = active`; bỏ điều kiện đó đi thì nó dập cho
+        # MỌI trạng thái, tức đúng kiểu hỏng của dòng MUST NOT 15 ở phiếu
+        # BG-TSQG3. Phép khẳng định `MUST` nhắm vào ĐÚNG dòng cảnh báo của nhánh
+        # này, không nhắm vào `::warning::` chung: dòng `::warning::Chưa gắn
+        # xong` ở cuối bước vẫn in ra dù có đột biến hay không, nên lấy nó làm
+        # mốc thì giàn thử xanh cả hai phía và không chứng minh được gì.
+        {
+            "GET domains": [{"than": mien("pending")}] * 3,
+            "GET zones": [{"than": ZONES_OK}],
+            "GET dns_records": [{"than": ban_ghi("CNAME", "project-khac.pages.dev")}],
+        },
+        co=["ĐÃ CÓ bản ghi DNS nhưng KHÔNG đúng thứ cần"],
+        khong=["cũng là cách hợp lệ để tên miền Pages lên active"],
+    ),
+    ca(
+        "tên miền khong-thay, bản ghi A proxied: VẪN phải kêu bản ghi sai",
+        # Cùng họ với ca trên nhưng ở trạng thái NẶNG hơn: tên miền đã rời khỏi
+        # project. Bản ghi A proxied ở đây KHÔNG còn là chuyện bình thường, vì
+        # không có gì xác nhận nó trỏ đúng chỗ nữa.
+        {
+            "GET domains": [{"than": mien("pending")}, {"than": phong_bi([])}, {"than": phong_bi([])}],
+            "GET zones": [{"than": ZONES_OK}],
+            "GET dns_records": [{"than": A_PROXIED}],
+        },
+        co=["ĐÃ CÓ bản ghi DNS nhưng KHÔNG đúng thứ cần", "KHÔNG còn nằm trong danh sách"],
+        khong=["cũng là cách hợp lệ để tên miền Pages lên active"],
+    ),
+    ca(
         "tên miền chưa gắn, token không quyền zone: cảnh báo kèm hướng dẫn CNAME",
         {
             "GET domains": [{"than": phong_bi([])}, {"than": mien("initializing")}, {"than": mien("initializing")}],
