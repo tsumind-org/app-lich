@@ -4,10 +4,16 @@
 - **Từ**: agent-tsulich (phiên P9 triển khai website + C1) - **Đến**: phiên sau
 - **Thời điểm**: 01:30 14/12/2026
 - **Trạng thái**: HOÀN THÀNH
-- **Nhánh git**: `main`, gộp qua PR #7, #8, #9
+- **Nhánh git**: `main`, gộp qua **11 PR**: #7 tới #17. Cây sạch, không nhánh phụ nào còn mở
 
-Phiếu trước: `BG-U5HTN` (lộ trình P8 → P11). Phiếu này đóng ba việc của phiên và **mở bốn việc mới**,
-trong đó một việc đỏ ở mục 4.1 cần chủ dự án quyết.
+Phiếu trước: `BG-U5HTN` (lộ trình P8 → P11; phần **token và lộ trình** của phiếu đó vẫn đúng, đọc
+sau phiếu này).
+
+**Một câu cho người vội**: `https://lich.tsumind.com` đã lên sóng, P9 phần website xong trọn vẹn,
+và việc lớn duy nhất còn làm được ngay mà không chờ ai là **P11 sổ tay ghi chú**.
+
+Phiếu này đóng ba việc của phiên và mở bốn việc mới. **Mục 5 là mười bảy dòng `MUST NOT`** rút từ
+các lần hỏng thật - đọc trước khi sửa bất cứ thứ gì trong workflow triển khai.
 
 ---
 
@@ -367,6 +373,23 @@ C3 chờ khoá ký, C8 đã soạn, **C9 làm được ngay khi tên miền `act
 
 ---
 
+## 6b. Việc nào làm được NGAY, việc nào phải chờ
+
+Bảng này để phiên sau khỏi mất thời gian dò.
+
+| Việc | Chờ ai | Ghi chú |
+| --- | --- | --- |
+| **P11 sổ tay ghi chú** | **không chờ ai** | Phase lớn duy nhất không bị chặn. Bộ máy nhắc việc ở P6 đã dựng sẵn chỗ cắm, xem `BG-U5HTN` mục 6 |
+| **C9 Search Console + Bing** | không chờ ai | `lich.tsumind.com` đã lên, `sitemap.xml` và `robots.txt` đều 200 |
+| Nối `check-giao-dien-app.py` vào CI **và** sửa lỗi tương phản điều hướng | không chờ ai về mã, nhưng `MUST` nhìn trên thiết bị | Hai việc đi **chung một PR**: nối cổng trước khi sửa là CI đỏ ngay. Xem `logs/STATE.md` mục 👤 điểm 10 |
+| Ba PR Dependabot #1, #2, #3 | không chờ ai | #3 là bump **major** TypeScript nên theo ADR-0024 cần cả `--da-ra` lẫn `--ra-doc-lap` |
+| Lỗi bản ghi `A` proxied + hai góp ý nhỏ | không chờ ai | Gộp làm một PR. `logs/STATE.md` mục 👤 điểm 9 |
+| Xoá lớp bản sắc tạm | chờ phiếu `HD-TZ3MC` | Kiểm bằng `grep -c tsulich .standards/tokens/products.css`; 14/12/2026 vẫn trả **0** |
+| **P8** đo trên máy thật | chờ máy Android cắm USB | Chặn toàn bộ P8 |
+| **P9** phần ký + đóng gói | chờ khoá ký (nhóm D-06) | Ngoài phạm vi agent kể cả khi được uỷ quyền |
+| Nhìn một thông báo nhắc việc nổ thật | chờ mở khoá màn hình hoặc đăng nhập lại | KVM mất quyền giữa phiên |
+| Nộp hồ sơ C1 | chờ chủ dự án đăng nhập bestpractices.dev | Hồ sơ đã soạn xong, chỉ việc điền theo tệp JSON |
+
 ## 7. Đọc gì trước khi bắt tay
 
 1. `AGENTS.md` mục B.4 và B.5
@@ -381,6 +404,28 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 source ~/.nvm/nvm.sh && nvm use      # trong apps/web và tools/trien-khai
 ```
 
-## 8. Kết quả xử lý (agent nhận điền sau khi thực hiện)
+## 8. Kết quả xử lý
 
--
+Phiên đóng **14/12/2026**. Mười một PR gộp (#7 tới #17), mỗi PR chạm workflow production đều qua
+rào chắn làn C của ADR-0020 với một lượt rà độc lập thật bằng subagent opus.
+
+**Rà độc lập bắt được bốn điểm chặn gộp mà tôi không tự thấy.** Đây là phần đáng giá nhất của phiên,
+nên ghi lại cả bốn:
+
+| PR | Điểm chặn gộp |
+| --- | --- |
+| #7 | Hai lỗi trong bước kiểm secret và bước bảo đảm project (`grep -qw` khớp nhầm, `list` chết rơi vào nhánh tạo) |
+| #12 | Thân POST dùng tên con `"lich"` thay vì FQDN - nếu API thi hành theo nghĩa đen thì **mục đích chính của PR không đạt** |
+| #15 | Tên miền `active` mà vẫn giục tạo tay bản ghi đã tồn tại - **365 cảnh báo sai mỗi năm** |
+| #16 | Cờ `DA_TAO` dập cảnh báo cho **mọi** trạng thái khác `active`, gồm `khong-thay` và `error` |
+
+Hai điểm cuối cho thấy tôi sai **cả hai chiều** trên cùng một bước: ồn ào sai rồi im lặng sai.
+
+**Ba lần tôi khẳng định sai và bị bác bằng bằng chứng**: cờ `--force` của `pages project create`
+(tôi bảo không có, thực ra khai `hidden: true`); lý do bỏ khoá `timezone:` (tôi bảo sợ bị bỏ qua im
+lặng, thực ra lược đồ từ chối khoá lạ bằng một lượt đỏ); và số lượt chạm endpoint `/domains` (tôi
+bảo ba, thực ra bốn trên đường tên miền chưa gắn).
+
+**Hai lần tôi tự tạo lỗi rồi tự bắt được**: dấu huyền quanh `active` trong chuỗi nháy kép (bash sẽ
+thực thi), và giàn thử giả lập đè giá trị từ lượt thứ hai thay vì lượt cuối - lỗi thứ hai suýt làm
+tôi kết luận một phép sửa đúng là không ăn.
