@@ -18,9 +18,13 @@
       Thử nghiệm: trang tĩnh đánh dấu ngày 13 mở lúc ngày 14 thì vòng đỏ nhảy sang ô 14, thẻ hiện
       "14/12, Mùng 6 tháng 11, ngày Nhâm Tuất", và **CLS vẫn 0**.
 
-- [ ] 🔴 **Tạo bản ghi CNAME cho `lich.tsumind.com`** - việc cuối cùng chặn website lên đúng tên
-      miền sản phẩm, và **chỉ chủ dự án làm được**. Đã thử bằng máy và **không qua được**: xem mục
-      👤 điểm 8 cho hai đường sửa (mỗi đường một thao tác).
+- [x] ~~**Tạo bản ghi CNAME cho `lich.tsumind.com`**~~ - **xong 14/12/2026**, chủ dự án tạo tay.
+      `https://lich.tsumind.com` đã lên sóng: 9 trang và tài nguyên đều 200, chứng thư TLS hợp lệ,
+      đủ bộ header. **Số đo trên đúng tên miền sản phẩm còn tốt hơn bản `pages.dev`**: di động
+      **LCP 1 161 ms / CLS 0 / điểm 100** (trước 1 552 ms / điểm 98), máy tính **LCP 333 ms / CLS 0
+      / điểm 100**.
+      Ghi lại một điều đáng biết: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút -
+      đó là quãng Cloudflare cấp chứng thư, **không phải hỏng**. Đừng đi sửa gì trong quãng đó.
 
 > **Phiên sau đọc `logs/handover/20261213_BG-U5HTN_lo-trinh-con-lai-p8-p11-va-token.md` trước.**
 > Phiếu đó là bản đồ đường đi còn lại (P8 → P11), kèm **bảng token cần cấp** và thứ tự phụ thuộc.
@@ -72,72 +76,20 @@
    **Hướng rẻ nhất nếu chưa muốn động vào gì**: bỏ vòng đỏ `day-cell--today` khỏi bản dựng tĩnh và
    để JS gắn nó. Khi đó trang tĩnh không còn khẳng định ngày nào là hôm nay, chỉ còn ghi chú "bản
    tĩnh dựng ngày ..." - đúng sự thật, không cần đổi nhịp dựng.
-8. 🔴 **Tạo bản ghi CNAME cho `lich.tsumind.com`.** Chủ dự án đã uỷ quyền cho agent tự làm
-   (14/12/2026). Agent **đã quét hết khoá trên máy và không có đường nào** - đây là việc của
-   người, không phải vì thiếu uỷ quyền mà vì thiếu thông tin xác thực.
+8. ~~**Tạo bản ghi CNAME cho `lich.tsumind.com`**~~ - **XONG 14/12/2026**, chủ dự án tạo tay.
+   `https://lich.tsumind.com` đã lên sóng.
 
-   **Đã quét sáu nơi, `MUST NOT` dò lại:**
+   Ba việc nhỏ đi kèm cũng đã làm nốt trong phiên: (a) đo lại LCP/CLS trên đúng tên miền sản phẩm;
+   (b) đổi bốn câu trả lời và `fields.homepage_url` của hồ sơ C1 sang tên miền riêng; (c) gửi
+   phiếu `WEB-TB1DJ` cho website chính để họ mở liên kết trên `tsumind.com/apps`.
 
-   | Nơi | Kết quả |
-   | --- | --- |
-   | Token trong GitHub Environment `production` | Có *Account* `Pages Write`; `GET /zones?name=tsumind.com` trả rỗng |
-   | OAuth của wrangler (`~/.config/.wrangler/config/default.toml`) | 30 scope, **có `zone:read`** nhưng **không có quyền ghi DNS**; và nó thuộc tài khoản `dieuhanhcongviecxanuicam@gmail.com`, chỉ nhìn thấy đúng **một** zone là `xanuicam.vn` |
-   | `~/projects/tsudev/.env` | Chỉ có `CF_ACCOUNT_ID` và `CF_AI_TOKEN`; token đó dài **15 ký tự**, tức giá trị mẫu của `.env.example`, gọi API trả `6003 Invalid request headers` |
-   | Biến môi trường | Không có biến nào tên Cloudflare |
-   | Kho khoá hệ (`secret-tool`), tệp `.kdbx` | Không có mục nào cho Cloudflare |
-   | `tsu-kv`, `akb`, `so-han.py` | Chưa có trên máy này (đã biết từ `BG-U5HTN`) |
+   **Bẫy đáng nhớ**: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút. Đó là quãng
+   Cloudflare cấp chứng thư cho tên miền tuỳ chỉnh, **không phải hỏng** - đừng đi sửa gì trong quãng
+   đó. Bước gắn tên miền nay in sẵn câu cảnh báo này ra log.
 
-   `~/xoay-secret/discovery/cloudflare.json` có tồn tại nhưng đó là **bản kiểm kê**, không chứa giá
-   trị token (các trường chỉ có `id`, `name`, `status`, `perms`), và quyền của máy chặn đọc thư mục
-   đó - agent `MUST NOT` lách.
-
-   **Bằng chứng zone nằm ở tài khoản khác**: Cloudflare Pages **tự sinh** bản ghi DNS khi zone nằm
-   cùng tài khoản với project. Ở đây nó nhận tên miền (`status: initializing`) mà không sinh bản
-   ghi, và token không nhìn thấy zone, nên `tsumind.com` gần như chắc chắn ở một tài khoản
-   Cloudflare khác với project Pages `lich-tsumind`.
-
-   PR #12 thêm bước tự gắn tên miền **và** tự tạo bản ghi DNS. Lượt chạy thật 14/12/2026 cho kết
-   quả tách bạch hai nửa:
-
-   ```
-   Tên miền lich.tsumind.com đã gắn vào project, không gắn lại.
-   Không thấy zone tsumind.com trong phạm vi của token.
-   ```
-
-   Tức nửa đầu **xong** (token có đủ *Account* -> `Pages Write`), nửa sau **không**: token không
-   nhìn thấy zone `tsumind.com`, nên nó nằm ở **tài khoản Cloudflare khác** với project Pages. Bước
-   không làm đỏ lượt chạy, chỉ phát `::warning::` và in ra đúng việc cần - đúng thiết kế.
-
-   Hai đường, chủ dự án chọn một. **Cả hai đều chỉ tốn một thao tác.**
-
-   **Đường 1 - tạo tay một bản ghi** trên Cloudflare Dashboard của tài khoản giữ zone `tsumind.com`:
-
-   | Trường | Giá trị |
-   | --- | --- |
-   | loại | `CNAME` |
-   | tên | `lich` |
-   | trỏ tới | `lich-tsumind.pages.dev` |
-   | proxy | **BẬT** (đám mây cam) |
-
-   **Đường 2 - cấp cho token thêm quyền** *Zone* -> `DNS` -> `Edit` trên zone `tsumind.com`, rồi
-   chạy lại workflow "Triển khai website" (`gh workflow run trien-khai-web.yml --ref main`, hoặc
-   bấm nút Run workflow trên tab Actions). Bước sẽ tự tạo bản ghi, và từ đó về sau việc này không
-   bao giờ phải làm tay nữa.
-
-   > `MUST` biết trước khi chọn đường 2: token API của Cloudflare gắn với **một người dùng**, và chỉ
-   > cấp được quyền trên tài nguyên mà người đó với tới. Nếu `tsumind.com` nằm dưới một **đăng nhập
-   > Cloudflare khác** với đăng nhập đã tạo token hiện tại thì không nới quyền token cũ được - phải
-   > tạo token mới từ chính đăng nhập giữ zone đó, rồi dán đè secret `CLOUDFLARE_API_TOKEN`. Khi đó
-   > đường 1 thường nhanh hơn.
-
-   Xong là `https://lich.tsumind.com` lên ngay, **không cần dựng lại gì** - bản triển khai đã nằm
-   sẵn ở đó và tên miền đã gắn vào project.
-
-   **Ba việc nhỏ đi kèm sau khi tên miền lên**, phiên sau làm: (a) đo lại LCP/CLS trên đúng tên miền
-   sản phẩm để thay số đo hiện lấy trên `lich-tsumind.pages.dev`; (b) đổi bốn câu trả lời và
-   `fields.homepage_url` trong `docs/certification/openssf-best-practices.{md,json}` sang tên miền
-   riêng; (c) gửi phiếu `WEB` ngắn cuối cùng cho website chính để họ mở liên kết trên
-   `tsumind.com/apps` - phiếu `WEB-TA00C` mục 4 đã dặn họ chờ đúng tín hiệu đó.
+   **Nếu phải dựng lại từ đầu**: token triển khai vẫn **không** có quyền *Zone*, nên bản ghi CNAME
+   vẫn là việc tay. Muốn tự động hẳn thì cấp cho token thêm *Zone* -> `DNS` -> `Edit` trên zone
+   `tsumind.com` (đọc kỹ cảnh báo về "token gắn với một người dùng" ở lịch sử mục này).
 9. 🟠 **Lỗi tương phản điều hướng trong app, và cổng kiểm mới chưa nối vào CI.** Bộ quy ước
    **13.90.0** (về giữa phiên 14/12/2026) mang theo cổng `check-giao-dien-app.py` (ADR-0033,
    `DESIGN_SYSTEM.md` mục 1.1). Chạy thử trên repo này thì nó bắt **một lỗi thật**:

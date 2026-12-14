@@ -1,7 +1,7 @@
 {
  "fields": {
   "name": "TsuLich",
-  "homepage_url": "https://lich-tsumind.pages.dev",
+  "homepage_url": "https://lich.tsumind.com",
   "description": "Vietnamese lunisolar calendar for Android and the web: lunar dates, sexagenary cycle, solar terms and Vietnamese holidays, computed entirely on the device by a shared Rust core, with no account, no network and no advertising."
  },
  "criteria": {
@@ -39,11 +39,11 @@
   ],
   "documentation_interface": [
    "Met",
-   "The external interface is the end-user interface (the website and the Android app) plus the Rust API consumed by both. The website documents itself page by page at https://lich-tsumind.pages.dev; the Rust API boundary is documented with rustdoc comments in crates/tsulich-core/src/api/mod.rs and its JSON contract in crates/tsulich-core/src/api/json.rs: https://github.com/tsumind-org/app-lich/blob/main/crates/tsulich-core/src/api/mod.rs"
+   "The external interface is the end-user interface (the website and the Android app) plus the Rust API consumed by both. The website documents itself page by page at https://lich.tsumind.com; the Rust API boundary is documented with rustdoc comments in crates/tsulich-core/src/api/mod.rs and its JSON contract in crates/tsulich-core/src/api/json.rs: https://github.com/tsumind-org/app-lich/blob/main/crates/tsulich-core/src/api/mod.rs"
   ],
   "sites_https": [
    "Met",
-   "Everything the project publishes is served over HTTPS only: the live site https://lich-tsumind.pages.dev (HSTS with preload, Cloudflare TLS 1.3; the custom domain lich.tsumind.com is being attached and will serve the same deployment), the repository https://github.com/tsumind-org/app-lich, and the ecosystem site https://tsumind.com."
+   "Everything the project publishes is served over HTTPS only: the project website https://lich.tsumind.com (HSTS with preload, valid TLS certificate, HTTP/2), the repository https://github.com/tsumind-org/app-lich, and the ecosystem site https://tsumind.com."
   ],
   "discussion": [
    "Met",
@@ -87,7 +87,7 @@
   ],
   "release_notes": [
    "N/A",
-   "No release has been published yet. CHANGELOG.md is maintained continuously (Keep a Changelog style, with an \"unreleased\" section) and is published for readers at https://lich-tsumind.pages.dev/nhat-ky; each future GitHub release will repeat its section: https://github.com/tsumind-org/app-lich/blob/main/CHANGELOG.md"
+   "No release has been published yet. CHANGELOG.md is maintained continuously (Keep a Changelog style, with an \"unreleased\" section) and is published for readers at https://lich.tsumind.com/nhat-ky; each future GitHub release will repeat its section: https://github.com/tsumind-org/app-lich/blob/main/CHANGELOG.md"
   ],
   "release_notes_vulns": [
    "N/A",
