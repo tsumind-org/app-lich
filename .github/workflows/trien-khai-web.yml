@@ -605,7 +605,27 @@ jobs:
               || echo "(không đọc được phần errors)"
           }
 
+          # `TT_HIEN` là trạng thái tên miền mà `bao_trang_thai` đọc được gần nhất.
+          # Rỗng nghĩa là chưa đọc, hoặc đọc không nổi.
+          TT_HIEN=""
+
           huong_dan_cname() {
+            # CHẶN TRƯỚC: tên miền đã `active` thì bản ghi DNS đã tồn tại và đã
+            # đúng - giục người ta tạo nó nữa là một cảnh báo SAI. Với nhịp dựng
+            # lại hằng ngày thì đó là 365 cảnh báo sai mỗi năm, trên đúng kênh báo
+            # hiệu DUY NHẤT của một bước cố ý không bao giờ đỏ. Rà độc lập PR #15
+            # dựng đúng cấu hình production hôm nay (tên miền `active`, token
+            # không có quyền zone) và bắt được bước tự mâu thuẫn trong cùng một
+            # log. `MUST NOT` bỏ nhánh này: nó là thứ giữ cho `::warning::` còn
+            # đáng đọc.
+            if [ "${TT_HIEN:-}" = active ]; then
+              echo "Tên miền $TEN_MIEN đang ACTIVE: bản ghi DNS đã có và đã đúng, trang đang"
+              echo "chạy ở https://$TEN_MIEN. Không cần tạo hay sửa bản ghi nào."
+              echo "Phần zone ở trên chỉ nói token không đủ quyền để TỰ quản bản ghi DNS - đó"
+              echo "không phải lỗi khi bản ghi đã tồn tại và đúng."
+              return 0
+            fi
+
             echo "::warning::Chưa gắn xong $TEN_MIEN - xem log bước này để biết bản ghi DNS cần tạo"
             echo "Việc còn lại, làm TAY một lần trên Cloudflare Dashboard của tài khoản giữ zone ${ZONE}:"
             echo "    loại   : CNAME"
@@ -615,6 +635,53 @@ jobs:
             echo "Hoặc cấp cho token thêm quyền *Zone* -> DNS -> Edit trên zone ${ZONE},"
             echo "rồi chạy lại workflow này; bước sẽ tự tạo bản ghi."
             echo "Bản triển khai VẪN đang chạy ở https://${PROJECT}.pages.dev"
+          }
+
+          # Đọc và in trạng thái tên miền. Tách thành hàm vì nó được gọi ở HAI
+          # chỗ: một lần trước khối zone, một lần sau khi đã tạo bản ghi. Hai
+          # thời điểm khác nhau nên câu trả lời có thể khác nhau, nhưng cách đọc
+          # thì `MUST` giống hệt - bản trước chép đôi và hai bản đã bắt đầu lệch.
+          #
+          # Lượt đọc này chỉ cần *Account* `Pages Write` - thứ token luôn có -
+          # trong khi cả khối zone cần *Zone* `DNS Edit`. Bản trước gộp hai thứ
+          # lại nên khi token không thấy zone, bước thoát sớm và KHÔNG BAO GIỜ in
+          # trạng thái; đúng lúc 14/12/2026 cần biết tên miền đang `pending` hay
+          # `active` thì log không có. Hai phép đọc độc lập nhau thì `MUST NOT`
+          # để phép yếu hơn chặn phép mạnh hơn.
+          #
+          # Hàm này được gọi TRẦN (không trong `if`, không trong `||`) nên `set -e`
+          # hoạt động đầy đủ trong thân nó: từng lệnh `MUST` tự bọc lấy. Chú ý
+          # `local r=0 ds2` tách khỏi phép gán - viết `local ds2=$(goi ...)` sẽ
+          # nuốt mã lỗi của lệnh con.
+          bao_trang_thai() {
+            local r=0 ds2
+            TT_HIEN=""
+            ds2=$(goi "$api_domain") || r=$?
+            if [ "$r" -ne 0 ] || ! phong_bi_ok "$ds2"; then
+              echo "LƯU Ý: không đọc được trạng thái tên miền (thoát $r)."
+              return 0
+            fi
+            TT_HIEN=$(printf '%s' "$ds2" | jq -r --arg d "$TEN_MIEN" '.result // [] | map(select(.name == $d)) | .[0].status // "khong-thay"' 2>/dev/null) || TT_HIEN="khong-doc-duoc"
+            echo "Trạng thái của $TEN_MIEN theo Cloudflare Pages: $TT_HIEN"
+            case "$TT_HIEN" in
+              active)
+                echo "  nghĩa là Pages đã thấy DNS trỏ đúng và chứng thư đã cấp." ;;
+              pending|initializing)
+                echo "  nghĩa là Pages ĐÃ nhận tên miền nhưng chưa thấy DNS trỏ tới, hoặc còn"
+                echo "  đang cấp chứng thư. Ngay sau khi bản ghi DNS xuất hiện, trang có thể trả"
+                echo "  522 vài phút - đó là quãng cấp chứng thư, không phải hỏng." ;;
+              khong-thay)
+                echo "  nghĩa là tên miền KHÔNG còn nằm trong danh sách của project. Nặng hơn"
+                echo "  'pending': ai đó đã gỡ nó, hoặc project bị dựng lại. Bước sẽ gắn lại ở"
+                echo "  lượt chạy sau." ;;
+              khong-doc-duoc)
+                echo "  nghĩa là gọi API được nhưng không đọc nổi JSON trả về (jq hỏng)."
+                echo "  MUST NOT suy ra điều gì về tên miền từ trạng thái này." ;;
+              *)
+                echo "  trạng thái này không nằm trong danh sách đã biết. Tra ở tài liệu Pages"
+                echo "  Custom Domains trước khi kết luận; MUST NOT coi nó là 'đã xong'." ;;
+            esac
+            return 0
           }
 
           # ---------- việc 1: gắn tên miền vào project Pages ----------
@@ -654,32 +721,6 @@ jobs:
           # Nếu token không với tới được zone thì DỪNG ở đây một cách tử tế. Đây
           # là ca đã đo được 13/12/2026, nên nó `MUST` có lối ra rõ ràng chứ
           # không phải một dòng lỗi curl trần.
-          # In trạng thái tên miền TRƯỚC khi đụng tới zone. Lượt đọc này chỉ cần
-          # *Account* `Pages Write` - thứ token luôn có - trong khi cả khối zone
-          # bên dưới cần *Zone* `DNS Edit`. Bản trước gộp hai thứ lại nên khi
-          # token không thấy zone, bước thoát sớm và KHÔNG BAO GIỜ in trạng thái
-          # tên miền; đúng lúc 14/12/2026 cần biết tên miền đang `pending` hay
-          # `active` thì log không có. Hai phép đọc độc lập nhau thì `MUST NOT`
-          # để phép yếu hơn chặn phép mạnh hơn.
-          bao_trang_thai() {
-            local r=0 ds2 tt2
-            ds2=$(goi "$api_domain") || r=$?
-            if [ "$r" -ne 0 ] || ! phong_bi_ok "$ds2"; then
-              echo "LƯU Ý: không đọc lại được trạng thái tên miền (thoát $r)."
-              return 0
-            fi
-            tt2=$(printf '%s' "$ds2" | jq -r --arg d "$TEN_MIEN" '.result // [] | map(select(.name == $d)) | .[0].status // "khong-thay"' 2>/dev/null) || tt2="khong-doc-duoc"
-            echo "Trạng thái của $TEN_MIEN theo Cloudflare Pages: $tt2"
-            case "$tt2" in
-              active)
-                echo "  nghĩa là Pages đã thấy DNS trỏ đúng và chứng thư đã cấp." ;;
-              pending|initializing)
-                echo "  nghĩa là Pages ĐÃ nhận tên miền nhưng chưa thấy DNS trỏ tới, hoặc còn"
-                echo "  đang cấp chứng thư. Ngay sau khi bản ghi DNS xuất hiện, trang có thể trả"
-                echo "  522 vài phút - đó là quãng cấp chứng thư, không phải hỏng." ;;
-            esac
-          }
-
           bao_trang_thai
 
           rc=0
@@ -793,27 +834,14 @@ jobs:
           fi
 
           # ---------- báo trạng thái cuối ----------
-          # Phép gán này `MUST` nằm trong danh sách `||`: dưới `bash -e` một phép
-          # gán trần thất bại sẽ giết cả bước ngay tại đây, và khối hướng dẫn bên
-          # dưới không kịp in ra.
-          rc=0
-          cuoi=$(goi "$api_domain") || rc=$?
-          if [ "$rc" -eq 0 ] && ! phong_bi_ok "$cuoi"; then
-            rc=1
-          fi
-          tt=$(printf '%s' "$cuoi" | jq -r --arg d "$TEN_MIEN" '.result // [] | map(select(.name == $d)) | .[0].status // "khong-thay"' 2>/dev/null) || tt="khong-doc-duoc"
-          if [ "$rc" -ne 0 ]; then
-            echo "::warning::Không đọc lại được trạng thái tên miền (thoát $rc)"
-            huong_dan_cname
-            exit 0
-          fi
+          # Đọc LẠI, vì trạng thái có thể đã đổi: khối trên có thể vừa tạo bản ghi
+          # DNS. Dùng chung `bao_trang_thai` thay vì chép đôi đoạn đọc - bản trước
+          # chép đôi và hai bản đã bắt đầu lệch nhau (một bên có đoạn giải thích
+          # 522, bên kia không).
+          bao_trang_thai
 
-          echo "Trạng thái của $TEN_MIEN: $tt"
-          if [ "$tt" = "active" ]; then
+          if [ "${TT_HIEN:-}" = active ]; then
             echo "ĐẠT: https://$TEN_MIEN đã lên sóng."
           else
-            echo "Tên miền đang ở trạng thái '$tt'. Lần gắn đầu thường mất vài phút để"
-            echo "Cloudflare cấp chứng thư và thấy DNS trỏ đúng, nên 'pending' hay"
-            echo "'initializing' ngay sau khi tạo bản ghi là bình thường."
             huong_dan_cname
           fi
