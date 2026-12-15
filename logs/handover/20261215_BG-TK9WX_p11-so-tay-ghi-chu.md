@@ -163,7 +163,7 @@ Mở lại khi `@astrojs/check` nới dải peer sang `^7`; Dependabot sẽ tự
 ## 6. Giàn thử bước gắn tên miền, và một bài học về giàn thử
 
 PR #23 dọn ba cảnh báo sai ở `logs/STATE.md` mục 👤 điểm 9, và kèm
-`scripts/thu-buoc-ten-mien.py` - **11 ca**, đã nối vào CI.
+`scripts/thu-buoc-ten-mien.py` - **19 ca**, đã nối vào CI.
 
 Giàn thử trích đúng đoạn `run:` ra khỏi YAML, thay `curl` bằng bản giả **tách theo CẢ endpoint
 LẪN phương thức** (endpoint `/domains` bị chạm **bốn** lượt trên đường tên miền chưa gắn), rồi soi
@@ -181,6 +181,31 @@ khi dòng `::warning::Chưa gắn xong` ở cuối bước luôn in ra, nên nó
 > **`MUST` nhắm phép khẳng định vào ĐÚNG dòng mà nhánh đang thử sinh ra, không vào một dấu hiệu
 > chung chung cũng xuất hiện ở nhánh khác.** Một giàn thử xanh cả hai phía của đột biến là đồ
 > trang trí, và nó còn nguy hiểm hơn không có vì nó tạo cảm giác đã kiểm.
+
+### 6.1. Ba lượt rà, ba đợt lỗ, và một khuôn để không phải học lại
+
+Giàn thử đi từ 9 ca lên **19 ca** qua **ba** lượt rà độc lập. Mỗi lượt đều tìm ra lỗ mà lượt
+trước không thấy, nên con số cuối không quan trọng bằng **cách** tìm ra chúng.
+
+| Lượt | Lỗ tìm được | Họ lỗi |
+| --- | --- | --- |
+| 1 | bỏ điều kiện `TT_HIEN = active` mà 9 ca vẫn xanh | **khẳng định quá rộng** |
+| 2 | bốn phép sống sót: `\|\| true` của ống jq, chặn `active` trong `huong_dan_cname`, `phong_bi_ok` ở lượt đọc trạng thái, điều kiện `proxied` | **thiếu ca cho một nhánh** |
+| 2 | chính giàn thử: kịch bản thiếu khoá hoá trang thành ca xấu hợp lệ; lượt gọi thừa bị kẹp im lặng | **giàn thử tự nói dối** |
+| 3 | sáu phép nữa: ba phép `select(.name == ...)`, thân POST dùng tên con, bỏ `ttl: 1` | **không soi được THÂN gửi đi** |
+| 3 | vế chuẩn hoá `ascii_downcase \| rtrimstr(".")` chưa có ca canh | **thiếu ca cho một VẾ của một phép so** |
+
+Rút ra ba luật, theo thứ tự hay bị quên:
+
+1. **Mỗi VẾ của một phép so `MUST` có một ca canh riêng.** Phép đối chiếu bản ghi có bốn vế
+   (`type`, tên đã chuẩn hoá, `content`, `proxied`); hai lượt rà đầu bổ ca cho hai vế, và cả hai
+   lần vế còn lại vẫn im lặng cho tới lượt sau. Đếm vế trước, rồi mới viết ca.
+2. **Giàn thử `MUST` soi được cả thứ nó GỬI ĐI, không chỉ thứ nó in ra.** Bản giả chỉ nhìn
+   phương thức và URL thì mọi đột biến vào thân yêu cầu đều trượt qua, mà thân yêu cầu lại là
+   chỗ `MUST NOT` 16 nói tới.
+3. **Giàn thử `MUST` khai giới hạn của chính nó.** Có thứ mô phỏng không thấy được -
+   `--fail-with-body` là một - và cách trung thực là viết ra, không phải im lặng rồi để người
+   sau tưởng đã phủ hết.
 
 ---
 
@@ -263,3 +288,10 @@ opus. **Cả ba lượt rà đều bắt được thứ tôi không tự thấy*
 | #21 | SHA cũ **không phải commit** mà là đối tượng thẻ deref về chính SHA đích - tức PR không hề là một bump như cả bot lẫn tôi đều tưởng |
 | #23 | Giàn thử **không canh được chính cái nó sinh ra để canh**: đột biến bỏ điều kiện `TT_HIEN = active` mà 9 ca vẫn xanh |
 | #22 | Không bắt lỗi nào, nhưng nó không tin manifest tự khai mà **clone độc lập repo bộ quy ước rồi so từng byte** 247 tệp |
+| #24 | Mô tả PR khai "app có đúng một `SnackBar`", thực tế có **hai** - cái thứ hai do chính PR #20 vừa thêm. Kết luận không đổi, nhưng một con số sai trong mô tả sẽ được đọc lại như sự thật |
+| #23 (ba lượt) | Xem mục 6.1. Lượt cuối còn đo được rằng bỏ `set -o pipefail` là **đột biến tương đương** chứ không phải lỗ, tức nó phân biệt được "giàn thử mù" với "không có gì để thấy" |
+
+**Bộ quy ước nhích BỐN lần trong một phiên** (13.92.0, 13.94.0, 13.95.0, 13.95.2), mỗi lần làm
+đỏ mọi PR đang mở và một lần chặn cả lượt triển khai production. Ba PR đồng bộ phải chèn vào
+giữa. Phiên sau nên chạy `./scripts/sync-standards.sh --check` **ở đầu phiên** và trước mỗi lượt
+gộp, thay vì để nó làm đỏ giữa chừng.

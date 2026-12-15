@@ -181,13 +181,15 @@
    **Đường đi đúng**: mở PR của chính mình làm cùng việc, rồi đóng PR của bot kèm lý do. `MUST NOT`
    dùng `--admin` hay hạ rào chắn. Đã làm vậy với #1 và #2 (thay bằng #21).
 
-14. 🟠 **Bộ quy ước nhích là chặn CẢ PRODUCTION, không chỉ chặn PR.** `.standards-version` ghim
+14. 🟠 **Bộ quy ước nhích là chặn CẢ PRODUCTION, không chỉ chặn PR.** Trong phiên 15/12/2026 nó
+   nhích **bốn** lần (13.92.0, 13.94.0, 13.95.0, 13.95.2), phải chèn ba PR đồng bộ vào giữa, và
+   một lần chặn cả lượt triển khai. `.standards-version` ghim
    `ref=main`, nên `sync-standards.sh --check` so với `main` của repo trung tâm và đỏ ngay khi bản
    trung tâm nhích. Cổng `Cổng kiểm quy ước` nằm trong 8 check bắt buộc, mà bước đầu của workflow
    triển khai là "chờ CI xanh trên đúng commit sắp triển khai", nên **lượt triển khai bị từ chối**.
 
-   Đã xảy ra thật 15/12/2026: bản trung tâm nhích hai lần trong một phiên (13.92.0 lên 13.94.0 rồi
-   13.95.0), và lượt triển khai sau khi gộp P11 bị chặn. **Trang vẫn chạy bình thường** vì bản
+   Đã xảy ra thật 15/12/2026: lượt triển khai sau khi gộp P11 bị chặn, và lượt sau khi gộp PR
+   tài liệu cũng bị chặn vì bản trung tâm lại nhích giữa hai lượt. **Trang vẫn chạy bình thường** vì bản
    triển khai cũ còn nguyên; chỉ là bản mới chưa lên.
 
    Đây là cổng làm **đúng** việc của nó: nó từ chối triển khai mã có CI đỏ. `MUST NOT` lách bằng
