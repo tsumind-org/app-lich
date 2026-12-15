@@ -217,7 +217,7 @@
    (`AGENTS.md` mục B.5) trong cùng PR. Không gộp vào PR khác.
 
 16. ~~**Sáu con số dự phòng im lặng, cùng loại với thứ vừa dẹp.**~~ - **XONG 16/12/2026**
-   (PR_SO). Hoá ra là **mười** chỗ: điểm này ghi "sáu" nhưng liệt kê **bảy**, và bỏ sót **ba** chỗ
+   (PR #30). Hoá ra là **mười** chỗ: điểm này ghi "sáu" nhưng liệt kê **bảy**, và bỏ sót **ba** chỗ
    cùng họ - `new_year_jdn` (`lunar.rs:133`) cùng hai vế của `supported_solar_jdn_range` đều
    `map_or(0, ...)`, tức JDN 0 = năm -4713. Chỗ ở `supported_solar_jdn_range` là chỗ **nguy nhất**
    trong mười: dải `(0, 0)` nằm đúng trên đường đi của mọi phép kiểm dải, nên một bảng tháng rỗng
@@ -274,7 +274,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 16/12/2026 - **Đồng bộ 13.98.0 và dẹp mười con số dự phòng im lặng ở lõi** (PR_SO). Việc số 1
+- 16/12/2026 - **Đồng bộ 13.98.0 và dẹp mười con số dự phòng im lặng ở lõi** (PR #30). Việc số 1
   và số 2 của phiếu `BG-TN5HJ` mục 3.
 
   **Bộ quy ước**: lệch đúng như phiếu đã lường - PR #434 ở `tsumind-standards` đã gộp, bản trung
