@@ -31,8 +31,10 @@
       Ghi lại một điều đáng biết: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút -
       đó là quãng Cloudflare cấp chứng thư, **không phải hỏng**. Đừng đi sửa gì trong quãng đó.
 
-> **Phiên sau đọc `logs/handover/20261215_BG-TK9WX_p11-so-tay-ghi-chu.md` trước.**
-> Đó là phiếu mới nhất: P11 xong, bốn lỗi chỉ nhìn mắt thường mới thấy, và bảng việc còn lại.
+> **Phiên sau đọc `logs/handover/20261216_BG-TJ7RD_mien-xac-dinh-lich-va-dep-du-phong.md` trước.**
+> Đó là phiếu mới nhất: hai điểm 👤 cuối cùng còn làm được đã khép, và **không còn việc nào làm
+> được ngay** - bốn việc còn lại đã đo lại 16/12 và vẫn chờ công cụ.
+> Phiếu `BG-TN5HJ` vẫn đúng cho bản đồ cả máy, dòng `MUST` Android của P9 và vòng làm việc.
 > Phiếu `BG-TSQG3` vẫn đúng cho **17 dòng `MUST NOT`** của phần triển khai, đọc sau.
 
 👤 **Chờ chủ dự án** (không chặn việc đang làm):
@@ -265,6 +267,20 @@
    **13.79.0 tụt 48 commit** (không sao, `sync-standards.sh` kéo thẳng từ GitHub - nhưng **đừng đọc
    tài liệu quy ước từ bản sao đó**), và `~/projects/tsudev` đứng trên nhánh từ 29/10 mà PR của nó
    đã gộp.
+
+20. ℹ️ **Đo lại 16/12/2026: bốn việc chờ công cụ của phiếu `BG-TN5HJ` vẫn chờ nguyên.** Để phiên
+   sau khỏi quét lại. `tsu-phieu` **không có** trên máy (15 phiếu giữ mã tạm), `akb` **không có**,
+   `grep -c tsulich .standards/tokens/products.css` vẫn **0** (chưa tới lượt - `MUST NOT` xoá lớp
+   tạm), và ngưỡng thúc `WEB-U2KDN` là **20/12** nên hôm nay `MUST NOT` gửi. Chặn phase cũng y
+   nguyên: `ffmpeg` không có (P4), không máy Android cắm USB và không cả `adb` (P8), **0** bản
+   `nightly` và không `cargo-fuzz`.
+   Một điều mới nhặt được khi đọc cổng 5k: hai phiếu `BG-U3PQW` và `BG-U5HTN` bị báo "tên phiếu
+   không theo khuôn nào", **khác** với 13 phiếu kia chỉ bị báo "mã tạm". Lý do: khuôn mã tạm là
+   `T` + 4 ký tự Crockford base-32, mà Crockford **không có chữ `U`** - hai mã này vừa sai chữ đầu
+   vừa dùng ký tự ngoài bảng. `MUST NOT` đổi tên tay bây giờ: hai mã đó được nhắc trong **7 tệp**,
+   trong đó có những phiếu đã gộp - sửa tay là viết lại hồ sơ cũ. Việc số 4 (`tsu-phieu chinh-thuc`)
+   sẽ cấp mã chính thức cho cả 15 phiếu một lượt; **hai phiếu này cần làm tay trong lượt đó** vì
+   cổng không gợi ý được lệnh cho chúng.
 
 ## Đang thực hiện
 
