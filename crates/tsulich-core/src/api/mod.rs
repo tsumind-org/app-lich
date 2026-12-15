@@ -217,12 +217,17 @@ pub fn month_info_vietnam(
                     day: ngay,
                 })?;
 
-            let am = LunarDate::new(
-                *nam_am,
-                thang.number,
-                u32::try_from(jdn - thang.start_jdn + 1).unwrap_or(1),
-                thang.leap,
-            );
+            // `find` đã chặn `jdn >= start_jdn` nên hiệu luôn >= 0 và vừa `u32`.
+            // Không vừa nghĩa là ngày đó thật sự ngoài dải, và đây là chỗ có sẵn
+            // kênh lỗi để nói ra - `unwrap_or(1)` cũ thì trả về "mùng 1".
+            let ngay_am = u32::try_from(jdn - thang.start_jdn + 1).map_err(|_| {
+                CalendarError::SolarDateOutOfRange {
+                    year: solar_year,
+                    month: solar_month,
+                    day: ngay,
+                }
+            })?;
+            let am = LunarDate::new(*nam_am, thang.number, ngay_am, thang.leap);
             ket_qua.push(build_day(duong, am, thang.day_count));
         }
 
@@ -258,7 +263,9 @@ pub fn lunar_year_info_vietnam(lunar_year: i32) -> Result<LunarYearSummary, Cale
         Ok(LunarYearSummary {
             lunar_year,
             leap_month: nam.leap_month().unwrap_or(0),
-            month_count: u32::try_from(nam.months.len()).unwrap_or(12),
+            // Bảng tháng có 12 hoặc 13 phần tử nên cửa này không thể trượt;
+            // con số 12 dự phòng cũ che đúng cái năm nhuận bị dựng hỏng.
+            month_count: u32::try_from(nam.months.len()).expect("một năm âm có 12 hoặc 13 tháng"),
             day_count: nam.day_count(),
             new_year_day: SolarDate::from_jdn(nam.new_year_jdn()).into(),
         })
