@@ -609,6 +609,16 @@ jobs:
           # Rỗng nghĩa là chưa đọc, hoặc đọc không nổi.
           TT_HIEN=""
 
+          # `TT_TUOI=1` nghĩa là LƯỢT ĐỌC GẦN NHẤT thành công, tức `TT_HIEN` nói
+          # về hiện tại. Rỗng nghĩa là `TT_HIEN` là kết luận của một lượt đọc
+          # TRƯỚC đó, còn lượt gần nhất hỏng.
+          #
+          # Hai biến là cần thiết, `MUST NOT` gộp làm một: `TT_HIEN` `MUST` giữ
+          # lại kết luận cũ khi lượt đọc sau hỏng (xem chú thích trong
+          # `bao_trang_thai`), nhưng dòng `ĐẠT` cuối bước thì `MUST` nói rõ nó
+          # dựa trên số liệu cũ. Một biến không nói được cả hai.
+          TT_TUOI=""
+
           # `DA_TAO=1` nghĩa là chính lượt chạy này vừa tạo bản ghi DNS.
           DA_TAO=""
 
@@ -691,12 +701,25 @@ jobs:
               # trước đã chứng minh được; xoá là cảnh báo sai quay lại nguyên vẹn,
               # đúng cái lỗ PR #15 vừa bịt. Rà độc lập PR #15 đo được ca đó.
               echo "LƯU Ý: không đọc được trạng thái tên miền (thoát $r)."
-              if [ -n "${TT_HIEN:-}" ]; then
+              TT_TUOI=""
+              # `khong-doc-duoc` KHÔNG phải một kết luận: nó là "gọi API được
+              # nhưng không bóc nổi JSON". In "giữ nguyên kết luận của lượt đọc
+              # trước: khong-doc-duoc" là tự nhận có kết luận trong khi không
+              # có, mà bước này lại cố ý không bao giờ đỏ - người đọc log chỉ có
+              # mấy dòng này để biết chuyện gì đang xảy ra.
+              if [ "${TT_HIEN:-}" = khong-doc-duoc ]; then
+                echo "  lượt đọc trước cũng không bóc nổi JSON, nên bước này CHƯA có kết"
+                echo "  luận nào về $TEN_MIEN. MUST NOT suy ra điều gì từ chỗ này."
+              elif [ -n "${TT_HIEN:-}" ]; then
                 echo "  giữ nguyên kết luận của lượt đọc trước: $TT_HIEN"
               fi
               return 0
             fi
             TT_HIEN=$(printf '%s' "$ds2" | jq -r --arg d "$TEN_MIEN" '.result // [] | map(select(.name == $d)) | .[0].status // "khong-thay"' 2>/dev/null) || TT_HIEN="khong-doc-duoc"
+            # Lượt đọc này gọi API thành công nên `TT_HIEN` nói về hiện tại, kể
+            # cả khi nó là `khong-doc-duoc` - lúc đó "hiện tại" là "không biết",
+            # và đó vẫn là thông tin tươi.
+            TT_TUOI=1
             echo "Trạng thái của $TEN_MIEN theo Cloudflare Pages: $TT_HIEN"
             case "$TT_HIEN" in
               active)
@@ -821,6 +844,32 @@ jobs:
             if [ "$dung" = loi ]; then
               echo "::warning::Không đối chiếu được bản ghi DNS hiện có (jq hỏng)"
               echo "Bước này KHÔNG khẳng định bản ghi đang đúng hay sai - hãy tự nhìn dòng trên."
+            elif [ "$dung" = "0" ] && [ "${TT_HIEN:-}" = active ]; then
+              # Lỗi CÓ SẴN từ trước, lượt rà độc lập PR #16 phát hiện khi dựng
+              # bảng chân trị, ghi ở `logs/STATE.md` mục 👤 điểm 9.
+              #
+              # Một bản ghi `A` proxied cũng là cách HỢP LỆ để tên miền tuỳ chỉnh
+              # của Pages lên `active`. Phép đối chiếu ngay trên chỉ chấp nhận
+              # `CNAME` trỏ đúng `$PROJECT.pages.dev`, nên với bản ghi `A` nó kêu
+              # "bản ghi sai" rồi vài dòng sau lại in "ĐẠT: đã lên sóng" - bước
+              # tự mâu thuẫn trong cùng một log.
+              #
+              # Cloudflare đã tự nói tên miền chạy được, mà Cloudflare mới là
+              # bên quyết định. Nên ở đây `MUST NOT` phát `::warning::`; hạ xuống
+              # một dòng ghi chú đúng sự thật: bản ghi hợp lệ, chỉ không thuộc
+              # dạng mà bước này tự quản được.
+              # Câu chữ `MUST NOT` đoán bản ghi đó là dạng gì. Nhánh này chỉ biết
+              # hai điều: Cloudflare nói tên miền chạy được, và bản ghi không
+              # phải khuôn bước này tự quản. Bản trước viết "có thể là bản ghi A
+              # proxied", nhưng nó cũng in đúng câu đó cho CNAME trỏ project
+              # khác và cho bản ghi proxy TẮT - một chẩn đoán sai, in ra bằng
+              # giọng chắc chắn. Dòng in bản ghi thật nằm ngay trên.
+              echo "Ghi chú: $TEN_MIEN đang ACTIVE, nhưng bản ghi DNS hiện có không phải"
+              echo "CNAME -> ${PROJECT}.pages.dev proxy BẬT. Dạng thật xem dòng ngay trên;"
+              echo "một bản ghi A proxied cũng là cách hợp lệ để tên miền Pages lên active."
+              echo "Hệ quả DUY NHẤT: bước này không tự quản được bản ghi đó, nên nếu sau"
+              echo "này project Pages đổi tên thì phải sửa bản ghi bằng tay."
+              echo "MUST NOT coi đây là lỗi: Cloudflare đã xác nhận tên miền chạy được."
             elif [ "$dung" = "0" ]; then
               echo "::warning::${TEN_MIEN} ĐÃ CÓ bản ghi DNS nhưng KHÔNG đúng thứ cần"
               echo "Cần: CNAME -> ${PROJECT}.pages.dev, proxy BẬT. Thấy: xem dòng ngay trên."
@@ -876,8 +925,18 @@ jobs:
           # 522, bên kia không).
           bao_trang_thai
 
-          if [ "${TT_HIEN:-}" = active ]; then
+          if [ "${TT_HIEN:-}" = active ] && [ -n "${TT_TUOI:-}" ]; then
             echo "ĐẠT: https://$TEN_MIEN đã lên sóng."
+          elif [ "${TT_HIEN:-}" = active ]; then
+            # `TT_HIEN` còn là `active` nhưng lượt đọc CUỐI hỏng, nên con số này
+            # là của lượt đọc trước trong cùng lượt chạy. Vẫn là tin cậy được -
+            # bước không bao giờ gỡ tên miền khỏi project - nhưng câu chữ `MUST`
+            # nói rõ nó cũ, thay vì khẳng định chắc nịch một điều vừa không kiểm
+            # lại được.
+            echo "ĐẠT (theo lượt đọc trước): https://$TEN_MIEN đã lên sóng."
+            echo "  Lượt đọc cuối của bước này hỏng, nên trạng thái trên là của lượt đọc"
+            echo "  trước trong cùng lượt chạy. Không có gì trong bước này gỡ tên miền"
+            echo "  khỏi project, nên kết luận đó vẫn đứng."
           else
             huong_dan_cname
           fi
