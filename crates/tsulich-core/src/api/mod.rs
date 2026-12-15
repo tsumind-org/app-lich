@@ -184,7 +184,13 @@ pub fn month_info_vietnam(
 ) -> Result<Vec<CalendarDay>, CalendarError> {
     guarded(|| {
         let dau = SolarDate::new(solar_year, solar_month, 1)?;
-        let so_ngay = days_in_solar_month(solar_year, solar_month);
+        let so_ngay = days_in_solar_month(solar_year, solar_month).ok_or(
+            CalendarError::SolarDateOutOfRange {
+                year: solar_year,
+                month: solar_month,
+                day: 1,
+            },
+        )?;
         let cuoi = SolarDate::new(solar_year, solar_month, so_ngay)?;
 
         let (gioi_han_dau, gioi_han_cuoi) = lunar::supported_solar_jdn_range(VIETNAM);
@@ -302,16 +308,38 @@ pub fn panic_guard_self_check() -> bool {
     ket_qua == Err(CalendarError::InternalPanic)
 }
 
-/// Số ngày của một tháng dương lịch.
-fn days_in_solar_month(year: i32, month: u32) -> u32 {
+/// Số ngày của một tháng dương lịch, hoặc `None` khi tháng đó không tính được.
+///
+/// Trả `None` thay vì một con số dự phòng: một tháng không tính được mà nhận
+/// giá trị 30 là **im lặng sai**, và người gọi không còn cách nào biết.
+///
+/// Ba cửa trả `None`, và chỉ cửa đầu đổi được kết luận:
+///
+/// - **tháng ngoài 1-12**. Hàm tự lọc thay vì tin người gọi đã lọc: một hàm
+///   chỉ đúng khi người gọi nhớ giữ bất biến là một hàm chờ ngày hỏng.
+/// - **`year.checked_add(1)` tràn** ở tháng 12 năm `i32::MAX`, và đây là ca đã
+///   hỏng thật. Bản debug panic tại chỗ cộng, lớp chặn ở biên nuốt thành
+///   [`CalendarError::InternalPanic`]; bản release **cuộn vòng** rồi đi tiếp
+///   bằng số rác mà `unwrap_or(30)` cũ che mất. Hai bản dựng kết luận khác
+///   nhau trên cùng một đầu vào.
+/// - **`u32::try_from`** - đo được thì cửa này **không bao giờ mở**: hiệu hai số
+///   Julian của hai mốc đầu tháng liền nhau luôn nằm trong 28-31, kể cả ở
+///   `i32::MIN`, vì phép trừ là cục bộ quanh chính năm đó. Giữ lại vì đó là
+///   dạng toàn phần trung thực của phép đổi kiểu, nhưng `MUST NOT` khai là đã
+///   kiểm - không ca nào giết được một đột biến ở đó.
+fn days_in_solar_month(year: i32, month: u32) -> Option<u32> {
+    if !(1..=12).contains(&month) {
+        return None;
+    }
+
     let (nam_sau, thang_sau) = if month == 12 {
-        (year + 1, 1)
+        (year.checked_add(1)?, 1)
     } else {
         (year, month + 1)
     };
     let so_ngay =
         julian::from_gregorian(nam_sau, thang_sau, 1) - julian::from_gregorian(year, month, 1);
-    u32::try_from(so_ngay).unwrap_or(30)
+    u32::try_from(so_ngay).ok()
 }
 
 /// Tháng âm chứa một ngày âm đã biết.
@@ -380,8 +408,8 @@ fn build_day(duong: SolarDate, am: LunarDate, lunar_month_day_count: u32) -> Cal
 #[cfg(test)]
 mod tests {
     use super::{
-        day_info_vietnam, lunar_to_solar_vietnam, lunar_year_info_vietnam, month_info_vietnam,
-        panic_guard_self_check, solar_term_days_vietnam, supported_years,
+        day_info_vietnam, days_in_solar_month, lunar_to_solar_vietnam, lunar_year_info_vietnam,
+        month_info_vietnam, panic_guard_self_check, solar_term_days_vietnam, supported_years,
     };
     use crate::error::CalendarError;
 
@@ -498,5 +526,131 @@ mod tests {
         assert!(month_info_vietnam(2026, 13).is_err());
         assert!(lunar_year_info_vietnam(2101).is_err());
         assert!(solar_term_days_vietnam(1899).is_err());
+    }
+
+    /// Tháng thường: hiệu hai số Julian cho đúng số ngày.
+    #[test]
+    fn thang_trong_dai_cho_dung_so_ngay() {
+        assert_eq!(days_in_solar_month(2026, 1), Some(31));
+        assert_eq!(days_in_solar_month(2026, 2), Some(28));
+        assert_eq!(days_in_solar_month(2024, 2), Some(29), "2024 là năm nhuận");
+        assert_eq!(days_in_solar_month(2026, 4), Some(30));
+        assert_eq!(
+            days_in_solar_month(1900, 2),
+            Some(28),
+            "1900 chia hết 100, không nhuận"
+        );
+        assert_eq!(
+            days_in_solar_month(2000, 2),
+            Some(29),
+            "2000 chia hết 400, có nhuận"
+        );
+    }
+
+    /// Vế `month == 12` ĐÚNG: phải bắc sang tháng 1 năm sau, không phải tháng 13.
+    #[test]
+    fn thang_muoi_hai_bac_sang_nam_sau() {
+        assert_eq!(days_in_solar_month(2026, 12), Some(31));
+        assert_eq!(days_in_solar_month(2026, 11), Some(30));
+    }
+
+    /// Tháng ngoài 1-12 trả `None`, không tính bừa sang tháng 13.
+    ///
+    /// Người gọi duy nhất đã lọc tháng trước đó, nên ca này canh chính phép lọc
+    /// của hàm - thứ giữ cho hàm đúng khi mai kia có người gọi thứ hai.
+    #[test]
+    fn thang_ngoai_dai_tra_none() {
+        assert_eq!(days_in_solar_month(2026, 0), None);
+        assert_eq!(days_in_solar_month(2026, 13), None);
+        assert_eq!(days_in_solar_month(2026, u32::MAX), None);
+    }
+
+    /// Cửa `None` duy nhất chạm tới: `year.checked_add(1)` tràn ở `i32::MAX`
+    /// tháng 12.
+    ///
+    /// Đây là ca đã hỏng thật. Trước khi sửa, bản debug panic tại chỗ cộng và
+    /// lớp chặn ở biên đổi thành [`CalendarError::InternalPanic`], còn bản
+    /// release cuộn vòng rồi đi tiếp - hai bản dựng kết luận khác nhau.
+    #[test]
+    fn nam_lon_nhat_thang_muoi_hai_tra_none() {
+        assert_eq!(days_in_solar_month(i32::MAX, 12), None);
+    }
+
+    /// Vế `month == 12` SAI ở `i32::MAX` thì không tràn, nên vẫn `Some`.
+    ///
+    /// Ca này canh đúng vế: nếu ai đó "sửa" bằng cách trả `None` cho mọi năm
+    /// cực đoan thì phép sửa quá tay đó bị bắt ở đây.
+    #[test]
+    fn nam_lon_nhat_thang_khac_muoi_hai_van_tinh_duoc() {
+        assert_eq!(days_in_solar_month(i32::MAX, 11), Some(30));
+        assert_eq!(days_in_solar_month(i32::MAX, 1), Some(31));
+    }
+
+    /// Số ngày của một tháng hợp lệ LUÔN nằm trong 28-31, ở mọi năm tính được.
+    ///
+    /// Ca này chống lưng cho câu khẳng định trong chú thích rằng cửa
+    /// `u32::try_from` không bao giờ mở. Không có nó thì câu đó chỉ là lời tôi
+    /// nói, và một đột biến đổi `.ok()` thành con số dự phòng sẽ sống sót mà
+    /// không ai biết vì sao.
+    #[test]
+    fn so_ngay_luon_trong_28_31_o_moi_nam_tinh_duoc() {
+        let nam = [
+            i32::MIN,
+            i32::MIN + 1,
+            -4713,
+            -1,
+            0,
+            1,
+            1899,
+            1900,
+            2100,
+            2101,
+            i32::MAX / 2,
+            i32::MAX - 1,
+        ];
+
+        for n in nam {
+            for t in 1..=12_u32 {
+                let so_ngay = days_in_solar_month(n, t)
+                    .unwrap_or_else(|| panic!("năm {n} tháng {t} phải tính được"));
+                assert!(
+                    (28..=31).contains(&so_ngay),
+                    "năm {n} tháng {t} cho {so_ngay} ngày, ngoài 28-31"
+                );
+            }
+        }
+
+        assert_eq!(
+            days_in_solar_month(i32::MAX, 12),
+            None,
+            "đúng một cặp (năm, tháng) không tính được, và nó nằm ngoài vòng lặp trên"
+        );
+    }
+
+    /// `i32::MIN` không chạm cửa nào: phép trừ Julian là cục bộ quanh năm đó.
+    ///
+    /// Đã đo chứ không suy đoán - bản đầu của giàn thử này khẳng định ngược lại
+    /// và bị chính nó bắt.
+    #[test]
+    fn nam_nho_nhat_van_tinh_duoc() {
+        assert_eq!(days_in_solar_month(i32::MIN, 1), Some(31));
+        assert_eq!(days_in_solar_month(i32::MIN, 12), Some(31));
+    }
+
+    /// Người gọi `MUST` đổi `None` thành lỗi tường minh, không phải lỗi nội bộ.
+    ///
+    /// Nhắm vào **đúng biến thể lỗi**: trước khi sửa, bản release đã trả sẵn
+    /// `SolarDateOutOfRange` nhờ `unwrap_or(30)` đỡ hộ, nên một phép khẳng định
+    /// `is_err()` sẽ xanh ở cả hai phía của phép sửa - tức là đồ trang trí.
+    #[test]
+    fn nguoi_goi_doi_none_thanh_loi_tuong_minh() {
+        assert_eq!(
+            month_info_vietnam(i32::MAX, 12),
+            Err(CalendarError::SolarDateOutOfRange {
+                year: i32::MAX,
+                month: 12,
+                day: 1,
+            })
+        );
     }
 }
