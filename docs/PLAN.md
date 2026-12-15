@@ -23,7 +23,12 @@ Thứ tự bám ADR-0009: **website trước Android**. Không đảo.
 | **P8** 🔸 | **Kiểm trên thiết bị Android thật qua adb** + rà manifest đã gộp + đo ngân sách | P6 | 11/12/2026 **phần giả lập xong**: yêu cầu `MUST` của `LANGUAGE_SELECTION.md` 5.4 điểm 2 đã đạt trên Android 36 x86_64; rà manifest đã gộp đạt, không quyền thừa. **Còn mở**: (a) máy thật để phủ hai nhánh `arm64-v8a` và `armeabi-v7a` của lõi; (b) ngân sách khởi động nguội ≤ 1,5 giây và APK ≤ 25 MB mỗi ABI - phải đo bản **release** trên máy thật, số trên giả lập render bằng phần mềm không dùng được |
 | **P9** | Ký, đóng gói, bản kê phiên bản, cập nhật một chạm, cổng egress | P8 | `APP_INTEGRITY.md` 8.1; `check-network-egress.sh` xanh |
 | **P10** | Hồ sơ pháp lý `/privacy`, `/terms`; nộp Google Play Console | P9 | Biểu mẫu đủ; hồ sơ `docs/certification/` |
-| **P11** | Sổ tay ghi chú đầy đủ (chủ dự án chốt làm sau lõi lịch) | P10 | Ghi chú D2 mã hoá bằng kho khoá hệ điều hành |
+| **P11** ✅ | Sổ tay ghi chú đầy đủ (chủ dự án chốt làm sau lõi lịch) | P10 trên giấy, thực tế **không phụ thuộc** | 15/12/2026 **xong**: ghi chú D2 mã hoá bằng AES-256-GCM với khoá trong Android Keystore (tự bọc, không thêm phụ thuộc nào); lời nhắc người dùng tự đặt lặp theo **cả âm lẫn dương lịch**, ba bẫy lịch đều có test riêng; chấm ghi chú trên lưới lịch tháng kèm nhãn đọc màn hình. **104 test** Flutter xanh, `analyze --fatal-infos` sạch. Kiểm trên giả lập: tệp `so_tay.bin` 0600 không chứa chữ người dùng gõ, quét cả thư mục riêng cũng không thấy, khởi động lại thì ghi chú trở lại đúng, và **một lời nhắc đã nổ thật** với `vis=PRIVATE`. Chính sách quyền riêng tư và hồ sơ Data safety đã sửa: vẫn khai "không thu thập" (ghi chú không rời thiết bị) nhưng nói rõ **có** sổ tay và sổ tay **được mã hoá** |
+
+> **Ghi chú về thứ tự P10 và P11**: bảng ban đầu đặt P11 phụ thuộc P10. Thực tế P11 **không**
+> phụ thuộc P10 về kỹ thuật, và P10 lại chặn sau P9 (ký) vốn chờ khoá ký ngoài phạm vi agent.
+> Làm P11 trước là đúng: nó là phase lớn duy nhất không chờ ai, và nó **đổi nội dung hồ sơ P10**
+> (Data safety phải khai có ghi chú được mã hoá), nên làm sau P10 sẽ phải sửa lại hồ sơ vừa nộp.
 
 Rủi ro thiên văn còn mở sau P1 (hai năm mong manh ở biên sai số, hai ngày biên không quyết được
 bằng thuật toán, và việc rà với bản lịch in): `docs/ARCHITECTURE.md` mục 5.3 - 5.5. `MUST` xử lý
@@ -58,7 +63,7 @@ P1, P2 và P5 **không** phụ thuộc điểm chặn này; làm được ngay.
 | C2 | OpenSSF Scorecard | **đã bật** 13/12/2026 - `.github/workflows/scorecard.yml`, chạy hằng tuần, công khai điểm qua OIDC. Điểm đầu tiên: **6,9/10** (đo 13/12/2026 trên `49b4d92`). Ba mục kéo điểm xuống là **Maintained 0** (repo mới dưới 90 ngày, tự khỏi theo thời gian), **CII-Best-Practices 0** (tự khỏi khi C1 được cấp) và **Code-Review 1/10** (mới 3 PR có người duyệt trên mẫu 30, tự khỏi khi repo tích đủ PR). Không mục nào đòi sửa mã | tab Security + scorecard.dev | đích >= 7 | agent |
 | C3 | Chữ ký + chứng thực bản phát hành | chưa - chờ khoá ký (nhóm D-06, 👤) | - | P9 | 👤 tạo khoá, agent dựng CI |
 | C8 | Google Play - Data safety, IARC | **đã soạn** - từng trường có nguồn trong repo | `docs/store/google-play.md` | P10 | agent soạn, 👤 nộp |
-| C9 | Search Console + Bing (Domain `tsumind.com`) | **làm được ngay** - `lich.tsumind.com` đã lên sóng 14/12/2026, `sitemap.xml` và `robots.txt` đều trả 200 | `apps/web/public/robots.txt` | làm được ngay | phiên điều phối + agent |
+| C9 | Search Console + Bing (Domain `tsumind.com`) | **phần của repo sản phẩm XONG 15/12/2026** - đối chiếu từng dòng `CERTIFICATION.md` mục 2.2 điểm 2 trên bản đang chạy, 12/12 yêu cầu đạt. Hai phần còn lại (xác minh thuộc tính Domain bằng bản ghi TXT, và nộp sitemap) `MUST NOT` làm ở repo này: mục 2.2 điểm 1 cấm repo sản phẩm thêm thẻ xác minh riêng, và máy không có khoá nào ghi được DNS. Phiếu `WEB-TP4ZN` đã gửi | `docs/certification/search-console-bing.md` | phần repo: xong | phiên điều phối xác minh + nộp |
 | C10 | Nhãn hiệu | không áp dụng: có phí (nguyên tắc chi phí 0) | - | - | - |
 | C11 | Quyền tác giả | không áp dụng: có phí (nguyên tắc chi phí 0) | - | - | - |
 
