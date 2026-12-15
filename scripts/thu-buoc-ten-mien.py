@@ -17,6 +17,17 @@ lượt `bao_trang_thai`), nên một bản giả đếm theo URL mà không tá
 sẽ lệch một bậc và trả nhầm thân cho nhầm lượt. Một con số 0 từ giàn thử sai
 trông y hệt một con số 0 từ phép sửa đúng.
 
+GIỚI HẠN, khai thẳng ra vì một giàn thử giấu giới hạn là một giàn thử nói dối:
+
+- **Không thấy `--fail-with-body`.** Mã thoát của `curl` ở đây do kịch bản
+  quyết, nên bỏ cờ đó đi giàn thử vẫn xanh. Ca nguy hiểm mà cờ đó bỏ lọt
+  (HTTP 200 kèm `"success": false`) thì `phong_bi_ok` chặn, và CÓ ca canh
+  `phong_bi_ok` ở cả hai điểm gọi.
+- **Không thấy phần Cloudflare thật làm gì với yêu cầu.** Nó soi được bước gửi
+  đi cái gì, không soi được API trả lời có đúng không.
+- **Không thấy thứ tự thời gian thật.** Mọi lượt gọi trả lời tức thì, nên ca
+  "chứng thư đang cấp, trang trả 522 vài phút" không dựng lại được.
+
 Chạy:  python3 -I scripts/thu-buoc-ten-mien.py
 Thoát: 0 mọi ca đạt, 1 có ca trượt, 2 lỗi dùng.
 """
@@ -92,6 +103,7 @@ except OSError:
 
 phuong_thuc = "GET"
 url = ""
+than_gui = ""
 args = sys.argv[1:]
 k = 0
 while k < len(args):
@@ -99,7 +111,10 @@ while k < len(args):
     if a == "-X":
         phuong_thuc = args[k + 1]
         k += 2
-    elif a in ("-H", "--data", "--max-time", "-K"):
+    elif a == "--data":
+        than_gui = args[k + 1]
+        k += 2
+    elif a in ("-H", "--max-time", "-K"):
         k += 2
     elif a.startswith("-"):
         k += 1
@@ -119,6 +134,13 @@ else:
 khoa = f"{phuong_thuc} {diem}"
 with open(nhat_ky, "a", encoding="utf-8") as f:
     f.write(khoa + "\n")
+
+# Thân gửi đi được ghi riêng để giàn thử soi được. Không có nó thì mọi đột
+# biến vào THÂN yêu cầu (tên con thay FQDN, bỏ ttl) đều trượt qua: bản giả
+# chỉ nhìn phương thức và URL, mà hai thứ đó không đổi.
+if than_gui:
+    with open(os.environ["THAN_GUI"], "a", encoding="utf-8") as f:
+        f.write(f"{khoa} {than_gui}\n")
 
 # Đếm lượt của ĐÚNG khoá này, không phải của endpoint.
 luot = sum(1 for d in open(nhat_ky, encoding="utf-8") if d.strip() == khoa)
@@ -344,6 +366,49 @@ CAC_CA: list[dict] = [
         khong=["KHÔNG còn nằm trong danh sách"],
     ),
     ca(
+        "project có tên miền KHÁC: MUST NOT nhận nhầm là tên miền của mình",
+        # Hai phép `select(.name == $d)` là thứ duy nhất phân biệt "tên miền
+        # CỦA TA đã gắn" với "project có một tên miền nào đó". Bỏ đi thì bước
+        # vừa bỏ qua lượt gắn (tưởng đã gắn rồi) vừa đọc trạng thái của tên
+        # miền người khác rồi in ra như của mình.
+        {
+            "GET domains": [{"than": phong_bi([{"name": "khac.tsumind.com", "status": "active"}])}] * 2,
+            "POST domains": [{"than": phong_bi({"name": TEN_MIEN, "status": "initializing"})}],
+            "GET zones": [HONG],
+        },
+        co=["Chưa gắn lich.tsumind.com vào project, gắn bây giờ.", "::warning::Chưa gắn xong"],
+        khong=["đã gắn vào project, không gắn lại", "ĐẠT"],
+    ),
+    ca(
+        "API zone trả zone KHÁC đứng đầu: MUST NOT tạo bản ghi trong zone người khác",
+        # `select(.name == $z)` chứ không phải `.[0]`: tài liệu nói `name=` là
+        # bí danh của `name.exact`, nhưng hỏng thì là tạo bản ghi DNS trong
+        # zone của người khác. Rà độc lập PR #12 đo được ca đó.
+        {
+            "GET domains": [{"than": mien("pending")}] * 2,
+            "GET zones": [{"than": phong_bi([{"id": "zone-nguoi-khac", "name": "khac.com"}])}],
+        },
+        co=["Không thấy zone tsumind.com trong phạm vi của token.", "::warning::Chưa gắn xong"],
+        khong=["Thấy zone tsumind.com."],
+    ),
+    ca(
+        "thân POST tạo bản ghi: FQDN đầy đủ và ttl 1",
+        # Hai thứ này không hiện ra ở dòng log nào, nên không soi THÂN GỬI ĐI
+        # thì mọi đột biến vào chúng đều trượt qua. `name` MUST là FQDN:
+        # tài liệu Create DNS Record ghi trường này là "complete DNS record
+        # name, including the zone name". `ttl: 1` là "tự động", và là giá trị
+        # DUY NHẤT hợp lệ khi `proxied: true`.
+        {
+            "GET domains": [{"than": mien("pending")}] * 3,
+            "GET zones": [{"than": ZONES_OK}],
+            "GET dns_records": [{"than": phong_bi([])}],
+            "POST dns_records": [
+                {"than": phong_bi({"type": "CNAME", "name": TEN_MIEN, "content": f"{PROJECT}.pages.dev"})}
+            ],
+        },
+        gui=[f'"name":"{TEN_MIEN}"', '"ttl":1', '"proxied":true'],
+    ),
+    ca(
         "lượt đọc danh sách tên miền đầu tiên hỏng: cảnh báo, không đi tiếp",
         {"GET domains": [HONG]},
         co=["::warning::Không đọc được danh sách tên miền", "loại   : CNAME"],
@@ -372,6 +437,7 @@ def chay_mot_ca(than_script: str, c: dict) -> tuple[bool, str]:
         (d / "curl").chmod(0o755)
         (d / "kich-ban.json").write_text(json.dumps(c["kich_ban"]), encoding="utf-8")
         (d / "nhat-ky.txt").write_text("", encoding="utf-8")
+        (d / "than-gui.txt").write_text("", encoding="utf-8")
 
         # Môi trường TỐI THIỂU, `MUST NOT` bê cả `os.environ` sang: hôm nay job
         # `standards` không có secret nào, nhưng một `env:` thêm vào sau này sẽ
@@ -385,6 +451,7 @@ def chay_mot_ca(than_script: str, c: dict) -> tuple[bool, str]:
                 "PATH": f"{d}:{os.environ['PATH']}",
                 "KICH_BAN": str(d / "kich-ban.json"),
                 "NHAT_KY": str(d / "nhat-ky.txt"),
+                "THAN_GUI": str(d / "than-gui.txt"),
                 "CLOUDFLARE_API_TOKEN": "token-gia",
                 "CLOUDFLARE_ACCOUNT_ID": "tai-khoan-gia",
                 "TEN_MIEN": TEN_MIEN,
@@ -403,6 +470,7 @@ def chay_mot_ca(than_script: str, c: dict) -> tuple[bool, str]:
         )
         ra = r.stdout + r.stderr
         nhat_ky = (d / "nhat-ky.txt").read_text(encoding="utf-8").split("\n")
+        than_gui = (d / "than-gui.txt").read_text(encoding="utf-8")
 
     loi: list[str] = []
 
@@ -432,6 +500,9 @@ def chay_mot_ca(than_script: str, c: dict) -> tuple[bool, str]:
     for cam in c.get("khong", []):
         if cam in ra:
             loi.append(f"có dòng KHÔNG được có: {cam!r}")
+    for mong in c.get("gui", []):
+        if mong not in than_gui:
+            loi.append(f"thân gửi đi thiếu: {mong!r} (thân thật: {than_gui.strip()!r})")
     return (not loi), "\n".join(f"      {x}" for x in loi) + ("\n" + ra if loi else "")
 
 
