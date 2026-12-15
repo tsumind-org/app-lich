@@ -200,7 +200,7 @@
    Phiên sau nên kiểm `./scripts/sync-standards.sh --check` **ở đầu phiên** và đồng bộ trước khi
    mở PR nào, thay vì để nó làm đỏ giữa chừng rồi phải chèn PR đồng bộ vào giữa.
 
-15. ~~**`julian::to_gregorian` trả số rác ở JDN âm.**~~ - **XONG 16/12/2026** (PR_SO). Điểm này
+15. ~~**`julian::to_gregorian` trả số rác ở JDN âm.**~~ - **XONG 16/12/2026** (PR #31). Điểm này
    mới thấy một nửa: cùng một nguyên nhân làm hỏng **cả hai** hàm, và còn kéo theo một lỗi tràn số
    nặng hơn ở biên.
    Công thức Fliegel - Van Flandern viết bằng C cho lịch dương **từ năm -4800 trở đi**, nên mọi tử
@@ -277,7 +277,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 16/12/2026 - **Miền xác định của `julian`, và một lỗi hai bản dựng kết luận khác nhau** (PR_SO).
+- 16/12/2026 - **Miền xác định của `julian`, và một lỗi hai bản dựng kết luận khác nhau** (PR #31).
   Việc số 3 của phiếu `BG-TN5HJ`, đi riêng một PR theo đúng yêu cầu của phiếu. Chi tiết ở 👤 điểm
   15 (nay đã khép). Hai điều đáng nhớ ngoài phép sửa:
 
