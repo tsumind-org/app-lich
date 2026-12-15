@@ -5,6 +5,10 @@
 
 > Rà sâu gần nhất: chưa có (repo chưa lên GitHub, xem P3).
 
+- [x] ~~**P11**~~ - **xong 15/12/2026**: sổ tay ghi chú mã hoá bằng Android Keystore, lời nhắc
+      người dùng tự đặt lặp theo cả âm lẫn dương lịch, chấm ghi chú trên lưới lịch tháng. Chính
+      sách quyền riêng tư và hồ sơ Data safety đã sửa theo. Chi tiết: `docs/ARCHITECTURE.md` mục
+      11.8.
 - [x] ~~**P6**~~ - **xong 13/12/2026**: widget màn hình chính và nhắc việc tại chỗ.
 - [x] ~~**P7**~~ - **xong 12/12/2026**: phần website làm trong P4c, phần còn lại (icon app Android,
       phông tự lưu trữ, ảnh hồ sơ Google Play) làm ngay sau đó.
@@ -26,9 +30,9 @@
       Ghi lại một điều đáng biết: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút -
       đó là quãng Cloudflare cấp chứng thư, **không phải hỏng**. Đừng đi sửa gì trong quãng đó.
 
-> **Phiên sau đọc `logs/handover/20261214_BG-TSQG3_website-len-song-do-lcp-va-ho-so-c1.md` trước.**
-> Đó là phiếu mới nhất: website đã lên sóng, số đo nghiệm thu, **17 dòng `MUST NOT`**, và bảng việc
-> còn lại. Phiếu cũ `BG-U5HTN` vẫn đúng cho phần **token và lộ trình P8 → P11**, đọc sau.
+> **Phiên sau đọc `logs/handover/20261215_BG-TK9WX_p11-so-tay-ghi-chu.md` trước.**
+> Đó là phiếu mới nhất: P11 xong, bốn lỗi chỉ nhìn mắt thường mới thấy, và bảng việc còn lại.
+> Phiếu `BG-TSQG3` vẫn đúng cho **17 dòng `MUST NOT`** của phần triển khai, đọc sau.
 
 👤 **Chờ chủ dự án** (không chặn việc đang làm):
 1. ~~Phiếu `BG-TM4VX` mục 2.1~~ - **XONG 13/12/2026**. Repo công khai
@@ -46,10 +50,16 @@
 3. **Máy thật để kiểm `arm64-v8a`.** Giả lập x86_64 đã chạy được, nhưng chưa chứng minh hai nhánh
    ARM của lõi. Cắm một máy Android qua USB có bật gỡ lỗi là đủ. Đây cũng là thứ duy nhất còn chặn
    **P8** (đo ngân sách khởi động nguội và cỡ APK trên bản release).
-4. **Mở khoá màn hình, hoặc đăng xuất rồi đăng nhập lại một lần.** `systemd-logind` đã chuyển ACL
-   của `/dev/kvm` sang `lightdm` nên giả lập không khởi động được nữa. `/etc/group` đã có
-   `kvm:x:993:tsudev`; đăng nhập lại một lần là nhận nhóm đó vĩnh viễn, khỏi phụ thuộc ACL.
-   Việc đang chờ nó: nhìn một thông báo nhắc việc nổ thật (phiếu `BG-U3PQW` mục 2).
+4. ~~**Mở khoá màn hình, hoặc đăng xuất rồi đăng nhập lại một lần.**~~ - **tự khỏi 15/12/2026**.
+   ACL của `/dev/kvm` đã có `user:tsudev:rw-` trở lại, giả lập `tsulich_a36_x86_64` khởi động
+   bình thường, và việc đang chờ nó đã làm xong: **đã nhìn một thông báo nhắc việc nổ thật**
+   (phiếu `BG-U3PQW` mục 2), nội dung đúng, `vis=PRIVATE`.
+   **Vẫn nên đăng nhập lại một lần** cho chắc: ACL là theo phiên `active`, còn nhóm
+   `kvm:x:993:tsudev` trong `/etc/group` mới là thứ vĩnh viễn. Không chặn việc gì.
+   Mẹo đã dùng để cho lời nhắc nổ theo ý muốn: `adb root`, `settings put global auto_time 0`,
+   `date MMDDhhmmYYYY.ss` để đẩy đồng hồ máy ảo qua mốc, rồi
+   `am broadcast -a com.tsumind.tsulich.NHAC_VIEC -n com.tsumind.tsulich/.NhacViecReceiver`.
+   Nhớ trả `auto_time 1` sau khi xong.
 5. **Khoá ký phát hành** (nhóm D-06, ngoài phạm vi agent) - chặn phần đóng gói app của **P9**.
 6. ~~Hai secret Cloudflare~~ - **xong 13/12/2026**: `CLOUDFLARE_API_TOKEN` và
    `CLOUDFLARE_ACCOUNT_ID` đã nằm trong Environment `production` của repo (chủ dự án đặt bằng tài
@@ -91,8 +101,20 @@
    **Nếu phải dựng lại từ đầu**: token triển khai vẫn **không** có quyền *Zone*, nên bản ghi CNAME
    vẫn là việc tay. Muốn tự động hẳn thì cấp cho token thêm *Zone* -> `DNS` -> `Edit` trên zone
    `tsumind.com` (đọc kỹ cảnh báo về "token gắn với một người dùng" ở lịch sử mục này).
-9. 🟡 **Bản ghi `A` proxied làm bước gắn tên miền tự mâu thuẫn** - lỗi **có sẵn từ trước**, lượt rà
-   độc lập PR #16 phát hiện khi dựng bảng chân trị, nằm ngoài phạm vi PR đó nên để lại đây.
+9. ~~🟡 **Bản ghi `A` proxied làm bước gắn tên miền tự mâu thuẫn**~~ - **XONG 15/12/2026, PR #23**,
+   cùng hai góp ý nhỏ đi kèm. Kèm `scripts/thu-buoc-ten-mien.py`: giàn thử 11 ca cho bước đó, đã
+   nối vào CI. Chạy trên bản chưa sửa thì đúng 3 ca trượt. Phần ghi lại bên dưới giữ nguyên để
+   phiên sau hiểu vì sao bước lại viết như vậy.
+
+   **Bài học đáng giá nhất của PR #23**: lượt rà độc lập bắt được chín ca đầu của giàn thử
+   **không ca nào** có đồng thời "đã có bản ghi DNS nhưng sai" và "tên miền không active", nên
+   đột biến bỏ điều kiện `TT_HIEN = active` khỏi nhánh im lặng mới vẫn làm giàn thử **xanh**.
+   Tức giàn thử không canh được chính cái nó sinh ra để canh. Đã thêm hai ca lấp đúng chỗ đó.
+   Nguyên nhân gốc là một phép khẳng định **quá rộng**: soi `::warning::` chung, trong khi dòng
+   `::warning::Chưa gắn xong` ở cuối bước luôn in ra nên nó xanh ở cả hai phía của đột biến.
+   `MUST` nhắm phép khẳng định vào ĐÚNG dòng mà nhánh đang thử sinh ra.
+
+   Mô tả lỗi gốc, giữ lại:
 
    Một bản ghi `A` proxied cũng là cách **hợp lệ** để tên miền tuỳ chỉnh của Pages lên `active`.
    Nhưng phép đối chiếu của bước chỉ chấp nhận `CNAME` trỏ đúng `lich-tsumind.pages.dev`, nên với
@@ -116,7 +138,15 @@
    nên sinh dòng `giữ nguyên kết luận của lượt đọc trước: khong-doc-duoc`, mà "không đọc được"
    không phải một kết luận.
 
-10. 🟠 **Lỗi tương phản điều hướng trong app, và cổng kiểm mới chưa nối vào CI.** Bộ quy ước
+10. ~~🟠 **Lỗi tương phản điều hướng trong app, và cổng kiểm mới chưa nối vào CI.**~~
+   **XONG 15/12/2026, PR #19.** Cổng đã nối vào `standards.yml` (quét thêm `apps/web/public` theo
+   góp ý của lượt rà độc lập), lỗi đã sửa cho cả bản Sáng và bản Tối, và **đã nhìn mắt thường
+   trên giả lập** ở cả hai bản. Kèm `test/theme/tuong_phan_dieu_huong_test.dart` đo tỉ số tương
+   phản thật: biểu tượng đang chọn trên viên 4,35 và 7,01; biểu tượng thường 9,90 và 9,12; nhãn
+   đang chọn 5,30 và 8,83. Lượt rà độc lập đo bằng ba phép đột biến, trong đó phép đổi màu biểu
+   tượng thành `primary` alpha 0,3 **lọt cổng tĩnh** nhưng bị test bắt với 1,49 và 1,86 - đúng
+   ranh giới trách nhiệm giữa cổng tĩnh và test đo.
+   Mô tả lỗi gốc, giữ lại: Bộ quy ước
    **13.90.0** (về giữa phiên 14/12/2026) mang theo cổng `check-giao-dien-app.py` (ADR-0033,
    `DESIGN_SYSTEM.md` mục 1.1). Chạy thử trên repo này thì nó bắt **một lỗi thật**:
    `apps/mobile/lib/theme/app_theme.dart:127` đặt `NavigationBarThemeData(indicatorColor:
@@ -135,6 +165,38 @@
    công khai. 👤 đăng nhập bestpractices.dev bằng GitHub `tsumind-tsudev`, thêm dự án
    `https://github.com/tsumind-org/app-lich`, rồi điền theo tệp JSON.
 
+12. **Nộp phần C9 ở ngoài repo**: xác minh thuộc tính *Domain* `tsumind.com` bằng bản ghi TXT ở
+   **cả** Google Search Console và Bing Webmaster Tools, rồi nộp
+   `https://lich.tsumind.com/sitemap.xml`. Phiếu `WEB-TP4ZN` đã gửi
+   `~/projects/tsudev/logs/handover/`. **Phần của repo sản phẩm đã đạt trọn vẹn**, đo trên bản
+   đang chạy 15/12/2026, hồ sơ ở `docs/certification/search-console-bing.md`.
+   `MUST NOT` tự tạo bản ghi TXT: máy không có khoá Cloudflare nào ghi được DNS (điểm 8), và
+   `CERTIFICATION.md` mục 2.2 điểm 1 cấm repo sản phẩm thêm thẻ xác minh riêng.
+
+13. **Dependabot không dựng lại được nhánh của nó trên repo này.** Lượt `@dependabot rebase` gửi
+   14/12/2026 sau nhiều giờ không được xử lý. Mà ruleset bật `strict_required_status_checks_policy`
+   nên PR cũ `MUST` cập nhật nhánh trước khi gộp, và cập nhật bằng API thì sinh một commit merge
+   của tài khoản máy chứ không phải của bot, làm `duyet-pr.py` thoát **4** - **đúng**, vì rào chắn
+   đó là thứ chặn người ngoài nhét mã vào một PR trông như của bot.
+   **Đường đi đúng**: mở PR của chính mình làm cùng việc, rồi đóng PR của bot kèm lý do. `MUST NOT`
+   dùng `--admin` hay hạ rào chắn. Đã làm vậy với #1 và #2 (thay bằng #21).
+
+14. 🟠 **Bộ quy ước nhích là chặn CẢ PRODUCTION, không chỉ chặn PR.** `.standards-version` ghim
+   `ref=main`, nên `sync-standards.sh --check` so với `main` của repo trung tâm và đỏ ngay khi bản
+   trung tâm nhích. Cổng `Cổng kiểm quy ước` nằm trong 8 check bắt buộc, mà bước đầu của workflow
+   triển khai là "chờ CI xanh trên đúng commit sắp triển khai", nên **lượt triển khai bị từ chối**.
+
+   Đã xảy ra thật 15/12/2026: bản trung tâm nhích hai lần trong một phiên (13.92.0 lên 13.94.0 rồi
+   13.95.0), và lượt triển khai sau khi gộp P11 bị chặn. **Trang vẫn chạy bình thường** vì bản
+   triển khai cũ còn nguyên; chỉ là bản mới chưa lên.
+
+   Đây là cổng làm **đúng** việc của nó: nó từ chối triển khai mã có CI đỏ. `MUST NOT` lách bằng
+   cách nới ngưỡng hay bỏ check. Việc phải làm là **đồng bộ ngay** rồi đẩy lại, và lượt đẩy kế
+   tiếp sẽ triển khai.
+
+   Phiên sau nên kiểm `./scripts/sync-standards.sh --check` **ở đầu phiên** và đồng bộ trước khi
+   mở PR nào, thay vì để nó làm đỏ giữa chừng rồi phải chèn PR đồng bộ vào giữa.
+
 ## Đang thực hiện
 
 | Task | Agent | Bắt đầu |
@@ -145,6 +207,44 @@
 > phiên (#7 tới #17), không nhánh phụ nào còn mở ngoài ba PR Dependabot có từ trước.
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 15/12/2026 - **P11 sổ tay ghi chú xong** (PR #20). Phase lớn cuối cùng không bị chặn bởi ai.
+  Ghi chú là dữ liệu **D2** nên mã hoá bằng AES-256-GCM với khoá trong **Android Keystore**, tự
+  bọc chứ không dùng `androidx.security:security-crypto` (gói đó kéo theo Tink, nặng so với ngân
+  sách APK 25 MB mỗi ABI, và Google đã ngừng phát triển nó). Lời nhắc người dùng tự đặt lặp theo
+  **cả âm lẫn dương lịch**, ba bẫy lịch đều có test riêng. Chấm ghi chú trên lưới lịch tháng kèm
+  nhãn đọc màn hình.
+
+  **Điểm phiếu trước không nêu, và là phần quan trọng nhất của phase**: danh sách mốc nhắc cũng
+  lên D2. Trước P11 nó là D1 ở `SharedPreferences` thường, hoàn toàn hợp lệ. Thêm một nguồn mốc
+  mang chữ người dùng là nó thành D2 ngay, mà không dòng mã nào ở kho đó đổi. Nên `moc_json`
+  chuyển sang cùng lớp mã hoá, kho cũ dọn sạch một lần khi nâng cấp, và thông báo của mốc D2 đặt
+  `VISIBILITY_PRIVATE`.
+
+  **104 test** Flutter xanh (66 cũ + 38 mới), `analyze --fatal-infos` sạch. Kiểm trên giả lập
+  Android 36: `so_tay.bin` mode 0600 không chứa chuỗi người dùng gõ, quét cả thư mục riêng cũng
+  không thấy, khởi động lại thì ghi chú và chấm trở lại đúng, và **một lời nhắc đã nổ thật** với
+  `vis=PRIVATE`.
+
+  **Bốn lỗi chỉ nhìn mắt thường mới thấy**, đã sửa hết: thanh trên cắt tiêu đề; nút Lưu lọt dưới
+  thanh điều hướng của hệ; chấm ghi chú không bao giờ hiện vì lưới không nghe sổ tay; và một lượt
+  **ANR thật** do mã hoá chạy trên luồng giao diện. Lỗi thứ ba đáng nhớ nhất vì nó là lỗi **thứ
+  tự**: `main.dart` nạp sổ tay sau khung hình đầu, nên lưới gần như luôn dựng trước khi sổ tay có
+  dữ liệu, mà test cũ dựng theo thứ tự thuận nên xanh vĩnh viễn.
+
+- 15/12/2026 - **Cổng giao diện nối vào CI và lỗi tương phản điều hướng đã sửa** (PR #19). Số đo:
+  biểu tượng đang chọn trên viên chỉ báo 4,35 (Sáng) và 7,01 (Tối); biểu tượng thường 9,90 và
+  9,12; nhãn đang chọn 5,30 và 8,83. Ngưỡng 3,0 cho biểu tượng và 4,5 cho nhãn. Đã nhìn mắt
+  thường trên giả lập ở cả hai bản.
+
+- 15/12/2026 - **Dọn ba cảnh báo sai ở bước gắn tên miền, kèm giàn thử 11 ca** (PR #23), xem mục
+  👤 điểm 9.
+
+- 15/12/2026 - **Dọn ba PR Dependabot**. #1 và #2 thay bằng PR #21 (ghim bằng SHA commit, lên
+  v4.39.7); #3 đóng vì TypeScript 7 chặn ở thượng nguồn. Chi tiết mục 👤 điểm 13.
+
+- 15/12/2026 - **Hồ sơ C9 soạn xong**, phần của repo sản phẩm đạt 12/12 yêu cầu đo trên bản đang
+  chạy. Phiếu `WEB-TP4ZN` đã gửi cho phiên điều phối. Xem mục 👤 điểm 12.
 
 - 14/12/2026 - **Website lên sóng thật, và đo được LCP/CLS** (khép tiêu chí nghiệm thu còn mở của
   **P4**). Lượt triển khai thành công lúc 15:17 ngày 13/12, chín bước đều xanh, bản dựng lên
@@ -807,6 +907,11 @@
     sắc, trạng thái nền tảng, và hai việc đang chặn ở phía sản phẩm. Phiếu này **thay thế**
     `WEB-TR7KQ` (đã đánh dấu trong chính phiếu cũ).
 
+  - `WEB-TP4ZN` ở `~/projects/tsudev/logs/handover/` (15/12/2026) - **xin xác minh thuộc tính
+    *Domain* `tsumind.com` ở Google Search Console và Bing Webmaster Tools, rồi nộp sitemap của
+    TsuLich**. Huy hiệu `C9`. Repo sản phẩm `MUST NOT` tự làm: `CERTIFICATION.md` mục 2.2 điểm 1
+    cấm thêm thẻ xác minh riêng, và máy không có khoá nào ghi được DNS (mục 👤 điểm 8).
+
 - `KN` cho bộ quy ước `tsumind-standards`: ba mẹo ở mục "Sự cố" có giá trị toàn hệ - cấu hình bộ
   nhớ Gradle cho máy 8-16 GB (nên vào `TESTING_QUALITY.md` mục 6.1), việc đặt tên script tránh
   trùng mẫu của `quyen-guard.py`, và **tên gói crate FFI `MUST NOT` có gạch ngang khi dùng
@@ -815,6 +920,18 @@
   áp cho mọi repo của hệ dùng `flutter_rust_bridge`: bản dựng thoát 0 nhưng APK thiếu lõi.
   Máy này chưa có `tsu-phieu` nên chưa cấp được mã; phiên trên máy agent `MUST` tạo phiếu và ghi
   thêm vào AKB.
+
+- `KN` **mới 15/12/2026**, cũng cho `tsumind-standards`, ba mẹo có giá trị toàn hệ:
+  1. **Giàn thử xanh ở cả hai phía của một đột biến là đồ trang trí**, và nguy hiểm hơn không có
+     vì nó tạo cảm giác đã kiểm. Nguyên nhân gốc thường là một phép khẳng định **quá rộng**: soi
+     một dấu hiệu chung cũng xuất hiện ở nhánh khác. `MUST` nhắm vào đúng dòng mà nhánh đang thử
+     sinh ra. Nên vào `TESTING_QUALITY.md`.
+  2. **Dữ liệu D2 chảy sang đâu thì chỗ đó cũng lên D2** - mã hoá chỗ lưu đầu tiên là chưa đủ.
+     Nên vào `SECURITY_BASELINE.md` mục phân loại dữ liệu.
+  3. SHA trong một PR bump `uses:` có thể là **đối tượng thẻ chú giải** chứ không phải commit;
+     `gh api repos/<r>/commits/<sha>` trả **422** là dấu hiệu. Ghim bằng SHA commit thì bất biến
+     và truy được, ghim bằng SHA thẻ thì thẻ trôi là mồ côi. Nên vào `GIT_WORKFLOW.md` hoặc
+     `SECURITY_BASELINE.md` phần chuỗi cung ứng.
 
 ## Sự cố bảo mật
 
