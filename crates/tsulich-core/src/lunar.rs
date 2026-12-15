@@ -127,10 +127,20 @@ impl LunarYear {
     }
 
     /// Số ngày Julius của mùng 1 Tết.
+    ///
+    /// # Panics
+    ///
+    /// Panic khi `months` rỗng. [`lunar_year`] không bao giờ dựng bảng rỗng -
+    /// mỗi năm âm có 12 hoặc 13 tháng, xem [`month_chain`] - nên chỉ một bảng
+    /// ghép tay mới rỗng được. Panic ở đây là tín hiệu hỏng; JDN 0 mà bản cũ
+    /// trả về là **mùng 1 Tết năm -4713**, một ngày sai trông như ngày thật.
     #[must_use]
     pub fn new_year_jdn(&self) -> i64 {
         // Bảng tháng luôn bắt đầu bằng tháng 1 không nhuận, xem `month_chain`.
-        self.months.first().map_or(0, |t| t.start_jdn)
+        self.months
+            .first()
+            .expect("bảng tháng của một năm âm không bao giờ rỗng")
+            .start_jdn
     }
 
     /// Tổng số ngày của năm âm.
@@ -188,20 +198,32 @@ fn month_chain(year: i32, tz: TimeZoneRule) -> Vec<LunarMonth> {
         None
     };
 
+    // Duyệt theo **cặp mốc liên tiếp** chứ không theo chỉ số: `starts` có đúng
+    // `count + 1` mốc, nên `windows(2)` sinh đúng `count` cặp và không còn chỗ
+    // nào cho một chỉ số hụt - thứ mà hai phép `unwrap_or_default()` cũ che đi
+    // bằng JDN 0 (năm -4713), tức một ngày sai thay vì một tín hiệu hỏng.
     (0..count)
-        .map(|i| {
+        .zip(starts.windows(2))
+        .map(|(i, moc)| {
             let shifted = leap_offset.is_some_and(|leap| i >= leap);
             let raw = 11 + i - i64::from(shifted);
             // Đưa về 1-12: tháng 11 của năm trước nối sang tháng 1 của năm sau.
-            let number = u32::try_from((raw - 1).rem_euclid(12) + 1).unwrap_or(1);
-            let start_jdn = starts.get(i as usize).copied().unwrap_or_default();
-            let next_start = starts.get(i as usize + 1).copied().unwrap_or_default();
+            // `rem_euclid(12)` trả 0-11 nên tổng luôn nằm trong 1-12: cửa
+            // `try_from` này không thể trượt, và nếu trượt thì phép tính đã sai
+            // từ trước - `unwrap_or(1)` cũ sẽ biến cái sai đó thành "tháng 1".
+            let number = u32::try_from((raw - 1).rem_euclid(12) + 1)
+                .expect("(raw - 1).rem_euclid(12) + 1 luôn nằm trong 1-12");
+            let (start_jdn, next_start) = (moc[0], moc[1]);
 
             LunarMonth {
                 number,
                 leap: leap_offset == Some(i),
                 start_jdn,
-                day_count: u32::try_from(next_start - start_jdn).unwrap_or(29),
+                // Lưới đỡ thứ hai cho `new_moon_day`: hai kỳ Sóc liên tiếp cách
+                // nhau 29 hoặc 30 ngày, nên hiệu luôn dương và vừa `u32`. Con số
+                // 29 dự phòng cũ che đúng cái trường hợp phép tính Sóc hỏng.
+                day_count: u32::try_from(next_start - start_jdn)
+                    .expect("hai kỳ Sóc liên tiếp cách nhau 29 hoặc 30 ngày"),
             }
         })
         .collect()
@@ -272,14 +294,22 @@ fn months_of_lunar_year(year: i32, tz: TimeZoneRule) -> Vec<LunarMonth> {
 ///
 /// Đầu dải là mùng 1 Tết năm [`MIN_LUNAR_YEAR`], cuối dải là ngày cuối tháng 12
 /// âm của năm [`MAX_LUNAR_YEAR`].
+/// # Panics
+///
+/// Panic khi [`months_of_lunar_year`] trả bảng rỗng, điều không xảy ra được:
+/// mỗi năm âm có 12 hoặc 13 tháng. Dải `(0, 0)` mà bản cũ trả về khi bảng rỗng
+/// là dải **năm -4713**, và nó nằm đúng trên đường đi của mọi phép kiểm dải -
+/// tức một bảng rỗng sẽ lặng lẽ biến thành "mọi ngày đều ngoài dải".
 #[must_use]
 pub fn supported_solar_jdn_range(tz: TimeZoneRule) -> (i64, i64) {
     let dau = months_of_lunar_year(MIN_LUNAR_YEAR, tz)
         .first()
-        .map_or(0, |t| t.start_jdn);
+        .expect("năm âm nhỏ nhất luôn có bảng tháng")
+        .start_jdn;
     let cuoi = months_of_lunar_year(MAX_LUNAR_YEAR, tz)
         .last()
-        .map_or(0, LunarMonth::end_jdn);
+        .expect("năm âm lớn nhất luôn có bảng tháng")
+        .end_jdn();
 
     (dau, cuoi)
 }
@@ -318,20 +348,28 @@ pub fn solar_to_lunar(date: SolarDate, tz: TimeZoneRule) -> Result<LunarDate, Ca
         thang = months_of_lunar_year(nam_am, tz);
     }
 
-    thang
+    let ngoai_dai = CalendarError::SolarDateOutOfRange {
+        year: date.year,
+        month: date.month,
+        day: date.day,
+    };
+
+    let thang = thang
         .iter()
         .find(|t| jdn >= t.start_jdn && jdn <= t.end_jdn())
-        .map(|t| LunarDate {
-            year: nam_am,
-            month: t.number,
-            day: u32::try_from(jdn - t.start_jdn + 1).unwrap_or(1),
-            leap: t.leap,
-        })
-        .ok_or(CalendarError::SolarDateOutOfRange {
-            year: date.year,
-            month: date.month,
-            day: date.day,
-        })
+        .ok_or(ngoai_dai)?;
+
+    // `find` đã chặn `jdn >= start_jdn` nên hiệu luôn >= 0 và vừa `u32`. Và nếu
+    // nó không vừa thì ngày đó thật sự ở ngoài dải: phải trả lỗi tường minh,
+    // chứ không phải "mùng 1" mà `unwrap_or(1)` cũ dựng lên.
+    let day = u32::try_from(jdn - thang.start_jdn + 1).map_err(|_| ngoai_dai)?;
+
+    Ok(LunarDate {
+        year: nam_am,
+        month: thang.number,
+        day,
+        leap: thang.leap,
+    })
 }
 
 /// Đổi ngày âm lịch sang ngày dương lịch.
