@@ -226,6 +226,39 @@
    nào. Riêng `api/mod.rs:260` `leap_month.unwrap_or(0)` thì **không sao**: 0 là giá trị quy ước
    đã ghi trong tài liệu.
 
+17. 🟡 **13.97.0 thêm một dòng `MUST` Android mà repo CHƯA phải theo, nhưng sẽ phải ở P9.**
+   `APP_INTEGRITY.md` lên 2.12.1 + 2.13.0: app `MUST` **tự mở lại sau cập nhật**; API 34+ `MUST`
+   truyền tham số thứ năm `ActivityOptions...MODE_BACKGROUND_ACTIVITY_START_ALLOWED` (thiếu thì
+   `targetSdk >= 35` **không hiện màn xác nhận cài**); **Android 15+ KHÔNG tự mở lại được**
+   (`BAL_BLOCK` sau cài đè) nên dự phòng `MUST` là receiver `ACTION_MY_PACKAGE_REPLACED` hiện thông
+   báo "Đã cập nhật - chạm để mở lại"; `device_check` `MUST` ghi phiên bản Android đã thử.
+   **Hiện chưa áp, đã đo**: repo không có `app-integrity.json` nên
+   `check-install-update.sh` trả `ĐẠT - không áp dụng`, thoát 0. Nó cắn **đúng lúc làm P9**.
+   `MUST NOT` dựng kênh cập nhật rồi mới đọc. Mẫu chép được: lotus-share PR #182. Chi tiết: phiếu
+   `BG-TN5HJ` mục 2.1.
+
+18. ℹ️ **Lệch bộ quy ước KHÔNG chặn lượt dựng lại 00:37 hằng đêm** - đã đo 15/12/2026, và nó sửa
+   lại một chỗ nói quá ở điểm 14. `standards.yml` chỉ chạy trên `push`/`pull_request`/
+   `workflow_dispatch`, **không** trên `schedule`, nên 8 check xanh đã lưu trên commit đỉnh `main`
+   vẫn đứng nguyên và bước `cho-ci` của workflow triển khai đọc đúng chúng. Lệch chỉ làm đỏ **PR kế
+   tiếp**. Điểm 14 đúng cho ngã **gộp** (lượt gộp sinh CI mới trên commit mới), không đúng cho ngã
+   `schedule`. Đừng hoảng khi đầu phiên thấy lệch.
+
+19. ℹ️ **Bản đồ cả máy, đo 20:30 15/12/2026** - để phiên sau khỏi quét lại. Mọi repo trừ `app-lich`
+   là của phiên khác, mục 7.1 điểm 3 cấm sửa repo người khác.
+   PR mở: `quansu-xanuicam` **12**, `tsumind-org/tsumind` **5** (gồm 4 Dependabot từ 14/12),
+   `tsuswico` **3**, `tsumind-standards` **2** (#434 = **v13.98.0**, HD-0217), `app-lich` **0**,
+   `tsucwico` **0**.
+   Phiếu chờ phiên nhận commit: 4 phiếu `WEB` MỞ ở `~/projects/tsudev/logs/handover/`, và 4 phiếu ở
+   `~/projects/tsumind/std-standards/logs/handover/`. Chưa commit là **đúng khuôn** (mục 7.2 điểm 1).
+   **TsuLich vẫn CHƯA có trên tsumind.com**: `/apps` trả 200 mà 0 chữ "tsulich", `/apps/tsulich` và
+   `/tsulich` đều **404**. Ngưỡng thúc phiếu `WEB-U2KDN` là **20/12/2026**; trước mốc đó `MUST NOT`
+   gửi phiếu thúc. Chi tiết: phiếu `BG-TN5HJ` mục 5.
+   Hai thứ của bản sao máy này, không ảnh hưởng tính đúng, **đừng đi sửa**: `std-standards` cục bộ ở
+   **13.79.0 tụt 48 commit** (không sao, `sync-standards.sh` kéo thẳng từ GitHub - nhưng **đừng đọc
+   tài liệu quy ước từ bản sao đó**), và `~/projects/tsudev` đứng trên nhánh từ 29/10 mà PR của nó
+   đã gộp.
+
 ## Đang thực hiện
 
 | Task | Agent | Bắt đầu |
@@ -236,6 +269,15 @@
 > phiên (#7 tới #17), không nhánh phụ nào còn mở ngoài ba PR Dependabot có từ trước.
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 15/12/2026 - **Đồng bộ 13.97.0 và giao việc phiên sau** (PR_SO). Phiên đóng vì ngữ cảnh dài,
+  phần còn lại giao bằng phiếu `BG-TN5HJ` theo `AGENT_PROTOCOL.md` mục 7.1 điểm 7. Bộ quy ước nhích
+  **hai lần trong một phiên** (13.95.2 -> 13.96.0 -> 13.97.0), và **PR #434 đang MỞ cho v13.98.0**
+  nên lệch tiếp gần như chắc chắn. 13.97.0 viết lại `nang-ban-ke.py` 142 dòng và thêm dòng `MUST`
+  Android ở điểm 17; đã chạy lại `check-install-update.sh` (không áp dụng, thoát 0),
+  `check-network-egress.sh` (ĐẠT), cổng kiểm quy ước (đạt) và toàn bộ test (15 bộ xanh).
+  **Việc làm được ngay của phiên sau**: 👤 điểm 16 trước (6 con số dự phòng im lặng, rẻ và an toàn),
+  rồi điểm 15 (`julian::to_gregorian`, phải kéo theo bộ đối chiếu 1900-2100 trong cùng PR).
 
 - 15/12/2026 - **Rà sâu định kỳ lần đầu của repo, và một lỗi tràn số trong lõi** (PR #27).
   `logs/RA_QUET.md` trước phiên này **chưa tồn tại**. Lượt rà dẫn tới hai thứ thật.
