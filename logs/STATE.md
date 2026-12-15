@@ -216,15 +216,19 @@
    chia là **đụng số học của lõi**, nên `MUST` chạy lại bộ dữ liệu đối chiếu 1900-2100
    (`AGENTS.md` mục B.5) trong cùng PR. Không gộp vào PR khác.
 
-16. 🟡 **Sáu con số dự phòng im lặng, cùng loại với thứ vừa dẹp.** `lunar.rs:196` `unwrap_or(1)`,
-   `:197` và `:198` `unwrap_or_default()` (JDN 0, tức năm -4713), `:204` `unwrap_or(29)`,
-   `:327` `unwrap_or(1)`, và `api/mod.rs:223` `unwrap_or(1)`, `:261` `unwrap_or(12)`.
-   Cả sáu **hiện chứng minh được là không chạm tới** (trong `month_chain`, `starts` có `count + 1`
-   phần tử còn vòng lặp chỉ chạy `0..count`; các hiệu JDN đều bị ràng bởi phép kiểm dải phía
-   trên). Nhưng mỗi chỗ là một con số hợp lý che một trạng thái "không thể xảy ra" - đúng thứ
-   chính chú thích của phép sửa 15/12 gọi là **im lặng sai**. Không chặn gì, làm được bất cứ lúc
-   nào. Riêng `api/mod.rs:260` `leap_month.unwrap_or(0)` thì **không sao**: 0 là giá trị quy ước
-   đã ghi trong tài liệu.
+16. ~~**Sáu con số dự phòng im lặng, cùng loại với thứ vừa dẹp.**~~ - **XONG 16/12/2026**
+   (PR_SO). Hoá ra là **mười** chỗ: điểm này ghi "sáu" nhưng liệt kê **bảy**, và bỏ sót **ba** chỗ
+   cùng họ - `new_year_jdn` (`lunar.rs:133`) cùng hai vế của `supported_solar_jdn_range` đều
+   `map_or(0, ...)`, tức JDN 0 = năm -4713. Chỗ ở `supported_solar_jdn_range` là chỗ **nguy nhất**
+   trong mười: dải `(0, 0)` nằm đúng trên đường đi của mọi phép kiểm dải, nên một bảng tháng rỗng
+   sẽ lặng lẽ thành "mọi ngày đều ngoài dải" thay vì một tín hiệu hỏng.
+   Ba cách xử theo thứ tự ưu tiên: **làm cho trạng thái không biểu diễn được** (`month_chain` duyệt
+   theo cặp mốc `(0..count).zip(starts.windows(2))` thay vì theo chỉ số, hai phép
+   `starts.get(i).unwrap_or_default()` không còn chỗ tồn tại); **trả lỗi tường minh** ở nơi đã có
+   kênh lỗi (`solar_to_lunar` và `month_info_vietnam` đổi `unwrap_or(1)` thành
+   `SolarDateOutOfRange`); **panic kèm chứng minh** ở bốn chỗ còn lại, lớp chặn ở biên đổi thành
+   `InternalPanic` - một tín hiệu hỏng thay cho một ngày sai trông như ngày thật.
+   `leap_month().unwrap_or(0)` giữ nguyên: 0 ở đó là giá trị quy ước đã ghi trong tài liệu.
 
 17. 🟡 **13.97.0 thêm một dòng `MUST` Android mà repo CHƯA phải theo, nhưng sẽ phải ở P9.**
    `APP_INTEGRITY.md` lên 2.12.1 + 2.13.0: app `MUST` **tự mở lại sau cập nhật**; API 34+ `MUST`
@@ -270,7 +274,39 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 15/12/2026 - **Đồng bộ 13.97.0 và giao việc phiên sau** (PR_SO). Phiên đóng vì ngữ cảnh dài,
+- 16/12/2026 - **Đồng bộ 13.98.0 và dẹp mười con số dự phòng im lặng ở lõi** (PR_SO). Việc số 1
+  và số 2 của phiếu `BG-TN5HJ` mục 3.
+
+  **Bộ quy ước**: lệch đúng như phiếu đã lường - PR #434 ở `tsumind-standards` đã gộp, bản trung
+  tâm nay **13.98.0** (HD-0217: mã gói và định danh cài đặt `tsudev` -> `tsumind`). Đồng bộ vào
+  thẳng nhánh đang mở theo khuôn ở `BG-TQ4MD` mục 9. Bản này mang một **cổng mới**,
+  `check-ma-goi.py` (mục 5m của `check-standards.sh`), quét `tsudev` trong manifest winget/Scoop,
+  gói APT/RPM, `app-integrity.json`, `network-egress.json` và lệnh cài ở tài liệu - LƯU Ý tới hết
+  31/01/2027, **TRƯỢT từ 01/02/2027**. Chạy trên repo: **ĐẠT**, thoát 0, không có gì phải đổi.
+  Cổng kiểm quy ước đạt với 26 lưu ý, đều là mã phiếu tạm.
+
+  **Mười con số dự phòng** (👤 điểm 16, nay đã khép): điểm đó ghi "sáu" mà liệt kê bảy, và bỏ sót
+  ba chỗ `map_or(0, ...)` cùng họ. Chi tiết cách xử ở điểm 16. Không chỗ nào chạm tới được từ biên
+  API, nên đây là dọn mã chứ không sửa lỗi người dùng thấy - **không ghi CHANGELOG**, đúng như phép
+  sửa tràn số #27 cũng không ghi.
+
+  **Hai đột biến đã chạy** (theo luật mới ở `BG-TN5HJ` mục 2.2: commit phép sửa TRƯỚC khi chạy, và
+  khẳng định `git diff --quiet` SAI trước khi tin con số):
+
+  - Đảo cặp mốc `(moc[0], moc[1])` -> `(moc[1], moc[0])`: **bị bắt**, và bắt ngay tại chỗ hỏng bằng
+    đúng lời `expect` mới ("hai kỳ Sóc liên tiếp cách nhau 29 hoặc 30 ngày", `NegOverflow`). Mã cũ
+    cũng bắt được phép đảo này, nhưng bắt ở **downstream** - qua ngày Tết sai trong bảng đối chiếu,
+    sau khi `unwrap_or(29)` đã kịp dựng một `day_count` trông hợp lý.
+  - Nới `(0..count)` -> `(0..=count)`: **sống sót**, và sống sót là **đúng**. `zip` cắt theo vế ngắn
+    hơn nên cận trên của bộ đếm không còn là thứ quyết định số tháng; đây là **đột biến tương
+    đương**, không phải lỗ của giàn thử. Ghi ra vì luật 5 đòi phân biệt "không áp được" với "bắt
+    được", và một đột biến tương đương là ca thứ ba cần gọi tên.
+
+  Đã chạy lại bộ đối chiếu 1900-2100 theo `AGENTS.md` mục B.5: **15 bộ test xanh ở cả debug lẫn
+  release**, `clippy -D warnings` sạch, giàn quét nuốt panic xanh ở cả hai bản dựng (tức bốn
+  `expect` mới không nổ ở bất kỳ điểm nào của biên API).
+
+- 15/12/2026 - **Đồng bộ 13.97.0 và giao việc phiên sau** (PR #29). Phiên đóng vì ngữ cảnh dài,
   phần còn lại giao bằng phiếu `BG-TN5HJ` theo `AGENT_PROTOCOL.md` mục 7.1 điểm 7. Bộ quy ước nhích
   **hai lần trong một phiên** (13.95.2 -> 13.96.0 -> 13.97.0), và **PR #434 đang MỞ cho v13.98.0**
   nên lệch tiếp gần như chắc chắn. 13.97.0 viết lại `nang-ban-ke.py` 142 dòng và thêm dòng `MUST`
