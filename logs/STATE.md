@@ -200,21 +200,24 @@
    Phiên sau nên kiểm `./scripts/sync-standards.sh --check` **ở đầu phiên** và đồng bộ trước khi
    mở PR nào, thay vì để nó làm đỏ giữa chừng rồi phải chèn PR đồng bộ vào giữa.
 
-15. 🟡 **`julian::to_gregorian` trả số rác ở JDN âm, không panic ở cả hai bản dựng.**
-   `crates/tsulich-core/src/julian.rs:32-43`. Công thức nghịch Fliegel - Van Flandern giả định `l`
-   không âm, mà `/` của Rust **cắt cụt về 0** chứ không chia sàn, nên với `jdn < -68569` (cỡ năm
-   trước -4900) phép bù thế kỷ sai; rồi hai phép ép kiểu `as u32` ở dòng 43 biến số âm thành số
-   khổng lồ. Đo được: `to_gregorian(from_gregorian(-20000, 4, 1))` trả
-   `(-19999, 4294967289, 4294967266)`, và **174 513** ca vòng tròn hỏng chỉ trong dải năm
-   `[-20000, 200]`.
-   **Chưa chạm tới được từ biên API công khai**: `SolarDate::new` kiểm bằng chính phép vòng tròn
-   nên từ chối hết, còn mọi chỗ gọi `SolarDate::from_jdn` đều được nuôi bằng JDN đã ràng trong
-   1900-2100. Nhưng `julian::to_gregorian` và `SolarDate::from_jdn` đều `pub` và **không khai miền
-   xác định**, nên người gọi mới trong tương lai nhận số rác mà không có tín hiệu nào. Cùng họ với
-   lỗi đã sửa 15/12, chỉ khác ở chỗ nó **không panic**, nên giàn quét nuốt panic không nhìn thấy.
-   **Hướng sửa**: khai miền trong chú thích, hoặc đổi hai phép chia sang `div_euclid`. Đổi phép
-   chia là **đụng số học của lõi**, nên `MUST` chạy lại bộ dữ liệu đối chiếu 1900-2100
-   (`AGENTS.md` mục B.5) trong cùng PR. Không gộp vào PR khác.
+15. ~~**`julian::to_gregorian` trả số rác ở JDN âm.**~~ - **XONG 16/12/2026** (PR #31). Điểm này
+   mới thấy một nửa: cùng một nguyên nhân làm hỏng **cả hai** hàm, và còn kéo theo một lỗi tràn số
+   nặng hơn ở biên.
+   Công thức Fliegel - Van Flandern viết bằng C cho lịch dương **từ năm -4800 trở đi**, nên mọi tử
+   số trong nó không âm và phép chia chặt về 0 của C trùng phép chia sàn. Lõi nhận cả năm âm lẫn
+   JDN âm nên ngoài miền ấy hai phép chia tách nhau: `to_gregorian` sai với `jdn < -68_569` (điểm
+   này đã ghi), và **`from_gregorian` cũng sai** từ năm -4800 trở về trước, ở phép bù thế kỷ
+   `(y + 4900 + a) / 100` - đo bằng công thức Richards thì năm nhỏ nhất còn đúng là **-4799**.
+   Đã sửa bằng `div_euclid` ở mọi chỗ tử số có thể âm. Chỗ **duy nhất** giữ phép chia chặt là
+   `a = (m - 14) / 12`: nó cần `-1` cho tháng 1 và tháng 2, chia sàn ở đó sẽ hỏng mọi tháng Giêng.
+   **Lỗi thứ hai, tìm ra khi đo**: `to_gregorian` không khai miền, nên `SolarDate::from_jdn`
+   (`pub const fn` nhận `i64` bất kỳ) cho hai bản dựng kết luận **khác nhau** trên cùng đầu vào -
+   đúng họ lỗi của PR #27. `from_jdn(i64::MAX)`: bản debug **panic** (tràn ở `4 * l`), bản release
+   trả `SolarDate { -4713, 11, 23 }`, một ngày **trông như thật**. Nay hàm khai miền
+   `MIN_JDN..=MAX_JDN` (dải JDN của những năm vừa `i32`, hai hằng số mới công khai) và chặn bằng
+   `assert!`, nên hai bản dựng nói cùng một câu; trong miền đó ba phép ép kiểu cuối hàm chứng minh
+   được là không cắt mất gì. Không ngã nào của app hay website chạm tới `assert!` đó: biên FFI và
+   WASM **không có** lối vào nhận JDN thô.
 
 16. ~~**Sáu con số dự phòng im lặng, cùng loại với thứ vừa dẹp.**~~ - **XONG 16/12/2026**
    (PR #30). Hoá ra là **mười** chỗ: điểm này ghi "sáu" nhưng liệt kê **bảy**, và bỏ sót **ba** chỗ
@@ -273,6 +276,30 @@
 > phiên (#7 tới #17), không nhánh phụ nào còn mở ngoài ba PR Dependabot có từ trước.
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 16/12/2026 - **Miền xác định của `julian`, và một lỗi hai bản dựng kết luận khác nhau** (PR #31).
+  Việc số 3 của phiếu `BG-TN5HJ`, đi riêng một PR theo đúng yêu cầu của phiếu. Chi tiết ở 👤 điểm
+  15 (nay đã khép). Hai điều đáng nhớ ngoài phép sửa:
+
+  **Điểm 15 mới thấy một nửa.** Cùng một nguyên nhân - phép chia chặt về 0 ở chỗ công thức gốc giả
+  định số không âm - làm hỏng **cả `from_gregorian`**, từ năm -4800 trở về trước. Sửa một mình
+  `to_gregorian` thì phép vòng tròn vẫn hỏng, mà `is_valid_gregorian` lại dựng trên chính phép vòng
+  tròn đó. Bài học cho lần sau: khi một hàm sai vì giả định dấu, **hàm nghịch của nó phải bị nghi
+  ngay**, đừng tin là nó khác.
+
+  **Lỗi nặng hơn nằm ở chỗ không ai ghi**: `SolarDate::from_jdn` là `pub const fn` nhận `i64` bất
+  kỳ, và `from_jdn(i64::MAX)` cho **debug panic, release trả `-4713-11-23`** - một ngày trông như
+  thật. Đúng họ lỗi của PR #27, chỉ khác là lần này chạm tới được từ API công khai. Nó lộ ra vì
+  phép đo chạy ở **cả hai bản dựng** chứ không chỉ bản debug; đo một bản thôi thì không thấy.
+
+  Giàn thử: bảy test mới, trong đó một thuật toán đối chiếu **độc lập** (Richards, toàn phép chia
+  sàn - khác Fliegel - Van Flandern cả cách dồn tháng lẫn hằng số), lấy mẫu dày 2 000 mốc ở mỗi
+  biên miền. Đã khẳng định giàn **đỏ trên mã chưa sửa**: commit phép sửa trước, rồi trả riêng phần
+  mã về bản cũ mà giữ nguyên test (`git diff --quiet` SAI trước khi tin con số) - **7 trượt, 5 đạt**,
+  và năm ca đạt đúng là năm ca cũ, tức dải 1900-2100 không hề đổi hành vi.
+
+  Đã chạy lại bộ đối chiếu 1900-2100 theo `AGENTS.md` mục B.5: **15 bộ, 134 test xanh ở cả debug
+  lẫn release**, `clippy -D warnings` sạch.
 
 - 16/12/2026 - **Đồng bộ 13.98.0 và dẹp mười con số dự phòng im lặng ở lõi** (PR #30). Việc số 1
   và số 2 của phiếu `BG-TN5HJ` mục 3.
