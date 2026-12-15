@@ -366,6 +366,22 @@ CAC_CA: list[dict] = [
         khong=["KHÔNG còn nằm trong danh sách"],
     ),
     ca(
+        "bản ghi CNAME viết HOA và có dấu chấm cuối: vẫn là bản ghi ĐÚNG",
+        # Phép đối chiếu có BỐN vế: `type`, tên đã chuẩn hoá, `content`, và
+        # `proxied`. Ba vế kia đã có ca canh; vế chuẩn hoá
+        # `ascii_downcase | rtrimstr(".")` là vế duy nhất còn trống, nên bỏ nó
+        # đi mà giàn thử vẫn xanh - trong khi mã thì phát `::warning::` trên
+        # một bản ghi HOÀN TOÀN ĐÚNG. Đúng họ cảnh báo sai mà PR này sinh ra
+        # để diệt. Tên miền không phân biệt hoa thường, và dấu chấm cuối là
+        # dạng FQDN tuyệt đối hợp lệ mà nhiều bảng điều khiển DNS trả về.
+        {
+            "GET domains": [{"than": mien("pending")}] * 3,
+            "GET zones": [{"than": ZONES_OK}],
+            "GET dns_records": [{"than": ban_ghi("CNAME", f"{PROJECT.upper()}.pages.dev.")}],
+        },
+        khong=["ĐÃ CÓ bản ghi DNS nhưng KHÔNG đúng"],
+    ),
+    ca(
         "project có tên miền KHÁC: MUST NOT nhận nhầm là tên miền của mình",
         # Hai phép `select(.name == $d)` là thứ duy nhất phân biệt "tên miền
         # CỦA TA đã gắn" với "project có một tên miền nào đó". Bỏ đi thì bước
