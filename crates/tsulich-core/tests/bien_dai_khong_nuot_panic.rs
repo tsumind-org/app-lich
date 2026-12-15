@@ -36,6 +36,15 @@
 //!    5.2 điểm 2) cần `nightly`, máy dựng hiện chưa có - xem `logs/STATE.md`.
 //! 3. **Kết quả đúng hay sai.** Giàn này chỉ hỏi "có nuốt panic không". Tính
 //!    đúng của lịch do `doi_chieu_bang_du_lieu.rs` và `moc_lich_cong_bo.rs` canh.
+//! 4. **Một đột biến BẬC HAI vào chính lớp chặn panic.** Ca
+//!    `lop_chan_panic_con_song` dưới đây canh việc lớp chặn còn sống, nhưng nó
+//!    hỏi chính `panic_guard_self_check` - tức hỏi đúng thứ đang cần kiểm. Làm
+//!    hỏng `guarded` để nó không bao giờ sinh `InternalPanic` **đồng thời** cho
+//!    `panic_guard_self_check` trả `true` cứng thì **toàn bộ bộ test xanh**,
+//!    trong khi phép quét ở đây đã xanh vĩnh viễn vì đúng cái lý do sai mà nó
+//!    sinh ra để chống. Mỗi nửa riêng lẻ đều bị bắt, nên đây là điểm mù hẹp,
+//!    nhưng nó CÓ tồn tại: lượt rà độc lập đã dựng được nó. Muốn bịt thì cần
+//!    một phép kiểm lớp chặn không đi qua `panic_guard_self_check`.
 //!
 //! # Ba đột biến KHÔNG ca nào giết được
 //!

@@ -5,6 +5,4 @@
 > Sửa xong file thì XÓA NGAY dòng khóa của mình, không đợi cuối phiên.
 > File đang bị người khác khóa: TUYỆT ĐỐI không sửa - gửi phiếu bàn giao thay thế.
 
-| Đường dẫn | Agent / nhiệm vụ | Thời điểm |
-| --- | --- | --- |
-| `logs/RA_QUET.md` | phiên rà sâu định kỳ 15/12 | 19:10 15/12/2026 |
+(trống - không file nào đang khóa)

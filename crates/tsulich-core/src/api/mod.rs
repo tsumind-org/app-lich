@@ -322,11 +322,15 @@ pub fn panic_guard_self_check() -> bool {
 ///   [`CalendarError::InternalPanic`]; bản release **cuộn vòng** rồi đi tiếp
 ///   bằng số rác mà `unwrap_or(30)` cũ che mất. Hai bản dựng kết luận khác
 ///   nhau trên cùng một đầu vào.
-/// - **`u32::try_from`** - đo được thì cửa này **không bao giờ mở**: hiệu hai số
-///   Julian của hai mốc đầu tháng liền nhau luôn nằm trong 28-31, kể cả ở
-///   `i32::MIN`, vì phép trừ là cục bộ quanh chính năm đó. Giữ lại vì đó là
-///   dạng toàn phần trung thực của phép đổi kiểu, nhưng `MUST NOT` khai là đã
-///   kiểm - không ca nào giết được một đột biến ở đó.
+/// - **`u32::try_from`** - ở mã hiện tại cửa này **không bao giờ mở**: hiệu hai
+///   số Julian của hai mốc đầu tháng liền nhau luôn nằm trong 28-31, kể cả ở
+///   `i32::MIN`, vì phép trừ là cục bộ quanh chính năm đó. Lượt rà độc lập đã
+///   quét dày `[-20000, 200]` và quét thưa toàn dải `i32`, không một ca ngoại
+///   lệ. Nhưng `MUST NOT` đọc đó thành "cửa thừa": nó là **lưới đỡ thứ hai cho
+///   chính `checked_add` ở trên**. Đổi `checked_add` thành `wrapping_add` hay
+///   `saturating_add` thì cả hai đều cho hiệu âm, và chính cửa này chặn lại,
+///   nên hai đột biến đó **sống sót cả bộ test** - hành vi y hệt, không phải
+///   lỗi, nhưng đừng gỡ cửa này rồi tưởng không mất gì.
 fn days_in_solar_month(year: i32, month: u32) -> Option<u32> {
     if !(1..=12).contains(&month) {
         return None;

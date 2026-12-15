@@ -3,7 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`. Kế hoạch phase: `docs/PLAN.md`.
 
-> Rà sâu gần nhất: chưa có (repo chưa lên GitHub, xem P3).
+> Rà sâu gần nhất: **19:10 15/12/2026**, nhật ký ở `logs/RA_QUET.md`. Một vi phạm ngưỡng, là
+> thiếu `tsuguard` trên máy, không tự xử được - phiếu `XD-TR8NK`.
 
 - [x] ~~**P11**~~ - **xong 15/12/2026**: sổ tay ghi chú mã hoá bằng Android Keystore, lời nhắc
       người dùng tự đặt lặp theo cả âm lẫn dương lịch, chấm ghi chú trên lưới lịch tháng. Chính
@@ -199,6 +200,32 @@
    Phiên sau nên kiểm `./scripts/sync-standards.sh --check` **ở đầu phiên** và đồng bộ trước khi
    mở PR nào, thay vì để nó làm đỏ giữa chừng rồi phải chèn PR đồng bộ vào giữa.
 
+15. 🟡 **`julian::to_gregorian` trả số rác ở JDN âm, không panic ở cả hai bản dựng.**
+   `crates/tsulich-core/src/julian.rs:32-43`. Công thức nghịch Fliegel - Van Flandern giả định `l`
+   không âm, mà `/` của Rust **cắt cụt về 0** chứ không chia sàn, nên với `jdn < -68569` (cỡ năm
+   trước -4900) phép bù thế kỷ sai; rồi hai phép ép kiểu `as u32` ở dòng 43 biến số âm thành số
+   khổng lồ. Đo được: `to_gregorian(from_gregorian(-20000, 4, 1))` trả
+   `(-19999, 4294967289, 4294967266)`, và **174 513** ca vòng tròn hỏng chỉ trong dải năm
+   `[-20000, 200]`.
+   **Chưa chạm tới được từ biên API công khai**: `SolarDate::new` kiểm bằng chính phép vòng tròn
+   nên từ chối hết, còn mọi chỗ gọi `SolarDate::from_jdn` đều được nuôi bằng JDN đã ràng trong
+   1900-2100. Nhưng `julian::to_gregorian` và `SolarDate::from_jdn` đều `pub` và **không khai miền
+   xác định**, nên người gọi mới trong tương lai nhận số rác mà không có tín hiệu nào. Cùng họ với
+   lỗi đã sửa 15/12, chỉ khác ở chỗ nó **không panic**, nên giàn quét nuốt panic không nhìn thấy.
+   **Hướng sửa**: khai miền trong chú thích, hoặc đổi hai phép chia sang `div_euclid`. Đổi phép
+   chia là **đụng số học của lõi**, nên `MUST` chạy lại bộ dữ liệu đối chiếu 1900-2100
+   (`AGENTS.md` mục B.5) trong cùng PR. Không gộp vào PR khác.
+
+16. 🟡 **Sáu con số dự phòng im lặng, cùng loại với thứ vừa dẹp.** `lunar.rs:196` `unwrap_or(1)`,
+   `:197` và `:198` `unwrap_or_default()` (JDN 0, tức năm -4713), `:204` `unwrap_or(29)`,
+   `:327` `unwrap_or(1)`, và `api/mod.rs:223` `unwrap_or(1)`, `:261` `unwrap_or(12)`.
+   Cả sáu **hiện chứng minh được là không chạm tới** (trong `month_chain`, `starts` có `count + 1`
+   phần tử còn vòng lặp chỉ chạy `0..count`; các hiệu JDN đều bị ràng bởi phép kiểm dải phía
+   trên). Nhưng mỗi chỗ là một con số hợp lý che một trạng thái "không thể xảy ra" - đúng thứ
+   chính chú thích của phép sửa 15/12 gọi là **im lặng sai**. Không chặn gì, làm được bất cứ lúc
+   nào. Riêng `api/mod.rs:260` `leap_month.unwrap_or(0)` thì **không sao**: 0 là giá trị quy ước
+   đã ghi trong tài liệu.
+
 ## Đang thực hiện
 
 | Task | Agent | Bắt đầu |
@@ -209,6 +236,31 @@
 > phiên (#7 tới #17), không nhánh phụ nào còn mở ngoài ba PR Dependabot có từ trước.
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 15/12/2026 - **Rà sâu định kỳ lần đầu của repo, và một lỗi tràn số trong lõi** (PR_SO).
+  `logs/RA_QUET.md` trước phiên này **chưa tồn tại**. Lượt rà dẫn tới hai thứ thật.
+
+  **Một**: `days_in_solar_month` cộng `year + 1` không kiểm, nên ở `month_info_vietnam(i32::MAX,
+  12)` phép đó tràn và **hai bản dựng kết luận khác nhau trên cùng một đầu vào** - bản debug panic
+  rồi bị lớp chặn ở biên nuốt thành `InternalPanic`, bản release cuộn vòng rồi đi tiếp bằng số rác
+  mà `unwrap_or(30)` che mất. Hành vi người dùng thấy đang đúng, nhưng **đúng do may**: phép kiểm
+  dải nằm *sau* phép tràn. Đã sửa bằng phép lọc tháng `1..=12`, `checked_add`, bỏ con số dự phòng,
+  người gọi đổi `None` thành `SolarDateOutOfRange`. Giàn quét mới
+  `tests/bien_dai_khong_nuot_panic.rs` dò 18 mốc năm x 11 mốc tháng x 12 mốc ngày trên cả năm hàm
+  của biên API; trong toàn bộ không gian đó đây là **ca duy nhất** nuốt panic.
+
+  **Hai**: **cảnh báo Dependabot đang TẮT** trong khi `security_and_analysis` khai
+  `dependabot_security_updates: enabled`. Cờ đó một mình là cờ **trơ** - cập nhật bảo mật cần cảnh
+  báo mới chạy được. Điểm 1 của mục 👤 ghi "Dependabot đã bật" là đúng với **cập nhật phiên bản**
+  (lịch `dependabot.yml`) nhưng sai với **kênh cảnh báo bảo mật**. Đã bật bằng
+  `gh api -X PUT repos/tsumind-org/app-lich/vulnerability-alerts` (204, đọc lại 204, alerts nay
+  đọc được với **0** cảnh báo nên không đẻ PR nào).
+
+  **Bài học về chính bộ đột biến**, nối vào ba họ lỗi giàn thử ở phiếu `BG-TK9WX` mục 6.1: bộ đột
+  biến đầu tiên **tự nói dối** vì phép sửa chưa commit, nên `git checkout --` khôi phục về `HEAD`
+  tức bản chưa sửa; năm phép không hề áp được mà vẫn in ra "bắt được". `MUST` commit phép sửa
+  TRƯỚC khi chạy đột biến, `MUST` phân biệt "không áp được" với "bắt được", và `MUST` khẳng định
+  cây đã thật sự đổi trước khi tin con số test. Chi tiết: phiếu `BG-TQ4MD` mục 4.
 
 - 15/12/2026 - **P11 sổ tay ghi chú xong** (PR #20). Phase lớn cuối cùng không bị chặn bởi ai.
   Ghi chú là dữ liệu **D2** nên mã hoá bằng AES-256-GCM với khoá trong **Android Keystore**, tự
