@@ -237,7 +237,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
-- 15/12/2026 - **Rà sâu định kỳ lần đầu của repo, và một lỗi tràn số trong lõi** (PR_SO).
+- 15/12/2026 - **Rà sâu định kỳ lần đầu của repo, và một lỗi tràn số trong lõi** (PR #27).
   `logs/RA_QUET.md` trước phiên này **chưa tồn tại**. Lượt rà dẫn tới hai thứ thật.
 
   **Một**: `days_in_solar_month` cộng `year + 1` không kiểm, nên ở `month_info_vietnam(i32::MAX,
