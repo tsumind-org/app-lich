@@ -4,7 +4,7 @@
 - **Từ**: agent-tsulich (phiên rà sâu định kỳ) - **Đến**: phiên sau
 - **Thời điểm**: 19:43 15/12/2026
 - **Trạng thái**: HOÀN THÀNH
-- **Nhánh git**: `main`, gộp qua **PR_SO**. Cây sạch
+- **Nhánh git**: `main`, gộp qua **PR #27** (phép sửa lõi, tài liệu và đồng bộ 13.96.0 đi chung một PR). Cây sạch, 0 PR mở
 
 Phiếu trước: `BG-TK9WX`. Mục 6.1 của phiếu đó (ba họ lỗi của giàn thử) là thứ phiên này dùng
 nhiều nhất, và phiên này **bổ thêm một họ thứ tư**, xem mục 4 dưới đây. Phiếu `BG-TSQG3` mục 5,
@@ -261,4 +261,24 @@ source ~/.nvm/nvm.sh && nvm use      # trong apps/web và tools/trien-khai
 
 ## 9. Kết quả xử lý
 
-(điền khi đóng phiên)
+Phiên đóng **15/12/2026**. **Hai PR** gộp (#27 và #28), **hai phiếu** gửi đi (`XD-TR8NK` vào hộp
+thư `std-standards`, và phiếu này). Lượt triển khai sau khi gộp #27 **thành công** trên đúng commit
+`d74cb76`, `https://lich.tsumind.com/` trả 200.
+
+**Bộ quy ước lại nhích giữa phiên**, lần thứ năm tính từ hôm qua: 13.95.2 lên **13.96.0**, và nó
+làm đỏ `Cổng kiểm quy ước` của PR #27 đúng như 👤 điểm 14 đã lường. Phiên này xử khác các lần
+trước và đáng chép lại:
+
+> **Đồng bộ vào THẲNG nhánh đang mở, đừng tách PR đồng bộ riêng, KHI `main` chưa nhúc nhích.**
+> Bản trung tâm nhích không làm nhánh của ta tụt sau `main` - nó chỉ làm cổng đỏ, vì
+> `.standards-version` ghim `ref=main` của repo trung tâm. Tách PR riêng thì sau khi PR đó gộp,
+> nhánh còn lại **mới thật sự** tụt sau, và `strict_required_status_checks_policy` bắt cập nhật
+> nhánh, mà cập nhật bằng API sinh commit của tài khoản máy rồi `duyet-pr.py` thoát 4 (👤 điểm 13).
+> Tức tách PR là **tự tạo ra** đúng cái bẫy mình đang tránh. Ba PR đồng bộ phải chèn vào giữa ở
+> phiên trước là hệ quả của việc tách, không phải của việc bộ quy ước nhích.
+
+Khi đồng bộ `MUST` chạy lại đúng các cổng mà bản mới chạm vào, đừng tin là nó vô hại: 13.96.0 tái
+cấu trúc khá sâu `check-network-egress.sh` (tách `bang_duyet`, chặn bảng thụt lề và khối mã chưa
+đóng trong mục 4 của ADR), và nâng `LANGUAGE_SELECTION.md` lên v4.6.0 với một dòng `MUST` mới về
+rustls hai provider. Cả hai đều đã kiểm là không áp vào repo này, có số đo, ghi ở thân commit
+`chore(standards)`.
