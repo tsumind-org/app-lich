@@ -30,6 +30,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+MOC_HONG = "GIAN-THU-HONG:"
+
 GOC = Path(__file__).resolve().parent.parent
 WORKFLOW = GOC / ".github" / "workflows" / "trien-khai-web.yml"
 TEN_BUOC = "Gắn tên miền và bảo đảm bản ghi DNS"
@@ -76,6 +78,8 @@ CURL_GIA = r'''#!/usr/bin/env python3
 """curl giả: trả thân theo kịch bản, khoá theo (phương thức, endpoint, lượt)."""
 import json, os, sys
 
+MOC_HONG = "GIAN-THU-HONG:"
+
 kich_ban = json.load(open(os.environ["KICH_BAN"]))
 nhat_ky = os.environ["NHAT_KY"]
 
@@ -121,9 +125,19 @@ luot = sum(1 for d in open(nhat_ky, encoding="utf-8") if d.strip() == khoa)
 
 ds = kich_ban.get(khoa)
 if ds is None:
-    sys.stderr.write(f"curl-gia: kịch bản thiếu khoá {khoa!r}\n")
+    # In ra STDOUT chứ không phải stderr, và dùng một chuỗi mốc: giàn thử soi
+    # chuỗi này để TRƯỢT ngay. Bản trước in ra stderr rồi thoát 99, mà mã thoát
+    # khác 0 của curl lại đúng là thứ bước đang chờ đợi ở nhánh "curl hỏng" -
+    # nên một kịch bản thiếu khoá hoá trang thành một ca xấu hợp lệ và ca vẫn
+    # xanh. Đó là "con số 0 từ giàn thử sai" của MUST NOT 16.
+    sys.stdout.write(f"{MOC_HONG} kịch bản thiếu khoá {khoa!r}\n")
     sys.exit(99)
-tra = ds[min(luot, len(ds)) - 1]
+if luot > len(ds):
+    # Bản trước kẹp `min(luot, len(ds))` nên lượt gọi thừa lặng lẽ nhận lại thân
+    # cuối. Một đột biến làm đổi SỐ LƯỢT GỌI sẽ trượt qua mà không ai biết.
+    sys.stdout.write(f"{MOC_HONG} {khoa} gọi lượt {luot} mà kịch bản chỉ khai {len(ds)}\n")
+    sys.exit(98)
+tra = ds[luot - 1]
 
 sys.stdout.write(tra.get("than", ""))
 sys.exit(tra.get("ma", 0))
@@ -216,7 +230,10 @@ CAC_CA: list[dict] = [
     ca(
         "tên miền chưa gắn, token không quyền zone: cảnh báo kèm hướng dẫn CNAME",
         {
-            "GET domains": [{"than": phong_bi([])}, {"than": mien("initializing")}, {"than": mien("initializing")}],
+            # Hai thân, không phải ba: bước thoát sớm ở khối zone nên lượt
+            # `bao_trang_thai` thứ hai không bao giờ chạy. Phép đối chiếu số
+            # lượt gọi của giàn thử bắt được chỗ khai thừa này.
+            "GET domains": [{"than": phong_bi([])}, {"than": mien("initializing")}],
             "POST domains": [{"than": phong_bi({"name": TEN_MIEN, "status": "initializing"})}],
             "GET zones": [HONG],
         },
@@ -270,6 +287,63 @@ CAC_CA: list[dict] = [
         khong=["giữ nguyên kết luận của lượt đọc trước: khong-doc-duoc"],
     ),
     ca(
+        "tên miền active mà token không quyền zone: MUST NOT giục tạo bản ghi",
+        # Đây là ĐÚNG cấu hình production ngày 14/12/2026 (tên miền đã active,
+        # token chỉ có phạm vi Account Pages), và là đúng con bug mà PR #15 dọn:
+        # bước giục tạo tay một bản ghi đã tồn tại và đang chạy, 365 lần mỗi
+        # năm. Lượt rà độc lập chỉ ra mười một ca trước đó KHÔNG ca nào canh
+        # nửa `huong_dan_cname` của PR #15, trong khi chú thích lại khai là có.
+        {
+            "GET domains": [{"than": mien("active")}] * 2,
+            "GET zones": [HONG],
+        },
+        co=["đang ACTIVE: bản ghi DNS đã có và đã đúng"],
+        khong=["::warning::", "loại   : CNAME"],
+    ),
+    ca(
+        "bản ghi CNAME đúng đích nhưng proxy TẮT: vẫn là bản ghi sai",
+        # MUST NOT 13: "có bản ghi trùng tên" khác "có bản ghi đúng" - phép đối
+        # chiếu xét cả `type`, `content` VÀ `proxied`. Không ca nào có bản ghi
+        # đúng nội dung mà sai `proxied` thì vế thứ ba bỏ đi cũng không ai biết.
+        {
+            "GET domains": [{"than": mien("pending")}] * 3,
+            "GET zones": [{"than": ZONES_OK}],
+            "GET dns_records": [{"than": ban_ghi("CNAME", f"{PROJECT}.pages.dev", proxied=False)}],
+        },
+        co=["ĐÃ CÓ bản ghi DNS nhưng KHÔNG đúng thứ cần"],
+    ),
+    ca(
+        "lượt đọc bản ghi DNS trả result không phải mảng: bước MUST NOT chết",
+        # MUST NOT 11: một ống `jq` trần ở đây từng làm ĐỎ cả bước với mã thoát
+        # 5, và khối hướng dẫn CNAME không kịp in - tức mất đúng thứ người đọc
+        # log cần. Thân "không phải mảng" trước đây chỉ được nạp cho GET
+        # domains, chưa bao giờ cho dns_records.
+        {
+            "GET domains": [{"than": mien("pending")}] * 3,
+            "GET zones": [{"than": ZONES_OK}],
+            "GET dns_records": [{"than": '{"success": true, "result": "khong-phai-mang"}'}],
+        },
+        co=["loại   : CNAME"],
+    ),
+    ca(
+        "bao_trang_thai nhận HTTP 200 kèm success:false: MUST NOT kết luận khong-thay",
+        # MUST NOT 12 nói MỌI lượt gọi phải qua `phong_bi_ok`, nhưng chỉ hai
+        # trong ba điểm gọi có ca canh. Thiếu nó ở đây thì `result: null` thành
+        # `[]` và bước in "tên miền KHÔNG còn nằm trong danh sách của project"
+        # dựa trên một phong bì LỖI - trạng thái nặng nhất, dựng từ hư không.
+        {
+            "GET domains": [
+                {"than": mien("active")},
+                {"ma": 0, "than": '{"success": false, "errors": [], "result": null}'},
+                {"than": mien("active")},
+            ],
+            "GET zones": [{"than": ZONES_OK}],
+            "GET dns_records": [{"than": CNAME_DUNG}],
+        },
+        co=["LƯU Ý: không đọc được trạng thái tên miền"],
+        khong=["KHÔNG còn nằm trong danh sách"],
+    ),
+    ca(
         "lượt đọc danh sách tên miền đầu tiên hỏng: cảnh báo, không đi tiếp",
         {"GET domains": [HONG]},
         co=["::warning::Không đọc được danh sách tên miền", "loại   : CNAME"],
@@ -280,7 +354,8 @@ CAC_CA: list[dict] = [
         # `phong_bi_ok` là thứ chặn nó; không có nó thì bước GHI dựa trên một
         # lượt ĐỌC chưa bao giờ nhận được.
         {
-            "GET domains": [{"than": mien("pending")}] * 3,
+            # Hai thân: bước thoát sớm sau khi phong_bi_ok chặn lượt đọc DNS.
+            "GET domains": [{"than": mien("pending")}] * 2,
             "GET zones": [{"than": ZONES_OK}],
             "GET dns_records": [{"ma": 0, "than": '{"success": false, "errors": [], "result": null}'}],
         },
@@ -298,7 +373,13 @@ def chay_mot_ca(than_script: str, c: dict) -> tuple[bool, str]:
         (d / "kich-ban.json").write_text(json.dumps(c["kich_ban"]), encoding="utf-8")
         (d / "nhat-ky.txt").write_text("", encoding="utf-8")
 
-        moi = dict(os.environ)
+        # Môi trường TỐI THIỂU, `MUST NOT` bê cả `os.environ` sang: hôm nay job
+        # `standards` không có secret nào, nhưng một `env:` thêm vào sau này sẽ
+        # tự động lọt vào tiến trình con mà không ai để ý.
+        moi = {
+            "HOME": tmp,
+            "LANG": os.environ.get("LANG", "C.UTF-8"),
+        }
         moi.update(
             {
                 "PATH": f"{d}:{os.environ['PATH']}",
@@ -321,8 +402,27 @@ def chay_mot_ca(than_script: str, c: dict) -> tuple[bool, str]:
             cwd=tmp,
         )
         ra = r.stdout + r.stderr
+        nhat_ky = (d / "nhat-ky.txt").read_text(encoding="utf-8").split("\n")
 
     loi: list[str] = []
+
+    # Kịch bản sai thì TRƯỢT ngay, `MUST NOT` để nó hoá trang thành một ca xấu
+    # hợp lệ rồi vẫn xanh.
+    if MOC_HONG in ra:
+        for d_ in ra.split("\n"):
+            if MOC_HONG in d_:
+                loi.append(f"kịch bản sai: {d_.strip()}")
+
+    # Số thân khai `MUST` khớp số lượt gọi thật. Khai thừa nghĩa là ai đó đang
+    # đọc một con số không có thật về luồng chạy của bước.
+    tieu: dict[str, int] = {}
+    for d_ in nhat_ky:
+        if d_.strip():
+            tieu[d_.strip()] = tieu.get(d_.strip(), 0) + 1
+    for khoa, ds in c["kich_ban"].items():
+        if tieu.get(khoa, 0) != len(ds):
+            loi.append(f"{khoa}: kịch bản khai {len(ds)} thân, bước gọi {tieu.get(khoa, 0)} lượt")
+
     # Bước này `MUST NOT` bao giờ làm đỏ lượt chạy, kể cả ở ca xấu nhất.
     if r.returncode != 0:
         loi.append(f"bước thoát {r.returncode}, mà bước này MUST luôn thoát 0")

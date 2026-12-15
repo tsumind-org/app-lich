@@ -93,7 +93,12 @@ jobs:
       # cổng nào bắt được lỗi ở đó. Giàn thử này là chỗ bảng chân trị của bước
       # đó chạy được: nó trích đúng đoạn `run:` ra khỏi YAML, thay `curl` bằng
       # bản giả tách theo CẢ endpoint LẪN phương thức, rồi soi từng dòng ra.
-      # Chín ca, gồm cả ba ca hồi quy của PR #15, #16 và lỗi bản ghi A proxied.
+      # Số ca in ra ở cuối lượt chạy; `MUST NOT` chép con số đó vào đây, vì
+      # chú thích lệch số là chú thích sẽ bị tin. Trong đó có ca hồi quy cho cả
+      # HAI nửa của PR #15 (lượt đọc sau không xoá kết luận active của lượt
+      # trước, và tên miền active thì không giục tạo bản ghi), cho PR #16 (cờ
+      # DA_TAO không dập cảnh báo của khong-thay), và cho PR #12 (HTTP 200 kèm
+      # success:false).
       - name: Giàn thử bước gắn tên miền
         run: python3 -I scripts/thu-buoc-ten-mien.py
 
