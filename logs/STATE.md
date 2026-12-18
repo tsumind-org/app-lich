@@ -304,7 +304,15 @@
    Đo 16/12: toolchain **đủ** để dựng và ký (JDK 21, `build-tools` 35.0.0 + 36.0.0, `apksigner`,
    `zipalign`); thiếu **duy nhất** khoá. Chi tiết: phiếu `BG-TQ5WN` mục 3.1.
 
-22. 🟠 **[OWNER] Máy Android 15+ - P8 XONG 18/12/2026, còn đúng một thứ.** Chủ dự án cắm
+22. ✅ ~~**[OWNER] Máy Android 15+**~~ - **khép 18/12/2026**. Chủ dự án trả lời: **hiện không có
+   máy Android 15**. Không cần: `APP_INTEGRITY.md` 2.7.2 điểm 5 **nhận máy ảo** - ví dụ của chính
+   bộ quy ước là `"15/12/2026 - Android 16 máy ảo, thông báo chạm để mở"`. Kế hoạch cho
+   `relaunch.device_check` của P9: lượt Android 15+ chạy trên giả lập `tsulich_a36_x86_64`
+   (**Android 16**, có sẵn từ 11/12), cộng một lượt trên Galaxy M32 (Android 13, máy thật) để phủ
+   nhánh ARM. Ghi **cả hai** vào `device_check`, mỗi lượt kèm phiên bản Android, "máy ảo"/"máy
+   thật" và kết quả (Android 15+ không tự mở được sau cài đè - `BAL_BLOCK` - nên kết quả đúng ở
+   đó là "thông báo chạm để mở"). **Không** phải điểm lệch chuẩn, **không** thêm dòng B.4.
+   Nội dung trước khi khép: 🟠 **Máy Android 15+ - P8 XONG 18/12/2026, còn đúng một thứ.** Chủ dự án cắm
    Samsung Galaxy M32 5G (SM-M325FV) qua USB: P8 xong trên máy đó (mục "Đã hoàn thành" 18/12).
    Nhưng máy chạy **Android 13 (SDK 33)**, nên **không** phủ được `relaunch.device_check` của P9 -
    mốc đòi **Android 15+**. **Câu hỏi còn lại cho chủ dự án**: có máy Android 15 trở lên để cắm
