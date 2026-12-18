@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`. Kế hoạch phase: `docs/PLAN.md`.
 
+> **Gắn cloud (ADR-0034, CL5 bộ quy ước)** - 18/12/2026: `kiem-dieu-kien-cloud.py` đạt mọi mục trừ cấu hình Claude của repo (PR này thêm)
+> và quyền Claude GitHub App (chưa cài). Environment `production` siết từ `protected_branches` về đúng nhánh `main` (API, 18/12/2026).
+> Lưu ý: App có quyền `workflows` thì repo này TRƯỢT (deploy `production` không bắt buộc người duyệt) ⇒ không gắn. Chưa có cloud task nào.
+
 > Rà sâu gần nhất: **19:10 15/12/2026**, nhật ký ở `logs/RA_QUET.md`. Một vi phạm ngưỡng, là
 > thiếu `tsuguard` trên máy, không tự xử được - phiếu `XD-TR8NK`.
 
