@@ -129,6 +129,10 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
   stdin, token con hẹp nhất có hạn, không leo thang. Token gốc hết hạn/thiếu quyền ⇒ báo chủ dự án + phiếu `XD`. Khoá ký/updater vẫn chỉ
   chủ dự án. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 6.7, `docs/API_ACCESS.md` mục 8.
 
+- **Sao lưu sang laptop LM + nhắc khi vắng** (chủ dự án 18/12/2026, từ `v13.112.0`, [ADR-0040](docs/adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md)): sao lưu một chiều bất biến,
+  ba tầng nóng/ấm/lạnh, không đồng bộ hai chiều. Đầu mỗi phiên `MUST` chạy `scripts/trang-thai-sao-luu.sh --ngan`; quá 26 giờ không có lượt ĐẠT ⇒ báo chủ dự án bật LM, cắm sạc, nối
+  cáp/mạng (quá 72 giờ: kèm nhắc `git push`). Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.4, `docs/DISK_AND_WSL_SAFETY.md` mục 7.
+
 - **Bị chặn ⇒ phiếu** (chủ dự án 04/12/2026, từ `v13.34.0`): việc mình cần mà không tự làm được (repo, quyền, phiên khác) ⇒ ngay trong
   phiên tạo phiếu `XD` ở repo làm được + tin nhắn; ghi chú trong tệp của mình không thay được phiếu. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.2 điểm 8.
 

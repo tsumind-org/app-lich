@@ -1,4 +1,4 @@
-# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.7.0)
+# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.8.0)
 
 > Bài học từ sự cố 27-28/11/2026 (phiếu `logs/handover/20261128-WR1_*`): `ext4.vhdx` của WSL bị hỏng sau một script thu nhỏ
 > VHDX chạy dở trên ổ `C:` còn 7% trống; 346 tệp giữ nguyên kích thước nhưng toàn byte 0, kể cả object git cũ hàng tháng.
@@ -7,7 +7,7 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.7.0 (18/12/2026, bộ quy ước v13.111.0, HD-0237: mục 6.6-6.7 chu kỳ nén VHDX, sổ nén, công cụ `don-ban-build.sh`); 1.6.0 (18/12/2026, bộ quy ước v13.110.0: mục 6.5 thư mục tạm của phiên); 1.5.0 (10/12/2026, bộ quy ước v13.80.0, ADR-0034: mục 7 sao lưu); 1.4.0 (06/12/2026, bộ quy ước v13.51.0, ADR-0025: thu nhỏ VHDX tại chỗ khi có bản xuất đã kiểm chứng ở máy khác) |
+| **Phiên bản** | 1.8.0 (18/12/2026, bộ quy ước v13.112.0, ADR-0040: mục 7 sao lưu một chiều phân tầng, nhắc khi LM vắng); 1.7.0 (18/12/2026, bộ quy ước v13.111.0, HD-0237: mục 6.6-6.7 chu kỳ nén VHDX, sổ nén, công cụ `don-ban-build.sh`); 1.6.0 (18/12/2026, bộ quy ước v13.110.0: mục 6.5 thư mục tạm của phiên); 1.5.0 (10/12/2026, bộ quy ước v13.80.0, ADR-0034: mục 7 sao lưu); 1.4.0 (06/12/2026, bộ quy ước v13.51.0, ADR-0025: thu nhỏ VHDX tại chỗ khi có bản xuất đã kiểm chứng ở máy khác) |
 | **Áp dụng** | Mã mới và bản phát hành kế tiếp của sản phẩm có thao tác ghi lên ổ đĩa/phân vùng/VHDX; mọi phiên agent; mục 5, 6 cho mọi lập trình viên, agent và máy WSL |
 | **Liên quan** | `SECURITY_BASELINE.md` mục 12.2 (bí mật lúc lưu trữ), `AGENT_PROTOCOL.md` mục 6, `TESTING_QUALITY.md` |
 
@@ -238,11 +238,19 @@ Phiên điều phối điền sau khi chủ dự án báo xong và agent đã đ
 1. Chuẩn: `SECURITY_BASELINE.md` mục 12.12, ADR-0034 mục 3.5 (3-2-1).
 2. Ổ ảo WSL và mọi phân vùng cùng một ổ vật lý mất cùng nhau: bản sao ở phân vùng khác chỉ chống hỏng đĩa ảo, xoá nhầm, ghi đè.
 3. Trước thao tác đĩa/VHDX vẫn phải có bản xuất đã kiểm chứng ở máy khác (D2.3 ở mục 1, ADR-0025); mirror GitHub không thay được.
+4. **Một chiều, bất biến** (ADR-0040): chỉ dùng sao lưu có lịch sử (restic, kho append-only trên LM). `MUST NOT` đồng bộ hai chiều mã nguồn, bí mật hay dữ liệu sang LM.
+5. **Ba tầng**: nóng (mỗi 2 giờ khi LM thấy: `~/agent-kb`, `~/.config/tsumind`, `~/.local/share/tsumind`, `logs/handover` + `logs/STATE.md` các repo), ấm (mỗi ngày, thư mục chủ trừ
+   bản build), lạnh (`wsl --export` khi nén VHDX hoặc mỗi quý, giữ 2 bản).
+6. **Độ bền**: trước mỗi lượt `restic unlock` (không `--remove-all`); `check` xoay vòng mỗi ngày, đọc toàn bộ mỗi tháng; diễn tập khôi phục mỗi quý; phiên LM đặt hạn mức kho
+   (`--max-size`) và chính sách giữ tại chỗ.
+7. **Nhắc khi LM vắng**: `scripts/trang-thai-sao-luu.sh` (quá 26 giờ CẦN XEM, quá 72 giờ KHẨN); agent báo chủ dự án đầu phiên theo `AGENT_PROTOCOL.md` mục 7.4.
+8. Bảo mật: kho mã hoá, khoá trong `tsu-kv`; công cụ trạng thái không đọc, không in bí mật; đường tới LM chỉ cáp LAN riêng hoặc Tailscale (khoá host ghim).
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.8.0 | 18/12/2026 | Mục 7 điểm 4-8: sao lưu một chiều bất biến, ba tầng nóng/ấm/lạnh, tự gỡ khoá cũ, kiểm xoay vòng, diễn tập khôi phục, nhắc khi LM vắng (ADR-0040, HD-0238) |
 | 1.7.0 | 18/12/2026 | Mục 6.6 chu kỳ nén VHDX, 6.7 sổ nén; `don-ban-build.sh` (`--kiem`, `--do-o`, `--ap-dung --yes`); dọn build thành điều kiện đóng Phase (HD-0237, XD-0080) |
 | 1.6.0 | 18/12/2026 | Mục 6.5 thư mục tạm của phiên đặt trên ổ đĩa, không dùng `/tmp` RAM |
 | 1.5.0 | 10/12/2026 | Mục 7 sao lưu máy agent 3-2-1 (ADR-0034, HD-0172) |
