@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.29.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.30.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -285,6 +285,19 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
 - `MUST NOT` cài gói có tên gần giống gói phổ biến mà chưa kiểm tra kỹ
   (typosquatting), và `MUST NOT` chạy script cài đặt của gói lạ với quyền cao.
 - `SHOULD` sinh SBOM (`syft`, hoặc `npm sbom`) cho mỗi bản phát hành.
+- **Repo fork/hard fork theo dõi bảo mật của dự án gốc** (`MUST`, từ v3.30.0, phiếu KN-0064, 16/12/2026): mọi repo còn giữ mã của
+  dự án khác (có `.standards-upstream`, ADR "fork", hoặc NOTICE ghi bản phái sinh) - kể cả repo đã thôi gộp mã gốc và tự vá - `MUST` có
+  workflow theo lịch (>= 1 lần/tuần + `workflow_dispatch`) đọc advisory đã công bố (`/repos/<gốc>/security-advisories?state=published`)
+  và bản phát hành mới nhất của gốc, so với danh sách đã xử lý `docs/upstream-advisories.json` trong repo; có mục mới thì mở/cập nhật issue
+  nhãn `bao-mat-goc`. Job chỉ `contents: read` + `issues: write`, không ghi repo (`GIT_WORKFLOW.md` mục 4.8); lỗi mạng/API ⇒ job đỏ, không
+  mở issue nhầm và không ra danh sách rỗng giả (khai `shell: bash` để có `pipefail`, ghi `gh api` ra tệp trước khi đọc). Mẫu: [`templates/advisory-goc/`](../templates/advisory-goc/README.md). "Theo dõi thủ công" không có lịch chạy = không
+  theo dõi: TsuFiles đã phát hành cả tháng còn 3 lỗi gốc đã công bố (một mức cao).
+  - Issue mở ⇒ chép bản vá/tự vá/xác nhận không ảnh hưởng (ghi lý do), thêm mã vào danh sách trong chính PR đó. Advisory mức cao trở lên chạm
+    mã còn giữ = lỗ hổng của chính repo (vá + phát hành theo `SECURITY.md` của repo).
+  - Bản gốc mới: đọc CHANGELOG + commit có tính bảo mật - gốc hay vá lỗi cùng lớp mà không kèm advisory. Trước khi công bố advisory cho
+    lỗi của mình, đối chiếu advisory của gốc (lỗi cùng lớp thường đi thành chùm).
+  - Chép bản vá qua script đổi tên: kiểm `git apply --check` trước - đường dẫn trong patch (`a/src/<TênCũ>.`) có thể chưa được đổi.
+  - Gốc không ở GitHub: `SHOULD` dùng nguồn tương đương (OSV.dev, danh sách thư bảo mật) với cùng khuôn chỉ kiểm + mở issue.
 
 ---
 
@@ -809,6 +822,8 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
    chạy lại, hoặc xoá secret mồ côi + `gh workflow disable` kèm lý do trong STATE; không để cặp lệch.
 
 ### 12.11. Phiên agent trên cloud (MUST - ADR-0034, 10/12/2026, v3.28.0)
+
+**TẠM DỪNG từ 18/12/2026** (ADR-0034 mục 3.8): không gắn repo nào. Điểm 1-2 vẫn cấm như cũ; điểm 3 trở đi áp dụng khi chủ dự án mở lại.
 
 1. Bí mật `MUST NOT` lên môi trường cloud: không biến môi trường, không tệp, không dán vào phiên. Network secret chỉ khi có ADR riêng
    cho từng khoá (hạn ngắn, phạm vi hẹp).

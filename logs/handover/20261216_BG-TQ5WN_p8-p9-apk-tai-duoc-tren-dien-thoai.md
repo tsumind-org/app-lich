@@ -23,8 +23,14 @@ cần chủ dự án** (mục 4), đủ để khi khoá ký về thì phát hàn
 ./scripts/sync-standards.sh --check
 ```
 
-Phiên này đồng bộ **13.98.0** (HD-0217). Đo lúc đóng phiên: khớp trung tâm. Khuôn xử lệch ở
+Phiên này đồng bộ **hai lần**: 13.97.0 -> 13.98.0, rồi **13.98.0 -> 13.111.0** khi bản trung tâm
+nhảy **13 bản** giữa phiên. Đo lúc đóng phiên: khớp trung tâm ở **13.111.0**. Khuôn xử lệch ở
 `BG-TQ4MD` mục 9 - đồng bộ vào **thẳng nhánh đang mở**, đừng tách PR riêng.
+
+**13.111.0 đổi đúng những thứ việc này chạm vào**, nên `MUST` đọc mục 2a và 4.2 trước khi làm:
+`APP_INTEGRITY.md` lên **2.14.0** (ba luật `MUST` mới cho `PackageInstaller`), và ADR-0036 +
+`PRODUCT_POLICY.md` mục 3.10 **cấm nút tải trỏ tới GitHub**. Ba cổng mới: 5l (`versionCode`
+Android), 5n (liên kết GitHub), 5o (dấu vết AI) - cả ba đã chạy, đạt.
 
 ---
 
@@ -35,17 +41,77 @@ tự nhất, nên ghi rõ:
 
 | # | Mắt xích | Trạng thái 16/12 |
 | --- | --- | --- |
-| 1 | Bản dựng **release** chạy được | **chưa từng dựng** - chỉ có `app-debug.apk` trong `build/` |
-| 2 | Ngân sách: APK ≤ 25 MB **mỗi ABI**, khởi động nguội ≤ 1,5 s | số APK: phiên này đo, xem mục 6.1. Khởi động nguội: **phải máy thật** |
+| 1 | Bản dựng **release** chạy được | ✅ **phiên này sửa xong** - R8 từng trượt vì Play Core, xem mục 6.1 |
+| 2 | Ngân sách: APK ≤ 25 MB **mỗi ABI**, khởi động nguội ≤ 1,5 s | APK: ✅ **đã đo, cả ba ĐẠT** (19,2 / 21,6 / 23,0 MB) nhưng `x86_64` chỉ còn 2,0 MB biên. Khởi động nguội: **phải máy thật** |
 | 3 | Kiểm trên **máy Android thật** (P8) - hai nhánh `arm64-v8a`, `armeabi-v7a` | ⛔ không máy, **không cả `adb`** trên máy này |
 | 4 | **Khoá ký thật** + ký APK | ⛔ chờ chủ dự án, mục 3.1 |
 | 5 | **Cổng phiên bản trong app** (`APP_INTEGRITY.md` mục 2): modal "bản cũ phải cập nhật", huy hiệu vàng/đỏ, modal "Phiên bản không chính thức" | **chưa có dòng mã nào** - mục 4.1 |
 | 6 | **Tự mở lại sau cập nhật** + receiver `ACTION_MY_PACKAGE_REPLACED` | **chưa có** - mục 4.2, và đây là cái bẫy nặng nhất |
 | 7 | `app-integrity.json` + workflow phát hành + cổng `check-install-update.sh` | **chưa có** - mục 4.3 |
 | 8 | Mục sản phẩm `tsulich` trong **bản kê công khai** | ⛔ **không có** - mục 3.3, cần phiếu liên repo |
-| 9 | Khối tải về + SHA-256 trên `lich.tsumind.com` | chưa có; trang chủ đang ghi đúng *"chưa phát hành nên chưa có nút tải"* |
+| 9 | Khối tải về + SHA-256 trên `lich.tsumind.com` | chưa có; trang chủ đang ghi đúng *"chưa phát hành nên chưa có nút tải"*. **13.111.0 đổi thiết kế mắt xích này** - mục 2a.1 |
 
 `MUST NOT` làm mắt xích 9 trước 4: một nút tải trỏ tới tệp chưa ký là thứ tệ hơn không có nút tải.
+
+---
+
+## 2a. 13.111.0 đổi hai thứ trên đúng đường đi của việc này
+
+### 2a.1. Nút tải `MUST NOT` trỏ tới GitHub (ADR-0036, `PRODUCT_POLICY.md` mục 3.10, chủ dự án 16/12)
+
+Đây là thứ **đổi thiết kế** của mắt xích 9, nên đọc trước khi vẽ trang tải về. Bề mặt người dùng
+thấy - gồm **mọi** `*.tsumind.com` - `MUST NOT` có liên kết, nút, biểu tượng hay địa chỉ dạng chữ
+tới repo/Org GitHub của hệ. Gồm cả nút *"Releases"*, *"Mã nguồn"*, *"Báo lỗi trên GitHub"*.
+
+Hệ quả cụ thể cho việc đang làm:
+
+- URL tải APK **không được** là `github.com/tsumind-org/app-lich/releases/download/...`. Đường thay
+  thế mà chính mục 3.10 điểm 4 chỉ: trang tải về **trên miền TsuMIND**, và kiểm tệp bằng **SHA-256 +
+  chữ ký công bố trên website** (`DISTRIBUTION_TRUST.md` mục 2).
+- **Lớp máy giữ nguyên**: trường `url` của bản kê, `network-egress.json`, manifest kênh gói vẫn trỏ
+  GitHub bình thường. Cấm là cấm **hiện/mở cho người dùng** - app `MUST NOT` mở các URL đó, nút
+  "Tải thủ công"/"Ghi chú phát hành" phải mở trang trên website sản phẩm.
+
+**Repo đang có 4 dòng vi phạm**, cổng 5n đã chỉ đích danh (LƯU Ý, **chặn merge từ 01/03/2027**):
+
+```
+apps/web/src/pages/am-lich.astro:141   <a href="https://github.com/tsumind-org/app-lich">
+apps/web/src/pages/privacy.astro:129   <a href=".../blob/main/SECURITY.md">
+apps/web/src/pages/terms.astro:31      <a href=".../blob/main/LICENSE">
+apps/web/public/fonts/OFL-BeVietnamPro.txt:9   địa chỉ `<chủ>/<repo>` trong giấy phép OFL
+```
+
+Ba dòng đầu là việc **làm được ngay**. Dòng thứ tư là **giấy phép OFL nguyên văn** của phông: mục
+3.10 điểm 5 giữ "ghi công/NOTICE của bên thứ ba **nguyên văn**", nên `MUST NOT` sửa tệp đó - cần
+khai miễn trừ đúng khuôn của cổng. Xem `check-lien-ket-github.py --root .` để biết khuôn khai.
+
+### 2a.2. `APP_INTEGRITY.md` 2.14.0 thêm ba luật `MUST` cho `PackageInstaller`
+
+Bổ sung vào mục 4.2, **không thay** nó. Tất cả đều là bẫy đã đo thật ở repo khác, không phải lý
+thuyết:
+
+1. **Chỉ `commit` phiên khi activity đang RESUMED** (KN-0063). Tải xong mà app ở nền thì `MUST` giữ
+   phiên đã ghi, chờ `onResume` rồi mới `commit`. `commit` lúc ở nền ⇒ Android **chặn im lặng** màn
+   xác nhận, **không mã lỗi**, modal "Đang cài đặt" kẹt tới khi buộc dừng. Cho phép BAL **không**
+   cứu được, vì app không có cửa sổ hiển thị.
+2. **Phiên đã `commit` mà 60 giây không có kết quả** (vd. người dùng bấm HOME ở màn xác nhận rồi
+   quay lại) ⇒ `abandon()` phiên, **bọc try/catch** vì một số bản Android ném lỗi khi bỏ phiên đã
+   `commit`; về modal, bấm lại thì tạo phiên **MỚI**. Nguyên tắc: *mọi bước chờ hệ điều hành `MUST`
+   có đường thoát*.
+3. **Lúc khởi động `MUST` dò `packageInstaller.mySessions`**: `commit` tiếp phiên đã ghi đủ (khi
+   RESUMED) hoặc `abandon()` phiên cũ - tiến trình bị huỷ lúc ở nền làm mất cờ chờ trong bộ nhớ, để
+   lại phiên rác chiếm dung lượng.
+
+Thêm hai điều kiện cho receiver Android 15+: chỉ hiện thông báo khi **chính app gây ra cập nhật**
+(`installingPackageName` là chính app, `lastUpdateTime` vừa xong, cờ "đang tự cập nhật" đã lưu), và
+`MainActivity.onCreate` đánh dấu đã mở + gỡ thông báo **một lần**. Và một dòng tuyệt đối:
+**`MUST NOT` `startActivity` từ BroadcastReceiver** - Android 10+ chặn im lặng.
+
+`device_check` nay cần **hai ca nữa**: "rời app khi đang tải ⇒ chưa `commit`; quay lại ⇒ màn xác
+nhận hiện", và "bấm HOME ở màn xác nhận ⇒ sau 60 giây ở trước mặt về modal, bấm lại được".
+
+Mẫu chép được, **mới**: tsutmylink PR #88 `UpdateBridge.kt` (`waitingCommit`, `commitWaiting`,
+`giveUpStuckSession`), cộng lotus-share PR #182 đã ghi ở mục 4.2.
 
 ---
 
@@ -181,6 +247,9 @@ mục 2.2 điểm 2 đòi trường này). Khi có APK ký thật thì sửa **c
 4. Nhóm 4.1 + 4.2 trong **một** PR app (cùng một họ: luồng cập nhật), test trên giả lập.
 5. Nhóm 4.3 trong PR riêng, `app-integrity.json` trước, workflow sau.
 6. Nhóm 4.4 **chỉ khi** đã có APK ký thật.
+7. Ba dòng liên kết GitHub ở `am-lich.astro`, `privacy.astro`, `terms.astro` (mục 2a.1) - việc nhỏ,
+   làm được ngay, và `MUST` làm **trước** khi thiết kế trang tải về vì nó quyết định hình dạng trang
+   đó. Dòng thứ tư trong giấy phép OFL thì khai miễn trừ, `MUST NOT` sửa nguyên văn.
 
 Nếu chủ dự án cắm máy Android giữa phiên thì **bỏ thứ tự trên**, làm P8 trước: nó mở khoá cả mắt
 xích 2, 3 và `device_check` của 6.
@@ -203,29 +272,48 @@ xích 2, 3 và `device_check` của 6.
 - Cổng hiện xanh **vì chưa có gì để kiểm**: `check-install-update.sh` thoát 0 "không áp dụng",
   5e "không có workflow phát hành sản phẩm".
 
-### 6.1. Ngân sách APK bản release
+### 6.1. Ngân sách APK bản release - ĐÃ ĐO, và phải sửa một lỗi mới đo được
 
-Phiên này chạy lần đầu trên máy:
+**Lượt dựng release đầu tiên THẤT BẠI**, và đó là một lỗi thật chứ không phải môi trường. Task
+`:app:minifyReleaseWithR8` trượt sau 13 phút:
 
-```bash
-flutter build apk --release --split-per-abi
+```
+Missing class com.google.android.play.core.splitinstall.SplitInstallManagerFactory
+  (referenced from: PlayStoreDeferredComponentManager.<init>)
+... 7 lớp Play Core khác
+> Execution failed for task ':app:minifyReleaseWithR8'  -> Compilation failed to complete
 ```
 
-**Lượt dựng chưa xong lúc đóng phiên** - lõi Rust phải biên dịch lại cho từng ABI ở bản release
-(`lto = "thin"`, `codegen-units = 1`, `opt-level = 3` theo `Cargo.toml` gốc workspace), và đây là
-lần đầu nên không có cache. `MUST` chạy lại lệnh trên **đầu phiên sau** rồi điền số vào đây; lệnh
-chạy được, không cần khoá ký và không cần máy thật (khoá debug đủ để **đo kích thước**).
+Tức **mắt xích 1 của cả việc chưa bao giờ chạy được**, và không ai biết vì repo mới chỉ dựng bản
+debug (bản debug không chạy R8). Phiên này **đã sửa** trong cùng PR: thêm `-dontwarn
+com.google.android.play.core.**` vào `apps/mobile/android/app/proguard-rules.pro`.
 
-Ba điều đã biết trước khi đo, để đọc con số cho đúng:
+`MUST` hiểu vì sao sửa **như vậy** chứ không thêm phụ thuộc Play Core: Flutter tham chiếu
+`PlayStoreDeferredComponentManager` để nạp "deferred component" qua Play, app này **không dùng** tính
+năng đó và **cố ý không** phụ thuộc Play Core (ADR-0008: không SDK bên thứ ba có mạng). Thêm phụ
+thuộc để "dựng được" là kéo một SDK có mạng vào app chỉ để làm vui lòng R8. Mã đó không bao giờ chạy
+vì app không khai component nào.
 
-- bản release đã bật `isMinifyEnabled` + `isShrinkResources` + ProGuard
-  (`build.gradle.kts:49-55`), nên số này là số **sau** khi cắt;
-- `--split-per-abi` sinh **một APK mỗi ABI**, và ngân sách 25 MB là **mỗi ABI** chứ không phải
-  tổng - đừng cộng ba tệp lại rồi hoảng;
-- APK ký bằng khoá debug **không** chênh đáng kể về kích thước so với khoá thật, nên số đo được vẫn
-  dùng để nghiệm thu ngân sách; chỉ **không** được phát hành.
+**Số đo sau khi sửa** (`flutter build apk --release --split-per-abi`, 317 giây, ký bằng khoá debug):
 
----
+| ABI | Kích thước | Ngân sách 25 MB | Biên còn lại |
+| --- | --- | --- | --- |
+| `armeabi-v7a` | **19,2 MB** | ĐẠT | 5,8 MB |
+| `arm64-v8a` | **21,6 MB** | ĐẠT | 3,4 MB |
+| `x86_64` | **23,0 MB** | ĐẠT | **2,0 MB** |
+
+Ba điều `MUST` đọc kèm bảng này:
+
+- **Cả ba ĐẠT**, nhưng `x86_64` chỉ còn **2,0 MB** biên. Nhóm việc 4.1 + 4.2 sẽ **thêm mã** (luồng
+  cập nhật, activity trung chuyển, receiver, thông báo) ⇒ `MUST` đo lại ngân sách **sau** khi làm
+  xong hai nhóm đó, đừng tin con số này là con số cuối.
+- `x86_64` là ABI của **giả lập**, không phải máy người dùng. Nếu biên hẹp thành vấn đề thì cân nhắc
+  **không** phát hành APK `x86_64` ra kênh tải về (giữ cho giả lập/CI), chứ đừng cắt tính năng.
+- Số này là số **sau** `isMinifyEnabled` + `isShrinkResources` + ProGuard
+  (`build.gradle.kts:49-55`). Khoá debug không làm chênh đáng kể so với khoá thật, nên dùng nghiệm
+  thu ngân sách được; chỉ **không** được phát hành.
+
+Còn **khởi động nguội ≤ 1,5 giây** thì vẫn chưa đo được: phải bản release trên **máy thật** (mục 3.2).
 
 ## 7. Vòng làm việc, chép nguyên
 

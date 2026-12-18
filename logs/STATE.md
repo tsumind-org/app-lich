@@ -311,7 +311,7 @@
    nó chờ được 7 ngày. Kèm theo: job `nang-latest` cần Environment `versions` + `TSU_VERSIONS_TOKEN`
    mà repo **chưa có** (đo 16/12: chỉ có Environment `production` với hai secret Cloudflare).
 
-24. 🟡 **Ba cổng phát hành đang xanh VÌ CHƯA CÓ GÌ ĐỂ KIỂM, không phải vì đã đúng.** Đo 16/12:
+24. 🟡 **Hai cổng phát hành đang xanh VÌ CHƯA CÓ GÌ ĐỂ KIỂM, không phải vì đã đúng.** Đo 16/12:
    `check-install-update.sh` thoát 0 với `không có bộ cài/app-integrity.json - không áp dụng`, và
    cổng 5e trả `không có workflow phát hành sản phẩm`. Thêm `kenh-phat-hanh.yml` là **bật toàn bộ**
    danh sách nghiệm thu `APP_INTEGRITY.md` mục 8 cùng một lúc ⇒ viết `app-integrity.json` và các
@@ -321,6 +321,47 @@
    không modal "bản cũ phải cập nhật", không huy hiệu vàng/đỏ, không modal "Phiên bản không chính
    thức"; `AndroidManifest.xml` có hai receiver nhưng **không có** `ACTION_MY_PACKAGE_REPLACED`.
    Chi tiết và thứ tự làm: phiếu `BG-TQ5WN` mục 4.
+
+25. 🟠 **Bản dựng release của app CHƯA BAO GIỜ chạy được, và không ai biết** - sửa 16/12/2026
+   (PR #34). Lượt `flutter build apk --release` đầu tiên của repo trượt ở
+   `:app:minifyReleaseWithR8` sau 13 phút: `Missing class com.google.android.play.core.*`, 8 lớp,
+   tham chiếu từ `PlayStoreDeferredComponentManager` của Flutter.
+   **Vì sao im lặng lâu thế**: repo mới chỉ dựng bản **debug**, mà bản debug không chạy R8. Mỗi phase
+   app trước đây đều nghiệm thu bằng `flutter analyze` + test + giả lập - không ngã nào chạm R8.
+   **Phép sửa là `-dontwarn com.google.android.play.core.**` trong `proguard-rules.pro`, KHÔNG phải
+   thêm phụ thuộc Play Core**: app không dùng deferred component và **cố ý không** phụ thuộc Play
+   Core (ADR-0008 - không SDK bên thứ ba có mạng), nên thêm nó là kéo một SDK có mạng vào app chỉ để
+   R8 hết kêu.
+   Sau khi sửa: dựng xong trong 317 giây, **ba APK đều ĐẠT** ngân sách 25 MB/ABI - `armeabi-v7a`
+   **19,2 MB**, `arm64-v8a` **21,6 MB**, `x86_64` **23,0 MB**. Nhưng `x86_64` chỉ còn **2,0 MB**
+   biên, mà nhóm việc cổng phiên bản + luồng cập nhật sẽ **thêm mã** ⇒ `MUST` đo lại ngân sách sau
+   khi làm xong hai nhóm đó. Khởi động nguội vẫn chưa đo được (phải máy thật, điểm 22).
+
+26. 🟠 **ADR-0036 cấm nút tải trỏ tới GitHub - đổi thiết kế trang tải về trước khi vẽ nó.**
+   13.111.0 mang `PRODUCT_POLICY.md` mục 3.10 (chủ dự án 16/12/2026): bề mặt người dùng thấy, gồm
+   **mọi** `*.tsumind.com`, `MUST NOT` có liên kết/nút/địa chỉ dạng chữ tới repo/Org GitHub của hệ -
+   gồm cả nút "Releases", "Mã nguồn", "Báo lỗi trên GitHub". **Lớp máy giữ nguyên** (trường `url`
+   bản kê, `network-egress.json`, manifest kênh gói vẫn trỏ GitHub); cấm là cấm **hiện/mở cho người
+   dùng**.
+   ⇒ URL tải APK **không được** là `github.com/.../releases/download/...`; đường thay thế mà chính
+   mục 3.10 điểm 4 chỉ: trang tải về **trên miền TsuMIND** + **SHA-256 và chữ ký công bố trên
+   website**.
+   Cổng mới 5n đã chỉ đích danh **4 dòng** đang vi phạm (LƯU Ý, **chặn merge từ 01/03/2027**):
+   `apps/web/src/pages/am-lich.astro:141`, `privacy.astro:129`, `terms.astro:31`, và
+   `apps/web/public/fonts/OFL-BeVietnamPro.txt:9`. Ba dòng đầu sửa được ngay; dòng thứ tư là **giấy
+   phép OFL nguyên văn** mà mục 3.10 điểm 5 bắt giữ nguyên ⇒ khai miễn trừ, `MUST NOT` sửa tệp.
+
+27. ℹ️ **Bộ quy ước nhảy 13 bản trong một phiên: 13.98.0 → 13.111.0** (16/12/2026). Kỷ lục mới, phá
+   mốc "hai lần trong một phiên" của 15/12. Đồng bộ vào thẳng nhánh đang mở theo khuôn `BG-TQ4MD`
+   mục 9. Đã chạy lại đúng các cổng bản mới chạm vào: `check-network-egress.sh` (ĐẠT, tệp bị sửa),
+   `check-ma-goi.py` (ĐẠT, tệp bị sửa), `check-install-update.sh` (không áp dụng, thoát 0), cổng
+   kiểm quy ước (đạt, 31 lưu ý).
+   **Ba cổng mới**: 5l (`versionCode` Android), 5n (liên kết GitHub - xem điểm 26), 5o (dấu vết AI
+   ở commit/PR/tệp công khai - ĐẠT). Và `APP_INTEGRITY.md` lên **2.14.0** với ba luật `MUST` mới cho
+   `PackageInstaller`, tất cả nằm đúng trên đường "tải APK từ web rồi cài đè": chỉ `commit` khi
+   activity **RESUMED** (commit lúc ở nền ⇒ Android chặn **im lặng**, không mã lỗi, modal kẹt); bỏ
+   phiên kẹt sau **60 giây**; lúc khởi động dò `packageInstaller.mySessions`. Chi tiết: phiếu
+   `BG-TQ5WN` mục 2a.2.
 
 ## Đang thực hiện
 

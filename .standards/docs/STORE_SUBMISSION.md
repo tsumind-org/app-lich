@@ -20,7 +20,7 @@ Vì vậy trong mọi biểu mẫu, hồ sơ, mô tả cửa hàng, ghi chú ph�
 
 - Người khai / tác giả / nhà phát triển / người liên hệ là **chủ dự án** (lấy từ `docs/store/IDENTITY.md`). Agent điền
   như chính chủ dự án tự điền.
-- `MUST NOT` tự thêm câu chữ kiểu "do AI thực hiện", "AI-generated", "viết bởi Claude/agent" vào nội dung hồ sơ, mô tả,
+- `MUST NOT` tự thêm câu chữ kiểu "do AI thực hiện", "AI-generated", "viết bởi Claude/agent" vào nội dung hồ sơ, mô tả, <!-- dau-vet-ai: trich-dan -->
   ảnh, ghi chú phát hành; `MUST NOT` chọn lựa chọn kiểu "Biểu mẫu này do AI/công cụ tự động điền" khi người chịu trách
   nhiệm và người bấm gửi là chủ dự án (mục 2 bước 5).
 - Câu hỏi về **tính năng thật của app** (ví dụ app có tính năng AI tạo sinh, có tạo nội dung bằng AI cho người dùng
@@ -129,7 +129,7 @@ Lý do từ chối nhận được ⇒ chép nguyên văn vào `logs/store/<kenh
   dụng**, **Quảng cáo** (= Không), **Xếp hạng nội dung** (bảng hỏi IARC), **Đối tượng mục tiêu**, **An toàn dữ liệu**,
   tuyên bố ứng dụng chính phủ / tính năng tài chính / sức khoẻ (thường = Không), danh mục, thông tin liên hệ.
 - **Không mua hàng trong ứng dụng** (từ bộ quy ước v13.73.0, [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md)): không tạo
-  sản phẩm thuê bao/tiêu hao, không hồ sơ thanh toán cho app; bản Play không có nút Ủng hộ (`PRODUCT_POLICY.md` mục 3 điểm 4). App đã tạo
+  sản phẩm thuê bao/tiêu hao, không hồ sơ thanh toán cho app; bản Play không có nút Đồng hành (`PRODUCT_POLICY.md` mục 3 điểm 4). App đã tạo
   `tsudev_pro`/`ung_ho_*` ⇒ chuyển sang ngừng hoạt động (inactive) ở Play Console, không xoá (mã sản phẩm đã dùng không tái sử dụng được),
   rồi gỡ quyền `com.android.vending.BILLING` và thư viện Play Billing ở bản kế.
 - Đăng ký package name + chứng chỉ ký cho APK ngoài Play (xác minh nhà phát triển Android - `DISTRIBUTION_TRUST.md`
