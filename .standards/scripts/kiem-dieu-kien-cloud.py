@@ -22,9 +22,13 @@ from typing import Callable, Optional
 
 DAT, TRUOT, CAN_XEM = "ĐẠT", "TRƯỢT", "CẦN XEM"
 
-# Chỉ các đường này được trả None khi 404 (không có trang, không có tệp, không có branch protection cổ điển). Mọi 404
-# khác (secret, Environment, quyền Actions, runner...) thường là token thiếu quyền ⇒ lỗi, không được hiểu là "không có".
-CHO_404 = re.compile(r"/(pages|protection)$|/contents/")
+# Chỉ các đường này được trả None khi 404: không có trang, không có tệp, không có branch protection cổ điển, chưa bật
+# immutable releases (U1 vẫn TRƯỢT). Mọi 404 khác (secret, Environment, quyền Actions, runner...) thường là token thiếu
+# quyền ⇒ lỗi, không được hiểu là "không có".
+CHO_404 = re.compile(r"/(pages|protection|immutable-releases)$|/contents/")
+
+# Tệp trong Release mà trình cập nhật của app đã cài đọc.
+TEP_UPDATER = re.compile(r"(latest\.json|\.sig$|version.*\.(xml|json|info)$)")
 
 
 class LoiApi(Exception):
@@ -311,8 +315,8 @@ class Kiem:
         ten = "Phát hành: ruleset thẻ phủ `refs/tags/*`, chỉ App phát hành vượt"
         rel = self.lay(f"repos/{self.repo}/releases?per_page=100") or []
         the = self.lay(f"repos/{self.repo}/tags?per_page=100") or []
-        self.tai_san_updater = sorted({a["name"] for x in rel for a in x.get("assets", [])
-                                       if re.search(r"(latest\.json|\.sig$|version.*\.(xml|json|info)$)", a["name"])})
+        rel_updater = [x for x in rel if any(TEP_UPDATER.search(a["name"]) for a in x.get("assets", []))]
+        self.tai_san_updater = sorted({a["name"] for x in rel_updater for a in x["assets"] if TEP_UPDATER.search(a["name"])})
         if not rel and not the and not self.env_cho_the:
             self.them("T1", ten, DAT, "repo không có thẻ/Release, không Environment nhận thẻ")
             return
@@ -337,11 +341,25 @@ class Kiem:
                   *([] if ok else (loi or ["không có ruleset thẻ (`refs/tags/*`)"])),
                   f"{len(rel)} Release, {len(the)} thẻ")
         # ADR-0034 3.2 điểm 2 (bổ sung 18/12/2026): App cloud luôn có `contents: write` (để đẩy) ⇒ xoá/tải lên tệp của Release
-        # đã có qua REST được, ruleset thẻ không chặn. Repo có updater ⇒ chưa gắn, trừ khi bật immutable releases (kiểm tay).
-        if self.tai_san_updater:
-            self.them("U1", "Repo không có updater đọc tệp Release (hoặc đã bật immutable releases)", TRUOT,
-                      "tệp kiểu updater: " + ", ".join(self.tai_san_updater[:5]),
-                      "App cloud có `contents: write` ⇒ thay được tệp Release; bật immutable releases rồi xác nhận tay")
+        # đã có qua REST được, ruleset thẻ không chặn. Repo có updater ⇒ chưa gắn, trừ khi bật immutable releases.
+        if rel_updater:
+            self.k_immutable(rel)
+
+    def k_immutable(self, rel):
+        ten = "Tệp updater trong Release không thay được (immutable releases)"
+        tep = "tệp kiểu updater: " + ", ".join(self.tai_san_updater[:5])
+        bat = (self.lay(f"repos/{self.repo}/immutable-releases") or {}).get("enabled") is True
+        # Bật cờ chỉ khoá Release tạo SAU đó; Release cũ chưa khoá, kể cả chưa có tệp
+        # updater, thì App tải `latest.json` lên rồi đặt lại làm `latest` được ⇒ xét MỌI Release, cả bản nháp.
+        ho = [x.get("tag_name", "?") for x in rel if x.get("immutable") is not True]
+        loi = [] if bat else ["immutable releases chưa bật - App cloud có `contents: write` ⇒ thay được tệp Release"]
+        if ho:
+            loi.append(f"{len(ho)} Release còn sửa được: " + ", ".join(ho[:5]))
+        if loi:
+            self.them("U1", ten, TRUOT, tep, *loi)
+        else:
+            self.them("U1", ten, CAN_XEM, tep, "mọi Release đã khoá; còn phải xem tay: App vẫn xoá được Release (`latest` lùi "
+                      "về bản cũ) và tạo được Release mới trên thẻ chưa có Release, hay thay tệp của bản nháp trước khi công bố - updater phải kiểm chữ ký và chặn hạ phiên bản")
 
     def k_runner(self):
         d = self.lay(f"repos/{self.repo}/actions/runners?per_page=100") or {}
@@ -398,8 +416,12 @@ class Kiem:
         nang = [q for q in ("workflows", "actions") if quyen.get(q) == "write" or (q == "workflows" and q in quyen)]
         if nang and self.env_khong_duyet:
             loi.append(f"App có {'/'.join(nang)} và Environment không bắt buộc người duyệt: " + ", ".join(self.env_khong_duyet))
-        if "administration" in quyen:
-            loi.append("App có `administration` - sửa được ruleset/cấu hình repo")
+        if quyen.get("administration") == "write":
+            loi.append("App có `administration:write` - sửa được ruleset/cấu hình repo")
+        if quyen.get("repository_creation") == "write":
+            loi.append("App có `repository_creation:write` - tạo được repo trùng tên cũ, gãy chuyển hướng (ADR-0034 3.8)")
+        if quyen.get("repository_hooks") == "write":
+            loi.append("App có `repository_hooks:write` - thêm được webhook gửi dữ liệu repo ra ngoài")
         self.them("A1", ten, TRUOT if loi else DAT, *loi, ", ".join(f"{k}:{v}" for k, v in sorted(quyen.items())))
 
 

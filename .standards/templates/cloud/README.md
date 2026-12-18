@@ -1,5 +1,7 @@
 # Mẫu gắn repo vào Claude Code cloud (ADR-0034, Phase CL5)
 
+> **TẠM DỪNG từ 18/12/2026** (ADR-0034 mục 3.8): không cài App, không gắn repo mới cho tới khi chủ dự án mở lại.
+
 | Tệp | Dùng ở đâu |
 | --- | --- |
 | [`setup.sh`](setup.sh) | dán vào ô "Setup script" của môi trường cloud `tsumind-cloud` trên claude.ai (một lần, dùng chung) |
@@ -19,8 +21,8 @@
 4. **Môi trường cloud** (chủ dự án, claude.ai, một lần): tên `tsumind-cloud`, mạng **Limited** (giữ "Allow package managers"),
    KHÔNG biến môi trường, KHÔNG network secret, setup script = nội dung `setup.sh`.
 5. **Chạy lại bước 1**: mục A1 giờ đọc được quyền thật của App. App có `workflows` hoặc `actions: write` mà repo có Environment deploy
-   không bắt buộc người duyệt ⇒ TRƯỢT ⇒ gỡ repo khỏi App. Repo có updater đọc tệp Release luôn TRƯỢT (mục U1) trừ khi đã bật
-   immutable releases.
+   không bắt buộc người duyệt ⇒ TRƯỢT ⇒ gỡ repo khỏi App. Repo có updater đọc tệp Release TRƯỢT mục U1 cho tới khi bật
+   immutable releases và mọi Release đã khoá; khi đó vẫn là CẦN XEM (chữ ký, chặn hạ phiên bản).
 6. **Phiên thử** (Phase CL5 mục 3): giao một việc nhỏ, đo theo bảng dưới; ghi kết quả vào PLAN CL5.
 7. **Sổ**: dòng "Gắn cloud" trong `logs/STATE.md` của repo (ngày, kết quả bước 1, quyền App). Task định kỳ thêm dòng theo
    `prompt-task.md`.

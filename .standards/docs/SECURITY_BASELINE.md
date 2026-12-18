@@ -823,6 +823,8 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 
 ### 12.11. Phiên agent trên cloud (MUST - ADR-0034, 10/12/2026, v3.28.0)
 
+**TẠM DỪNG từ 18/12/2026** (ADR-0034 mục 3.8): không gắn repo nào. Điểm 1-2 vẫn cấm như cũ; điểm 3 trở đi áp dụng khi chủ dự án mở lại.
+
 1. Bí mật `MUST NOT` lên môi trường cloud: không biến môi trường, không tệp, không dán vào phiên. Network secret chỉ khi có ADR riêng
    cho từng khoá (hạn ngắn, phạm vi hẹp).
 2. Token `gh` của máy `MUST NOT` gửi lên claude.ai (`/web-setup`). Quyền vào repo chỉ qua GitHub App chọn từng repo.

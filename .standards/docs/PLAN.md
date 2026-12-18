@@ -1088,24 +1088,27 @@ Kết quả 17/12/2026: 62 mục máy + 40 repo thấy được (báo cáo ở r
 commit chưa đẩy ở 9 repo; Actions trả 0 đồng ở các org đo được ⇒ không lập runner tự host. Ứng viên CL5: `tsuguard`, `app-lich`. Phát hiện:
 `LO-0051`..`LO-0061`. Chưa đo được: phút Actions của tài khoản `tsumind-tsudev` và `xanuicam`; repo của tài khoản ngoài phạm vi chỉ có dòng phía máy.
 
-## Phase CL5 - Nền cloud
+## Phase CL5 - Nền cloud - DỪNG 18/12/2026 (chủ dự án, ADR-0034 mục 3.8)
+
+Kết quả: cấu hình Claude đã vào hai repo (app-lich #33, tsuguard #79). Cài App rồi đo quyền ⇒ mục A1 trượt ⇒ chủ dự án gỡ App, thu hồi ủy
+quyền. Phiên thử không làm. Các mục đánh `[x] (dừng)` là đóng vì dừng, không phải đã đạt.
 
 - [x] Bổ sung ADR-0034: quy định cloud scheduled tasks và Auto-fix PR (HD-0172 mục 6, CL1 còn thiếu) - XONG 17/12/2026 `13.108.0`: ADR-0034
       mục 3.6-3.7, `AGENT_PROTOCOL.md` 7.3 điểm 8-9
 - [x] `templates/cloud/` (setup script, cấu hình repo, luật, mẫu prompt task, bảng đo) + `scripts/kiem-dieu-kien-cloud.py` (kiểm ADR-0034
       3.2 bằng API, 38 ca test, rà độc lập opus 2 vòng) - XONG 18/12/2026 `13.109.0`. Kết quả 18/12: `tsuguard`, `app-lich` đạt mọi mục trừ F2 (cấu hình Claude của
       repo) và A1 (App chưa cài); `app-lich` Environment `production` đã siết về đúng `main`
-- [ ] `[OWNER]` chép `.claude/settings.json` vào hai repo (máy chặn agent ghi đường dẫn này) ⇒ agent gộp PR `cloud/cl5-gan-cloud` ở hai repo
-- [ ] `[OWNER]` cài Claude GitHub App (chỉ `tsuguard`, `app-lich`, đăng nhập `tsumind-tsudev`) + tạo môi trường `tsumind-cloud`
+- [x] (xong 18/12) `[OWNER]` chép `.claude/settings.json` vào hai repo (máy chặn agent ghi đường dẫn này) ⇒ agent gộp PR `cloud/cl5-gan-cloud` ở hai repo
+- [x] (dừng) `[OWNER]` cài Claude GitHub App (chỉ `tsuguard`, `app-lich`, đăng nhập `tsumind-tsudev`) + tạo môi trường `tsumind-cloud`
       (`templates/cloud/README.md` bước 3-4) ⇒ agent chạy lại `kiem-dieu-kien-cloud.py` (mục A1)
-- [ ] Phiên thử: đo tác giả commit/PR; đo quyền của App (contents, pull_requests, workflows, actions, administration) và thử các thao
+- [x] (dừng) Phiên thử: đo tác giả commit/PR; đo quyền của App (contents, pull_requests, workflows, actions, administration) và thử các thao
       tác phải bị từ chối: gộp, tạo thẻ qua REST, tạo Release, `workflow_dispatch`, sửa ruleset; đo thêm: scheduled task (tác giả commit, có đẩy
       ngoài `claude/*` khi prompt không cấm không, ruleset chặn), Auto-fix (khi chỉ sửa CI có để bình luận/nhãn "Claude Code" không - ADR-0034 3.7 điểm 3)
 
 Nghiệm thu: PR thử tiếng Việt, tác giả đúng ADR-0032, không `Co-Authored-By`, duyệt được qua `duyet-pr.py`; bảng kết quả từng thao tác.
 
-## Phase CL6 - Thí điểm
+## Phase CL6 - Thí điểm - DỪNG 18/12/2026 (theo CL5)
 
-- [ ] 2-3 repo, đo hạn mức 2 tuần, quyết mở rộng + tối ưu laptop
+- [x] (dừng) 2-3 repo, đo hạn mức 2 tuần, quyết mở rộng + tối ưu laptop
 
 Nghiệm thu: >= 5 PR cloud gộp, CI xanh, có số đo.

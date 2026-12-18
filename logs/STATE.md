@@ -35,9 +35,12 @@
       Ghi lại một điều đáng biết: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút -
       đó là quãng Cloudflare cấp chứng thư, **không phải hỏng**. Đừng đi sửa gì trong quãng đó.
 
-> **Phiên sau đọc `logs/handover/20261216_BG-TJ7RD_mien-xac-dinh-lich-va-dep-du-phong.md` trước.**
-> Đó là phiếu mới nhất: hai điểm 👤 cuối cùng còn làm được đã khép, và **không còn việc nào làm
-> được ngay** - bốn việc còn lại đã đo lại 16/12 và vẫn chờ công cụ.
+> **Phiên sau đọc `logs/handover/20261216_BG-TQ5WN_p8-p9-apk-tai-duoc-tren-dien-thoai.md` trước.**
+> Đó là phiếu mới nhất, và là phiếu **giao việc**: chủ dự án 16/12 giao hoàn thiện app Android trên
+> web để tải/cài được trên điện thoại = **P8 + P9 + khối tải về**. Ba thứ chờ chủ dự án (khoá ký,
+> máy thật, mục `tsulich` trong bản kê), nhưng **bốn nhóm việc lớn làm được ngay** - xem mục 4 của
+> phiếu, và `MUST` đọc mục 4.2 trước khi viết dòng mã đầu tiên của luồng cập nhật.
+> Phiếu `BG-TJ7RD` (cùng ngày) khép hai điểm 👤 cuối của lõi lịch và ghi ba bài học về cách đo.
 > Phiếu `BG-TN5HJ` vẫn đúng cho bản đồ cả máy, dòng `MUST` Android của P9 và vòng làm việc.
 > Phiếu `BG-TSQG3` vẫn đúng cho **17 dòng `MUST NOT`** của phần triển khai, đọc sau.
 
@@ -285,6 +288,91 @@
    trong đó có những phiếu đã gộp - sửa tay là viết lại hồ sơ cũ. Việc số 4 (`tsu-phieu chinh-thuc`)
    sẽ cấp mã chính thức cho cả 15 phiếu một lượt; **hai phiếu này cần làm tay trong lượt đó** vì
    cổng không gợi ý được lệnh cho chúng.
+
+21. 🔴 **[OWNER] Khoá ký phát hành Android - chặn chính việc chủ dự án vừa giao (16/12/2026).**
+   Chủ dự án giao: hoàn thiện app Android trên web để **tải/cài được trên điện thoại**. Mắt xích
+   chặn cứng là khoá ký: `apps/mobile/android/app/build.gradle.kts:42-47` đang ký bản release bằng
+   **khoá debug**, và chính chú thích ở đó ghi `KHÔNG phát hành bản ký bằng khoá này`. Khoá thật
+   ngoài phạm vi agent (`SECURITY_BASELINE` nhóm D-06).
+   **Hai câu hỏi cần chủ dự án trả lời**: (a) tự sinh keystore `.jks`/PKCS#12 hay bật **Play App
+   Signing** ngay từ bản đầu; (b) bao giờ có **máy Android thật** cắm USB (điểm 22).
+   `MUST` biết trước khi chốt: `applicationId = com.tsumind.tsulich` và khoá ký là **bất biến** -
+   ký bằng khoá A rồi đổi sang B thì **máy đã cài không cập nhật được**, phải gỡ cài đặt.
+   Đo 16/12: toolchain **đủ** để dựng và ký (JDK 21, `build-tools` 35.0.0 + 36.0.0, `apksigner`,
+   `zipalign`); thiếu **duy nhất** khoá. Chi tiết: phiếu `BG-TQ5WN` mục 3.1.
+
+22. 🔴 **[OWNER] Máy Android thật - nay chặn HAI thứ, không còn chỉ một.** Ngoài P8 (hai nhánh
+   `arm64-v8a`/`armeabi-v7a` và ngân sách bản release), 13.98.0 thêm: bản nhắm `targetSdk >= 35`
+   `MUST` có **một lượt thử trên Android 15+** ghi vào `update_gate.relaunch.device_check`. Đã đo
+   repo ở **`targetSdk = 36`**, nên dòng đó áp **đủ**, không phải "sẽ áp" như điểm 17 viết.
+   Máy này **không có cả `adb`**. Chi tiết: phiếu `BG-TQ5WN` mục 3.2.
+
+23. 🟠 **Bản kê công khai KHÔNG có mục `tsulich` - cổng "đã nối" sẽ chặn phát hành.** Đo trực tiếp
+   16/12: `https://tsumind.com/.well-known/tsudev/versions.json` trả **200** với **5** sản phẩm
+   (`lotus-share`, `tsudisk`, `tsufiles`, `tsuscan`, `tsutmylink`) và **không có** `tsulich`. Cổng
+   `nang-ban-ke.py --kiem-da-noi` (HD-0211) đọc đúng tệp đó. Bản kê thuộc website chính
+   `tsumind-org/tsumind`, **repo của phiên khác** ⇒ `MUST` gửi phiếu `HD`, và gửi **đầu phiên** vì
+   nó chờ được 7 ngày. Kèm theo: job `nang-latest` cần Environment `versions` + `TSU_VERSIONS_TOKEN`
+   mà repo **chưa có** (đo 16/12: chỉ có Environment `production` với hai secret Cloudflare).
+
+24. 🟡 **Hai cổng phát hành đang xanh VÌ CHƯA CÓ GÌ ĐỂ KIỂM, không phải vì đã đúng.** Đo 16/12:
+   `check-install-update.sh` thoát 0 với `không có bộ cài/app-integrity.json - không áp dụng`, và
+   cổng 5e trả `không có workflow phát hành sản phẩm`. Thêm `kenh-phat-hanh.yml` là **bật toàn bộ**
+   danh sách nghiệm thu `APP_INTEGRITY.md` mục 8 cùng một lúc ⇒ viết `app-integrity.json` và các
+   test của cổng phiên bản **trước**, workflow **sau cùng**.
+   **Mốc cứng**: cổng 5e LƯU Ý tới hết **22/12/2026**, **TRƯỢT từ 23/12/2026**.
+   Và đã quét `apps/mobile/lib`: cổng phiên bản (`APP_INTEGRITY.md` mục 2) **chưa có dòng mã nào** -
+   không modal "bản cũ phải cập nhật", không huy hiệu vàng/đỏ, không modal "Phiên bản không chính
+   thức"; `AndroidManifest.xml` có hai receiver nhưng **không có** `ACTION_MY_PACKAGE_REPLACED`.
+   Chi tiết và thứ tự làm: phiếu `BG-TQ5WN` mục 4.
+
+25. 🟠 **Bản dựng release của app CHƯA BAO GIỜ chạy được, và không ai biết** - sửa 16/12/2026
+   (PR #34). Lượt `flutter build apk --release` đầu tiên của repo trượt ở
+   `:app:minifyReleaseWithR8` sau 13 phút: `Missing class com.google.android.play.core.*`, 8 lớp,
+   tham chiếu từ `PlayStoreDeferredComponentManager` của Flutter.
+   **Vì sao im lặng lâu thế**: repo mới chỉ dựng bản **debug**, mà bản debug không chạy R8. Mỗi phase
+   app trước đây đều nghiệm thu bằng `flutter analyze` + test + giả lập - không ngã nào chạm R8.
+   **Phép sửa là `-dontwarn com.google.android.play.core.**` trong `proguard-rules.pro`, KHÔNG phải
+   thêm phụ thuộc Play Core**: app không dùng deferred component và **cố ý không** phụ thuộc Play
+   Core (ADR-0008 - không SDK bên thứ ba có mạng), nên thêm nó là kéo một SDK có mạng vào app chỉ để
+   R8 hết kêu.
+   Sau khi sửa: dựng xong trong 317 giây, **ba APK đều ĐẠT** ngân sách 25 MB/ABI - `armeabi-v7a`
+   **19,2 MB**, `arm64-v8a` **21,6 MB**, `x86_64` **23,0 MB**. Nhưng `x86_64` chỉ còn **2,0 MB**
+   biên, mà nhóm việc cổng phiên bản + luồng cập nhật sẽ **thêm mã** ⇒ `MUST` đo lại ngân sách sau
+   khi làm xong hai nhóm đó. Khởi động nguội vẫn chưa đo được (phải máy thật, điểm 22).
+
+26. 🟠 **ADR-0036 cấm nút tải trỏ tới GitHub - đổi thiết kế trang tải về trước khi vẽ nó.**
+   13.111.0 mang `PRODUCT_POLICY.md` mục 3.10 (chủ dự án 16/12/2026): bề mặt người dùng thấy, gồm
+   **mọi** `*.tsumind.com`, `MUST NOT` có liên kết/nút/địa chỉ dạng chữ tới repo/Org GitHub của hệ -
+   gồm cả nút "Releases", "Mã nguồn", "Báo lỗi trên GitHub". **Lớp máy giữ nguyên** (trường `url`
+   bản kê, `network-egress.json`, manifest kênh gói vẫn trỏ GitHub); cấm là cấm **hiện/mở cho người
+   dùng**.
+   ⇒ URL tải APK **không được** là `github.com/.../releases/download/...`; đường thay thế mà chính
+   mục 3.10 điểm 4 chỉ: trang tải về **trên miền TsuMIND** + **SHA-256 và chữ ký công bố trên
+   website**.
+   Cổng mới 5n đã chỉ đích danh **4 dòng** đang vi phạm (LƯU Ý, **chặn merge từ 01/03/2027**):
+   `apps/web/src/pages/am-lich.astro:141`, `privacy.astro:129`, `terms.astro:31`, và
+   `apps/web/public/fonts/OFL-BeVietnamPro.txt:9`. Ba dòng đầu sửa được ngay; dòng thứ tư là **giấy
+   phép OFL nguyên văn** mà mục 3.10 điểm 5 bắt giữ nguyên ⇒ khai miễn trừ, `MUST NOT` sửa tệp.
+
+27. ℹ️ **Bộ quy ước nhảy 13 bản trong một phiên: 13.98.0 → 13.111.0**, và cách ghim đã đổi.
+   Kỷ lục mới, phá mốc "hai lần trong một phiên" của 15/12. Đồng bộ vào thẳng nhánh đang mở theo
+   khuôn `BG-TQ4MD` mục 9.
+   **Và PR #33 của phiên khác đã đổi cách ghim**: `.standards-version` nay ghim theo **nhãn**
+   (`ref=v13.111.0`) thay vì `ref=main`. Điều này đổi nghĩa của `sync-standards.sh --check`: nó đối
+   chiếu với **đúng nhãn đang ghim**, không phải với `main`, nên từ nay **lệch trung tâm KHÔNG còn
+   tự làm đỏ PR**. Muốn biết có bản mới hơn thì `MUST` chạy
+   `./scripts/sync-standards.sh --check --ref main`, và nâng bằng
+   `./scripts/sync-standards.sh --ref vX.Y.Z`. Đây là thay đổi tốt - nó gỡ đúng cái bẫy ở 👤 điểm 14
+   - nhưng cũng nghĩa là **không ai nhắc nữa**, phải tự kiểm. Đã chạy lại đúng các cổng bản mới chạm vào: `check-network-egress.sh` (ĐẠT, tệp bị sửa),
+   `check-ma-goi.py` (ĐẠT, tệp bị sửa), `check-install-update.sh` (không áp dụng, thoát 0), cổng
+   kiểm quy ước (đạt, 31 lưu ý).
+   **Ba cổng mới**: 5l (`versionCode` Android), 5n (liên kết GitHub - xem điểm 26), 5o (dấu vết AI
+   ở commit/PR/tệp công khai - ĐẠT). Và `APP_INTEGRITY.md` lên **2.14.0** với ba luật `MUST` mới cho
+   `PackageInstaller`, tất cả nằm đúng trên đường "tải APK từ web rồi cài đè": chỉ `commit` khi
+   activity **RESUMED** (commit lúc ở nền ⇒ Android chặn **im lặng**, không mã lỗi, modal kẹt); bỏ
+   phiên kẹt sau **60 giây**; lúc khởi động dò `packageInstaller.mySessions`. Chi tiết: phiếu
+   `BG-TQ5WN` mục 2a.2.
 
 ## Đang thực hiện
 

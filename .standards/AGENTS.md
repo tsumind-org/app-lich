@@ -135,6 +135,9 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 - **Dọn bản build và tệp lỗi thời** (chủ dự án 04/12/2026, từ `v13.32.0`): mọi lập trình viên/agent `MUST` xoá worktree, bản build, tệp và thư
   mục không còn phục vụ dự án đang làm, sau khi gộp, sau phát hành và cuối mỗi Phase, để ổ đĩa máy không đầy. `MUST NOT` dùng
   `git clean -fdx` (xoá cả bí mật). Xoá gì, giữ gì: [`docs/DISK_AND_WSL_SAFETY.md`](docs/DISK_AND_WSL_SAFETY.md) mục 6.
+  **Từ `v13.111.0` (HD-0237): dọn build là điều kiện ĐÓNG Phase** - chạy `scripts/don-ban-build.sh --kiem` (rồi `--ap-dung --yes`), ghi một dòng STATE
+  `Dọn build: ~<X> GB` trước khi đánh `[x]` và báo `✅ Phase xong`; ổ C trống dưới 15% ⇒ không build lớn mới. Xoá trong WSL không trả dung lượng
+  về ổ C: chủ dự án nén VHDX theo chu kỳ (mục 6.6).
 
 - **ƯU TIÊN: tên TsuMIND + tên miền `https://tsumind.com`** (chủ dự án 04/12/2026, từ `v13.27.0`): mọi lập trình viên/agent `MUST` dùng
   TsuMIND và `tsumind.com` cho mọi nội dung, liên kết, siêu dữ liệu; gặp `TsuDEV`/`tsudev.com` trong phần đang làm thì đổi ngay. Repo còn tên

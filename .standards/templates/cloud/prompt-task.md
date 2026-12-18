@@ -1,5 +1,7 @@
 # Mẫu prompt cho cloud scheduled task (ADR-0034 mục 3.6)
 
+> **TẠM DỪNG từ 18/12/2026** (ADR-0034 mục 3.8): không tạo task nào cho tới khi chủ dự án mở lại.
+
 Chép khối dưới vào ô prompt của task trên claude.ai, thay `<...>`. Một task chỉ một việc, một repo. Ghi dòng sổ vào
 `logs/STATE.md` của repo trước khi bật (mẫu ở cuối tệp).
 

@@ -1,6 +1,7 @@
 # ADR-0034: Chạy agent trên cloud có ranh giới; sao lưu máy agent theo 3-2-1
 
-- **Trạng thái**: ĐÃ CHẤP NHẬN (10/12/2026); bổ sung mục 3.6-3.7 (17/12/2026, Phase CL5, HD-0172 mục 6 đã được chủ dự án duyệt 10/12/2026)
+- **Trạng thái**: ĐÃ CHẤP NHẬN (10/12/2026); bổ sung mục 3.6-3.7 (17/12/2026, Phase CL5, HD-0172 mục 6 đã được chủ dự án duyệt 10/12/2026).
+  **Phần cloud (3.1-3.4, 3.6-3.7) TẠM DỪNG từ 18/12/2026** (chủ dự án, mục 3.8); phần sao lưu (3.5) vẫn hiệu lực
 - **Người quyết định**: chủ dự án (chạy agent trên cloud, gói Pro, ủy quyền chọn phương án sao lưu; duyệt phương án 10/12/2026)
 - **Liên quan**: phiếu HD-0172, LO-0034, XK-0008; ADR-0003, ADR-0005, ADR-0006, ADR-0009, ADR-0011, ADR-0024, ADR-0031, ADR-0032;
   `SECURITY_BASELINE.md` mục 12.11-12.12; `AGENT_PROTOCOL.md` mục 7.3
@@ -69,7 +70,8 @@ Sao lưu: đề xuất ban đầu thêm một kho restic trên máy chính - lo�
    - tắt "Allow GitHub Actions to create and approve pull requests";
    - (bổ sung 18/12/2026, rà độc lập PR #475) App cloud luôn có `contents: write` (để đẩy nhánh) ⇒ xoá và tải lên tệp của Release
      đã có qua REST được, ruleset thẻ không chặn việc này. Repo có updater hay bản kê đọc tệp Release ⇒ **chưa gắn**, trừ khi đã bật
-     immutable releases (xác nhận tay). `actions: write` gọi được `workflow_dispatch` trên `main` mà không cần `workflows` ⇒ xử như
+     immutable releases VÀ mọi Release đã khoá (cờ chỉ khoá Release tạo sau khi bật; mục U1 của script đọc cả hai), rồi xem
+     tay: updater kiểm chữ ký và chặn hạ phiên bản, vì App vẫn xoá được Release hay tạo Release mới. `actions: write` gọi được `workflow_dispatch` trên `main` mà không cần `workflows` ⇒ xử như
      `workflows` ở điểm trên;
    - Environment nhận thẻ (`deployment-branch-policies` kiểu `tag`) ⇒ bắt buộc ruleset thẻ phủ `refs/tags/*` như điểm trên, kể cả
      khi repo chưa có thẻ nào.
@@ -156,6 +158,24 @@ Claude tạo; tài liệu không nói lọc người bình luận, không nói g
 5. Mọi lần đẩy của Auto-fix làm đổi diff: gộp vẫn qua `duyet-pr.py`, đọc lại toàn diff sau lần đẩy cuối (mục 3.3). Auto-fix không bao giờ thay cho
    việc gộp hay duyệt.
 6. Tắt Auto-fix khi PR đã gộp/đóng hoặc sau 3 lần đẩy liên tiếp vẫn đỏ (vòng lặp tốn hạn mức) ⇒ phiên laptop nhận lại.
+
+### 3.8. Tạm dừng phần cloud (18/12/2026, chủ dự án)
+
+Đo bằng `gh api orgs/tsumind-org/installations` ngay sau khi cài App (18/12/2026): `contents`, `pull_requests`, `issues`, `checks`, `discussions`,
+**`actions`, `workflows`, `repository_hooks`, `repository_creation`** đều `write`; `administration`, `members` `read`. Người cài chỉ chọn được repo,
+không thu hẹp được quyền.
+
+1. Giả định ở 3.2 điểm 2 (App không có `workflows`) **sai**. `repository_creation` chưa được tính tới: phiên cloud ủy quyền bằng tài khoản quản
+   trị org nên có thể tạo repo trùng tên cũ bất khả xâm phạm, làm gãy chuyển hướng của updater (suy từ quyền, chưa thử).
+2. Lợi ích thấp với cách làm hiện tại: phiên cloud dùng chung hạn mức của tài khoản, không có hook, AKB, `tsu-kv`, nhắn tin giữa phiên, không thử
+   được app Windows.
+3. Chủ dự án đã gỡ App và thu hồi ủy quyền (API xác nhận App không còn trong org). Chưa chạy phiên cloud hay scheduled task nào.
+4. `MUST NOT` cài lại App, mở phiên cloud, scheduled task hay Auto-fix cho tới khi chủ dự án mở lại. Điều kiện xem lại: App cho thu hẹp quyền
+   (ít nhất bỏ `repository_creation`, `repository_hooks`, `workflows`), hoặc có việc định kỳ bắt buộc chạy khi máy tắt. Trước khi mở lại:
+   bổ sung ba quyền này và `administration: write` vào 3.2, và sửa mục A1 của `kiem-dieu-kien-cloud.py` - quyền ghi ngoài danh sách cho phép ⇒ TRƯỢT (hiện bỏ lọt
+   `secrets`, `environments`, `members`, `checks`/`statuses`...), thiếu dữ liệu quyền ⇒ CẦN XEM - rồi chạy lại 3.2 từ đầu.
+5. Giữ `templates/cloud/` và `scripts/kiem-dieu-kien-cloud.py` để dùng khi mở lại; cấu hình Claude đã commit ở `tsuguard`, `app-lich` vẫn có ích
+   cho phiên trên máy. Không thêm người duyệt bắt buộc cho `production` của `app-lich` (chỉ cần khi gắn cloud).
 
 ## 4. Hệ quả
 
