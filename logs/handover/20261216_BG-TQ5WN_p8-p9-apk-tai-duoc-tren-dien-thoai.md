@@ -20,8 +20,14 @@ cần chủ dự án** (mục 4), đủ để khi khoá ký về thì phát hàn
 ## 1. Làm gì ĐẦU TIÊN
 
 ```bash
-./scripts/sync-standards.sh --check
+./scripts/sync-standards.sh --check --ref main
 ```
+
+**Chú ý `--ref main`**: PR #33 của phiên khác đã đổi `.standards-version` sang ghim theo **nhãn**
+(`ref=v13.111.0`) thay vì `ref=main`. Từ nay `--check` **không kèm** `--ref main` chỉ đối chiếu với
+đúng nhãn đang ghim, nên nó **luôn xanh** kể cả khi trung tâm đã nhích. Nâng bằng
+`./scripts/sync-standards.sh --ref vX.Y.Z`. Thay đổi này gỡ đúng cái bẫy ở 👤 điểm 14 (lệch trung tâm
+làm đỏ PR kế tiếp), nhưng đổi lại là **không còn ai nhắc** - phải tự kiểm đầu phiên.
 
 Phiên này đồng bộ **hai lần**: 13.97.0 -> 13.98.0, rồi **13.98.0 -> 13.111.0** khi bản trung tâm
 nhảy **13 bản** giữa phiên. Đo lúc đóng phiên: khớp trung tâm ở **13.111.0**. Khuôn xử lệch ở

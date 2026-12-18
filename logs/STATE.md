@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `.standards/docs/AGENT_PROTOCOL.md`. Kế hoạch phase: `docs/PLAN.md`.
 
+> **Gắn cloud (ADR-0034, CL5 bộ quy ước)** - 18/12/2026: `kiem-dieu-kien-cloud.py` đạt mọi mục trừ cấu hình Claude của repo (PR này thêm)
+> và quyền Claude GitHub App (chưa cài). Environment `production` siết từ `protected_branches` về đúng nhánh `main` (API, 18/12/2026).
+> Lưu ý: App có quyền `workflows` thì repo này TRƯỢT (deploy `production` không bắt buộc người duyệt) ⇒ không gắn. Chưa có cloud task nào.
+
 > Rà sâu gần nhất: **19:10 15/12/2026**, nhật ký ở `logs/RA_QUET.md`. Một vi phạm ngưỡng, là
 > thiếu `tsuguard` trên máy, không tự xử được - phiếu `XD-TR8NK`.
 
@@ -351,9 +355,16 @@
    `apps/web/public/fonts/OFL-BeVietnamPro.txt:9`. Ba dòng đầu sửa được ngay; dòng thứ tư là **giấy
    phép OFL nguyên văn** mà mục 3.10 điểm 5 bắt giữ nguyên ⇒ khai miễn trừ, `MUST NOT` sửa tệp.
 
-27. ℹ️ **Bộ quy ước nhảy 13 bản trong một phiên: 13.98.0 → 13.111.0** (16/12/2026). Kỷ lục mới, phá
-   mốc "hai lần trong một phiên" của 15/12. Đồng bộ vào thẳng nhánh đang mở theo khuôn `BG-TQ4MD`
-   mục 9. Đã chạy lại đúng các cổng bản mới chạm vào: `check-network-egress.sh` (ĐẠT, tệp bị sửa),
+27. ℹ️ **Bộ quy ước nhảy 13 bản trong một phiên: 13.98.0 → 13.111.0**, và cách ghim đã đổi.
+   Kỷ lục mới, phá mốc "hai lần trong một phiên" của 15/12. Đồng bộ vào thẳng nhánh đang mở theo
+   khuôn `BG-TQ4MD` mục 9.
+   **Và PR #33 của phiên khác đã đổi cách ghim**: `.standards-version` nay ghim theo **nhãn**
+   (`ref=v13.111.0`) thay vì `ref=main`. Điều này đổi nghĩa của `sync-standards.sh --check`: nó đối
+   chiếu với **đúng nhãn đang ghim**, không phải với `main`, nên từ nay **lệch trung tâm KHÔNG còn
+   tự làm đỏ PR**. Muốn biết có bản mới hơn thì `MUST` chạy
+   `./scripts/sync-standards.sh --check --ref main`, và nâng bằng
+   `./scripts/sync-standards.sh --ref vX.Y.Z`. Đây là thay đổi tốt - nó gỡ đúng cái bẫy ở 👤 điểm 14
+   - nhưng cũng nghĩa là **không ai nhắc nữa**, phải tự kiểm. Đã chạy lại đúng các cổng bản mới chạm vào: `check-network-egress.sh` (ĐẠT, tệp bị sửa),
    `check-ma-goi.py` (ĐẠT, tệp bị sửa), `check-install-update.sh` (không áp dụng, thoát 0), cổng
    kiểm quy ước (đạt, 31 lưu ý).
    **Ba cổng mới**: 5l (`versionCode` Android), 5n (liên kết GitHub - xem điểm 26), 5o (dấu vết AI
