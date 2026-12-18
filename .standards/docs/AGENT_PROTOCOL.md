@@ -1,9 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.44.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.45.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.45.0** (18/12/2026, bộ quy ước v13.112.0, ADR-0040, HD-0238): mục 7.4 - đầu phiên kiểm sao lưu sang laptop LM và nhắc chủ dự án khi LM vắng.
 > **v2.44.0** (18/12/2026, bộ quy ước v13.111.0, HD-0237): mục 4.2 điểm 2b - dọn bản build là điều kiện ĐÓNG Phase.
 > **v2.43.0** (18/12/2026, bộ quy ước v13.110.0, ADR-0034 mục 3.8): mục 7.3 TẠM DỪNG - không cài Claude GitHub App, không mở phiên cloud.
 >
@@ -762,6 +763,16 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 7. **Dọn phiếu đóng** (`SHOULD`, ADR-0017 mục 2.4): phiên của từng repo định kỳ chạy `tsu-phieu don --kiem`, đọc danh sách rồi
    `tsu-phieu don --xoa` + commit: phiếu đóng hẳn, commit cuối > 30 ngày, không được phiếu chưa đóng/STATE/PLAN đang mở nhắc tới ⇒ xoá
    khỏi cây, ghi `logs/handover/DA-DON.tsv` (mã, đường dẫn, SHA ⇒ `git show <sha>:<đường dẫn>`). Không xoá lịch sử git.
+
+### 7.4. Nhắc sao lưu sang laptop LM (MUST - ADR-0040, HD-0238)
+
+1. **Đầu mỗi phiên** (sau khi đọc STATE), chạy `scripts/trang-thai-sao-luu.sh --ngan` (chỉ đọc; bản gốc ở bộ quy ước, repo con có bản sao `.standards/scripts/`).
+   Mã thoát `0` ⇒ không nói gì. Mã `1` (CẦN XEM, quá 26 giờ) hoặc `2` (KHẨN, quá 72 giờ hoặc chưa từng đạt) ⇒ báo chủ dự án MỘT lần trong phiên,
+   bằng khối hướng dẫn của `trang-thai-sao-luu.sh` (không cờ): bật laptop LM, cắm sạc, nối cáp LAN hoặc cùng mạng, chờ tối đa 10 phút, kiểm lại.
+2. Mã `2` ⇒ nói thêm: mã chưa đẩy và bí mật cục bộ đang KHÔNG có bản dự phòng; việc đầu tiên là `git push` các nhánh đang làm (không đẩy `main`, không ép).
+3. Agent `MUST NOT` tự bật/tắt LM, đổi lịch hay tắt cảnh báo; `MUST NOT` đưa giá trị bí mật vào lời nhắc, phiếu hay nhật ký. Lượt sao lưu tự chạy lại khi LM thấy được;
+   agent không chạy tay `restic` trên kho trừ trong khung bảo trì hoặc khi chủ dự án giao.
+4. Hook đầu phiên in cùng dòng này là việc 👤 (agent không sửa thư mục hook của máy): thêm một lệnh `scripts/trang-thai-sao-luu.sh --ngan`.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 
