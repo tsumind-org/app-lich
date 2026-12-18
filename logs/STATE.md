@@ -31,9 +31,12 @@
       Ghi lại một điều đáng biết: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút -
       đó là quãng Cloudflare cấp chứng thư, **không phải hỏng**. Đừng đi sửa gì trong quãng đó.
 
-> **Phiên sau đọc `logs/handover/20261216_BG-TJ7RD_mien-xac-dinh-lich-va-dep-du-phong.md` trước.**
-> Đó là phiếu mới nhất: hai điểm 👤 cuối cùng còn làm được đã khép, và **không còn việc nào làm
-> được ngay** - bốn việc còn lại đã đo lại 16/12 và vẫn chờ công cụ.
+> **Phiên sau đọc `logs/handover/20261216_BG-TQ5WN_p8-p9-apk-tai-duoc-tren-dien-thoai.md` trước.**
+> Đó là phiếu mới nhất, và là phiếu **giao việc**: chủ dự án 16/12 giao hoàn thiện app Android trên
+> web để tải/cài được trên điện thoại = **P8 + P9 + khối tải về**. Ba thứ chờ chủ dự án (khoá ký,
+> máy thật, mục `tsulich` trong bản kê), nhưng **bốn nhóm việc lớn làm được ngay** - xem mục 4 của
+> phiếu, và `MUST` đọc mục 4.2 trước khi viết dòng mã đầu tiên của luồng cập nhật.
+> Phiếu `BG-TJ7RD` (cùng ngày) khép hai điểm 👤 cuối của lõi lịch và ghi ba bài học về cách đo.
 > Phiếu `BG-TN5HJ` vẫn đúng cho bản đồ cả máy, dòng `MUST` Android của P9 và vòng làm việc.
 > Phiếu `BG-TSQG3` vẫn đúng cho **17 dòng `MUST NOT`** của phần triển khai, đọc sau.
 
@@ -281,6 +284,43 @@
    trong đó có những phiếu đã gộp - sửa tay là viết lại hồ sơ cũ. Việc số 4 (`tsu-phieu chinh-thuc`)
    sẽ cấp mã chính thức cho cả 15 phiếu một lượt; **hai phiếu này cần làm tay trong lượt đó** vì
    cổng không gợi ý được lệnh cho chúng.
+
+21. 🔴 **[OWNER] Khoá ký phát hành Android - chặn chính việc chủ dự án vừa giao (16/12/2026).**
+   Chủ dự án giao: hoàn thiện app Android trên web để **tải/cài được trên điện thoại**. Mắt xích
+   chặn cứng là khoá ký: `apps/mobile/android/app/build.gradle.kts:42-47` đang ký bản release bằng
+   **khoá debug**, và chính chú thích ở đó ghi `KHÔNG phát hành bản ký bằng khoá này`. Khoá thật
+   ngoài phạm vi agent (`SECURITY_BASELINE` nhóm D-06).
+   **Hai câu hỏi cần chủ dự án trả lời**: (a) tự sinh keystore `.jks`/PKCS#12 hay bật **Play App
+   Signing** ngay từ bản đầu; (b) bao giờ có **máy Android thật** cắm USB (điểm 22).
+   `MUST` biết trước khi chốt: `applicationId = com.tsumind.tsulich` và khoá ký là **bất biến** -
+   ký bằng khoá A rồi đổi sang B thì **máy đã cài không cập nhật được**, phải gỡ cài đặt.
+   Đo 16/12: toolchain **đủ** để dựng và ký (JDK 21, `build-tools` 35.0.0 + 36.0.0, `apksigner`,
+   `zipalign`); thiếu **duy nhất** khoá. Chi tiết: phiếu `BG-TQ5WN` mục 3.1.
+
+22. 🔴 **[OWNER] Máy Android thật - nay chặn HAI thứ, không còn chỉ một.** Ngoài P8 (hai nhánh
+   `arm64-v8a`/`armeabi-v7a` và ngân sách bản release), 13.98.0 thêm: bản nhắm `targetSdk >= 35`
+   `MUST` có **một lượt thử trên Android 15+** ghi vào `update_gate.relaunch.device_check`. Đã đo
+   repo ở **`targetSdk = 36`**, nên dòng đó áp **đủ**, không phải "sẽ áp" như điểm 17 viết.
+   Máy này **không có cả `adb`**. Chi tiết: phiếu `BG-TQ5WN` mục 3.2.
+
+23. 🟠 **Bản kê công khai KHÔNG có mục `tsulich` - cổng "đã nối" sẽ chặn phát hành.** Đo trực tiếp
+   16/12: `https://tsumind.com/.well-known/tsudev/versions.json` trả **200** với **5** sản phẩm
+   (`lotus-share`, `tsudisk`, `tsufiles`, `tsuscan`, `tsutmylink`) và **không có** `tsulich`. Cổng
+   `nang-ban-ke.py --kiem-da-noi` (HD-0211) đọc đúng tệp đó. Bản kê thuộc website chính
+   `tsumind-org/tsumind`, **repo của phiên khác** ⇒ `MUST` gửi phiếu `HD`, và gửi **đầu phiên** vì
+   nó chờ được 7 ngày. Kèm theo: job `nang-latest` cần Environment `versions` + `TSU_VERSIONS_TOKEN`
+   mà repo **chưa có** (đo 16/12: chỉ có Environment `production` với hai secret Cloudflare).
+
+24. 🟡 **Ba cổng phát hành đang xanh VÌ CHƯA CÓ GÌ ĐỂ KIỂM, không phải vì đã đúng.** Đo 16/12:
+   `check-install-update.sh` thoát 0 với `không có bộ cài/app-integrity.json - không áp dụng`, và
+   cổng 5e trả `không có workflow phát hành sản phẩm`. Thêm `kenh-phat-hanh.yml` là **bật toàn bộ**
+   danh sách nghiệm thu `APP_INTEGRITY.md` mục 8 cùng một lúc ⇒ viết `app-integrity.json` và các
+   test của cổng phiên bản **trước**, workflow **sau cùng**.
+   **Mốc cứng**: cổng 5e LƯU Ý tới hết **22/12/2026**, **TRƯỢT từ 23/12/2026**.
+   Và đã quét `apps/mobile/lib`: cổng phiên bản (`APP_INTEGRITY.md` mục 2) **chưa có dòng mã nào** -
+   không modal "bản cũ phải cập nhật", không huy hiệu vàng/đỏ, không modal "Phiên bản không chính
+   thức"; `AndroidManifest.xml` có hai receiver nhưng **không có** `ACTION_MY_PACKAGE_REPLACED`.
+   Chi tiết và thứ tự làm: phiếu `BG-TQ5WN` mục 4.
 
 ## Đang thực hiện
 
