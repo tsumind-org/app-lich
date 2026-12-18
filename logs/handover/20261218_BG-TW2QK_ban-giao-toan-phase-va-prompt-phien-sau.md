@@ -193,4 +193,16 @@ Hai điều liên quan, cùng rút ra từ phiên này:
 
 ## 7. Kết quả xử lý
 
-(phiên sau điền)
+**18/12/2026 tối** - chủ dự án cắm máy Android qua USB ngay đầu phiên, nên theo đúng `BG-TQ5WN`
+mục 5 ("cắm máy giữa phiên thì làm P8 trước") phiên này **bỏ thứ tự mục 3** và làm P8.
+
+- **P8 xong** trên Samsung Galaxy M32 5G (SM-M325FV, **Android 13 / SDK 33**): hai nhánh ARM của
+  lõi chạy đúng, khởi động nguội trung vị ~600 / ~655 ms, APK đạt. Số đo đầy đủ: `logs/STATE.md`
+  mục "Đã hoàn thành" 18/12 và `docs/ARCHITECTURE.md` 11.9 điểm 1, 4, 5.
+- **Một lỗi máy thật mới lộ** (ô lịch tháng cắt chữ tên ngày lễ) - đã sửa cùng PR, kèm test.
+- **Đính chính mục 2 và 4.2 của phiếu này**: `adb` **có** trên máy từ trước, ở
+  `~/Android/Sdk/platform-tools/`, chỉ không nằm trong `PATH`. Thêm vào khối MÔI TRƯỜNG:
+  `export PATH="$HOME/Android/Sdk/platform-tools:$PATH"`.
+- **Vẫn chưa phủ** `relaunch.device_check` của P9: máy là Android 13, mốc đòi **15+**. Điểm 👤 22
+  đổi từ 🔴 sang 🟠 và chỉ còn câu hỏi đó.
+- **Việc 1-6 của mục 3 chưa đụng tới** - phiên sau vẫn làm đúng thứ tự đó, bắt đầu từ phiếu `HD`.

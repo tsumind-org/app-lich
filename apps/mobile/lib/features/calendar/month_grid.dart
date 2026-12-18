@@ -1,6 +1,8 @@
 /// Lưới bảy cột của một tháng dương lịch.
 library;
 
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/chuoi_tsulich.dart';
@@ -84,8 +86,9 @@ class MonthGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final List<String> headers =
-        weekStartsOnMonday ? weekdayHeadersMondayFirst : weekdayHeadersSundayFirst;
+    final List<String> headers = weekStartsOnMonday
+        ? weekdayHeadersMondayFirst
+        : weekdayHeadersSundayFirst;
     final int emptyCells = _leadingEmptyCells;
 
     return Column(
@@ -109,37 +112,100 @@ class MonthGrid extends StatelessWidget {
               )
               .toList(growable: false),
         ),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 7,
-            childAspectRatio: 0.78,
-            mainAxisSpacing: 2,
-            crossAxisSpacing: 2,
-          ),
-          itemCount: emptyCells + days.length,
-          itemBuilder: (BuildContext context, int index) {
-            if (index < emptyCells) {
-              return const SizedBox.shrink();
-            }
+        LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final double rongO = (constraints.maxWidth - _khoangCachO * 6) / 7;
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 7,
+                // Tỉ lệ 0,78 chỉ là chiều cao TỐI THIỂU. Đo trên máy thật
+                // 18/12/2026 (Galaxy M32, 450 dpi, bề ngang 384 dp, cỡ chữ
+                // 1.0): ô theo tỉ lệ cao 65 dp mà ba dòng chữ cần 71 dp, nên
+                // dòng tên ngày lễ bị cắt nửa dưới - mất luôn dấu ba chấm, chỉ
+                // còn "Ngày", "Lễ Gi". Tăng cỡ chữ ở máy thì cắt nặng hơn.
+                // Test 800x600 không thấy vì ô ở đó rộng gấp ba.
+                mainAxisExtent: math.max(
+                  rongO / 0.78,
+                  _chieuCaoNoiDungO(
+                    context,
+                    showLunarDay: showLunarDay,
+                    showHolidayName: showHolidayName,
+                  ),
+                ),
+                mainAxisSpacing: _khoangCachO,
+                crossAxisSpacing: _khoangCachO,
+              ),
+              itemCount: emptyCells + days.length,
+              itemBuilder: (BuildContext context, int index) {
+                if (index < emptyCells) {
+                  return const SizedBox.shrink();
+                }
 
-            final CalendarDay day = days[index - emptyCells];
-            return _DayCell(
-              day: day,
-              isSelected: day.solarDay == selected.day,
-              isToday: day.sameSolarDate(today),
-              showLunarDay: showLunarDay,
-              showHolidayName: showHolidayName,
-              coGhiChu: ngayCoGhiChu.contains(day.solarDay),
-              onTap: () => onSelect(day),
+                final CalendarDay day = days[index - emptyCells];
+                return _DayCell(
+                  day: day,
+                  isSelected: day.solarDay == selected.day,
+                  isToday: day.sameSolarDate(today),
+                  showLunarDay: showLunarDay,
+                  showHolidayName: showHolidayName,
+                  coGhiChu: ngayCoGhiChu.contains(day.solarDay),
+                  onTap: () => onSelect(day),
+                );
+              },
             );
           },
         ),
       ],
     );
   }
+}
+
+/// Khe giữa hai ô liền nhau, theo cả hai chiều.
+const double _khoangCachO = 2;
+
+/// Bề dày viền lớn nhất của một ô (ô hôm nay).
+const double _vienODay = 2;
+
+/// Chiều cao nhỏ nhất để một ô chứa đủ mọi dòng chữ mà không bị cắt.
+///
+/// Đo bằng đúng kiểu chữ và hệ số cỡ chữ mà [_DayCell] dùng, nên tự đúng khi
+/// người dùng tăng cỡ chữ của máy. Dòng tên ngày lễ được tính cho MỌI ô khi
+/// bật [showHolidayName], để các hàng của lưới cao bằng nhau.
+double _chieuCaoNoiDungO(
+  BuildContext context, {
+  required bool showLunarDay,
+  required bool showHolidayName,
+}) {
+  final ThemeData theme = Theme.of(context);
+  final TextStyle macDinh = DefaultTextStyle.of(context).style;
+  final TextScaler heSo = MediaQuery.textScalerOf(context);
+
+  double caoMotDong(TextStyle? kieu) {
+    // Chuỗi có dấu tiếng Việt ở cả trên lẫn dưới dòng, để đo đủ chiều cao.
+    final TextPainter thuoc = TextPainter(
+      text: TextSpan(text: 'Ngày Lễ ạỹ', style: macDinh.merge(kieu)),
+      textDirection: TextDirection.ltr,
+      textScaler: heSo,
+      maxLines: 1,
+    )..layout();
+    final double cao = thuoc.height;
+    thuoc.dispose();
+    return cao;
+  }
+
+  final double dongNho = caoMotDong(theme.textTheme.labelSmall);
+  final double cao =
+      Spacing.x1 * 2 +
+      _vienODay * 2 +
+      caoMotDong(
+        theme.textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w600),
+      ) +
+      (showLunarDay ? dongNho : 0) +
+      (showHolidayName ? dongNho : 0);
+  return cao.ceilToDouble();
 }
 
 /// Một ô ngày trong lưới.
@@ -175,14 +241,16 @@ class _DayCell extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
     final ChuoiTsuLich strings = ChuoiTsuLich.of(context);
     final bool isRed = day.publicHoliday || day.isSunday;
-    final Color dayColor =
-        isRed ? theme.colorScheme.error : theme.colorScheme.onSurface;
+    final Color dayColor = isRed
+        ? theme.colorScheme.error
+        : theme.colorScheme.onSurface;
     final String? holiday = day.holidays.isEmpty ? null : day.holidays.first;
 
     return Semantics(
       selected: isSelected,
       button: true,
-      label: '${day.weekdayName} ${day.solarDay}/${day.solarMonth}, '
+      label:
+          '${day.weekdayName} ${day.solarDay}/${day.solarMonth}, '
           '${strings.lunarDayLate(day.lunarDay)} tháng ${day.lunarMonth}'
           '${day.lunarLeap ? strings.leapSuffix : ''}'
           '${day.publicHoliday ? ', ${strings.publicHolidayTag}' : ''}'
@@ -215,11 +283,20 @@ class _DayCell extends StatelessWidget {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Text(
-                      '${day.solarDay}',
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: dayColor,
-                        fontWeight: FontWeight.w600,
+                    // Cỡ chữ máy lớn làm số ngày (kèm chấm ghi chú) rộng hơn
+                    // ô. Thu nhỏ số cho vừa thay vì cắt: một ô ghi "2" thay cho
+                    // "22" là sai ngày, tệ hơn mọi chữ nhỏ.
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          '${day.solarDay}',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: dayColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ),
                     // Chấm báo ngày có ghi chú. Chỉ là dấu hiệu phụ: chỗ nói

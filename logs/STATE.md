@@ -59,7 +59,8 @@
    ADR-0011. Chi tiết và bảng token đầy đủ: phiếu `BG-U5HTN` mục 3.
 2. ~~Phiếu `BG-TW5JK` mục 2~~ - **xong 11/12/2026**: giấy phép Android SDK đã nhận
    (`flutter doctor` báo Android toolchain ✓) và tài khoản đã vào nhóm `kvm`.
-3. **Máy thật để kiểm `arm64-v8a`.** Giả lập x86_64 đã chạy được, nhưng chưa chứng minh hai nhánh
+3. ~~**Máy thật để kiểm `arm64-v8a`.**~~ - **XONG 18/12/2026**: chủ dự án cắm Galaxy M32 5G
+   (Android 13), P8 xong - xem điểm 22 và mục "Đã hoàn thành". Dòng cũ giữ để tra: giả lập x86_64 đã chạy được, nhưng chưa chứng minh hai nhánh
    ARM của lõi. Cắm một máy Android qua USB có bật gỡ lỗi là đủ. Đây cũng là thứ duy nhất còn chặn
    **P8** (đo ngân sách khởi động nguội và cỡ APK trên bản release).
 4. ~~**Mở khoá màn hình, hoặc đăng xuất rồi đăng nhập lại một lần.**~~ - **tự khỏi 15/12/2026**.
@@ -303,7 +304,14 @@
    Đo 16/12: toolchain **đủ** để dựng và ký (JDK 21, `build-tools` 35.0.0 + 36.0.0, `apksigner`,
    `zipalign`); thiếu **duy nhất** khoá. Chi tiết: phiếu `BG-TQ5WN` mục 3.1.
 
-22. 🔴 **[OWNER] Máy Android thật - nay chặn HAI thứ, không còn chỉ một.** Ngoài P8 (hai nhánh
+22. 🟠 **[OWNER] Máy Android 15+ - P8 XONG 18/12/2026, còn đúng một thứ.** Chủ dự án cắm
+   Samsung Galaxy M32 5G (SM-M325FV) qua USB: P8 xong trên máy đó (mục "Đã hoàn thành" 18/12).
+   Nhưng máy chạy **Android 13 (SDK 33)**, nên **không** phủ được `relaunch.device_check` của P9 -
+   mốc đòi **Android 15+**. **Câu hỏi còn lại cho chủ dự án**: có máy Android 15 trở lên để cắm
+   một lượt khi luồng tự mở lại sau cập nhật xong không? Nếu không, ghi rõ điểm lệch thay vì đánh
+   dấu đạt. Đính chính: `adb` **có** trên máy từ trước, ở `~/Android/Sdk/platform-tools/`, chỉ là
+   không nằm trong `PATH` - câu "không có cả `adb`" bên dưới và ở các phiếu cũ là sai.
+   Nội dung cũ, giữ để tra: **Máy Android thật - nay chặn HAI thứ, không còn chỉ một.** Ngoài P8 (hai nhánh
    `arm64-v8a`/`armeabi-v7a` và ngân sách bản release), 13.98.0 thêm: bản nhắm `targetSdk >= 35`
    `MUST` có **một lượt thử trên Android 15+** ghi vào `update_gate.relaunch.device_check`. Đã đo
    repo ở **`targetSdk = 36`**, nên dòng đó áp **đủ**, không phải "sẽ áp" như điểm 17 viết.
@@ -396,10 +404,29 @@
 | --- | --- | --- |
 | (không có) | | |
 
+> Phiên 18/12/2026 tối: làm **P8 trên máy thật** (PR nhánh `fix/p8-may-that-o-lich-bi-cat`).
+
 > Phiên **P9 phần website** đóng lúc 14/12/2026. Cây sạch, không file nào khoá, 11 PR gộp trong
 > phiên (#7 tới #17), không nhánh phụ nào còn mở ngoài ba PR Dependabot có từ trước.
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 18/12/2026 - **P8 xong trên máy Android thật, và một lỗi giao diện chỉ máy thật mới lộ.** Máy:
+  Samsung Galaxy M32 5G (SM-M325FV), Android 13 / SDK 33, `arm64-v8a` + `armeabi-v7a`, 1080x2400,
+  450 dpi, múi `Asia/Ho_Chi_Minh`. Bản **release** dựng từ `main` (`--split-per-abi`).
+  (1) **Hai nhánh ARM của lõi chạy đúng**: cài riêng từng APK; `arm64-v8a` chạy dưới `zygote64`,
+  `armeabi-v7a` dưới `zygote` 32-bit. Màn hôm nay 18/12/2026 = mùng 10 tháng 11 Bính Ngọ, ngày Bính
+  Dần, tháng Canh Tý, Đại tuyết - khớp từng chữ với lõi chạy trên Linux. Màn đổi ngày khớp thêm bốn
+  mốc biên: Tết 1968 (29/01, Mậu Tuất), Tết 1985 (21/01, Canh Thân) - hai năm lịch Việt lệch lịch
+  Trung Quốc - cùng 31/01/1900 và 31/12/2100; 30/01/1900 báo "ngoài dải", không sập. `logcat`: 0
+  `Failed to load dynamic library`, 0 ngoại lệ. (2) **Ngân sách ĐẠT**: khởi động nguội trung vị
+  ~600 ms (arm64) / ~655 ms (v7a) qua 10 lượt `am start -W -S`, lần đầu sau cài 968-1 026 ms; APK
+  21,6 / 19,2 / 23,0 MB. Một lượt lẻ 3 635 ms không lặp lại - `docs/ARCHITECTURE.md` 11.9 điểm 4.
+  (3) Manifest đã gộp: 3 quyền, cổng đạt cả hai APK. (4) **Lỗi**: ô lịch tháng cắt nửa dưới dòng
+  tên ngày lễ ("Ngày", "Lễ Gi", mất cả dấu ba chấm) ở cỡ chữ 1,0, và tràn ngang khi cỡ chữ lớn. Đã
+  sửa + 3 test dựng đúng khung máy, đỏ trên mã cũ, xanh trên mã mới; đã nhìn lại trên máy ở cỡ 1,0
+  và 1,3 (cỡ chữ máy trả về 1,0 sau khi thử). **107 test** Flutter xanh, `analyze --fatal-infos`
+  sạch. **Chưa** phủ `relaunch.device_check` (máy Android 13, mốc 15+) - điểm 👤 22.
 
 - 16/12/2026 - **Miền xác định của `julian`, và một lỗi hai bản dựng kết luận khác nhau** (PR #31).
   Việc số 3 của phiếu `BG-TN5HJ`, đi riêng một PR theo đúng yêu cầu của phiếu. Chi tiết ở 👤 điểm
