@@ -35,7 +35,9 @@
       Ghi lại một điều đáng biết: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút -
       đó là quãng Cloudflare cấp chứng thư, **không phải hỏng**. Đừng đi sửa gì trong quãng đó.
 
-> **Phiên sau đọc `logs/handover/20261216_BG-TQ5WN_p8-p9-apk-tai-duoc-tren-dien-thoai.md` trước.**
+> **Phiên sau đọc `logs/handover/20261218_BG-TW2QK_ban-giao-toan-phase-va-prompt-phien-sau.md`
+> trước** - phiếu bàn giao toàn phase, và mục 1 của nó là **prompt chuẩn chép nguyên** để mở phiên.
+> Rồi đọc `logs/handover/20261216_BG-TQ5WN_p8-p9-apk-tai-duoc-tren-dien-thoai.md`.
 > Đó là phiếu mới nhất, và là phiếu **giao việc**: chủ dự án 16/12 giao hoàn thiện app Android trên
 > web để tải/cài được trên điện thoại = **P8 + P9 + khối tải về**. Ba thứ chờ chủ dự án (khoá ký,
 > máy thật, mục `tsulich` trong bản kê), nhưng **bốn nhóm việc lớn làm được ngay** - xem mục 4 của
@@ -373,6 +375,20 @@
    activity **RESUMED** (commit lúc ở nền ⇒ Android chặn **im lặng**, không mã lỗi, modal kẹt); bỏ
    phiên kẹt sau **60 giây**; lúc khởi động dò `packageInstaller.mySessions`. Chi tiết: phiếu
    `BG-TQ5WN` mục 2a.2.
+
+28. ℹ️ **Khuôn chờ CI: một lệnh nền tự thoát, KHÔNG nhiều lệnh `sleep` song song.** Phiên 18/12
+   tích **13 shell rác** vì bắn nhiều lệnh nền dạng `sleep 600; <kiểm>` rồi tự kiểm tay xen giữa -
+   mỗi lệnh nền **vẫn ngủ hết giờ** dù việc đã xong, và mỗi cái bắn một thông báo vô nghĩa khi thức.
+   Khuôn đúng:
+   `until [ "$(gh pr checks <n> --repo tsumind-org/app-lich | grep -cP '\tpending\t')" = "0" ]; do sleep 30; done`
+   - một lệnh, tự thoát ngay khi điều kiện đúng. `MUST NOT` bắn lệnh chờ thứ hai khi lệnh chờ thứ
+   nhất còn sống.
+   Hai thứ cùng rút ra: **GitHub không phải lúc nào cũng tự kích hoạt workflow cho commit mới trên
+   nhánh PR** (phiên này gặp **hai lần**; xử bằng `gh workflow run <wf>.yml --ref <nhánh>` cho cả bốn
+   workflow - cổng 5h bảo đảm chúng đều có `workflow_dispatch`); và **bảng check của PR cập nhật chậm
+   hơn trạng thái thật**, nên `duyet-pr.py` còn báo "đang chạy" sau khi `gh pr checks` đã xanh và
+   check-runs trên commit đều `completed/success` - chờ thêm rồi chạy lại, `MUST NOT` ép bằng
+   `--admin`.
 
 ## Đang thực hiện
 
