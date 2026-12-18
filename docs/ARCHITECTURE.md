@@ -815,11 +815,29 @@ không báo lỗi gì, nên cả ba có test riêng ở
    dòng `Failed to load dynamic library` nào và không ngoại lệ Dart nào trong `logcat`. Yêu cầu
    `MUST` của `LANGUAGE_SELECTION.md` mục 5.4 điểm 2 **đã đạt**.
 
-   Còn thiếu: **chạy trên máy thật**. Giả lập x86_64 không chứng minh được nhánh `arm64-v8a` và
-   `armeabi-v7a` của lõi chạy đúng, dù hai nhánh ấy đã có trong APK.
+   ~~Còn thiếu: chạy trên máy thật.~~ **Đã chạy 18/12/2026** trên Samsung Galaxy M32 5G
+   (SM-M325FV, Android 13, SDK 33), bản release. Nhánh `arm64-v8a` chạy dưới `zygote64`, nhánh
+   `armeabi-v7a` cài riêng và chạy dưới `zygote` 32-bit (`primaryCpuAbi=armeabi-v7a`). Cả hai cho
+   đúng từng chữ mà lõi trả trên Linux (`in_json_mot_ngay`) với 18/12/2026, Tết 1968 (29/01), Tết
+   1985 (21/01), 31/01/1900 và 31/12/2100; 30/01/1900 báo "ngoài dải" chứ không sập.
 2. ~~Widget màn hình chính và nhắc việc tại chỗ.~~ **Xong 13/12/2026**, xem mục 11.6 và 11.7.
 3. **Khoá ký phát hành** thuộc Phase P9; bản release hiện ký bằng khoá debug và `MUST NOT` phát hành.
-4. **Ngân sách khởi động nguội ≤ 1,5 giây và APK ≤ 25 MB mỗi ABI** vẫn chưa đo được. Số đo trên giả
-   lập ngày 11/12/2026 (26,4 giây tới khung đầu) **không dùng được**: đó là bản debug chạy JIT trên
-   giả lập render bằng phần mềm (`swiftshader_indirect`), không phải bản release trên máy thật.
-   Đo ở P8.
+4. ~~Ngân sách khởi động nguội ≤ 1,5 giây và APK ≤ 25 MB mỗi ABI.~~ **Đạt, đo 18/12/2026** trên
+   máy thật ở điểm 1, bản release. Khởi động nguội đo bằng `am start -W -S` (dừng hẳn tiến trình
+   trước mỗi lượt), 10 lượt mỗi ABI: trung vị **~600 ms** (`arm64-v8a`, 574-702) và **~655 ms**
+   (`armeabi-v7a`, 554-873); lần mở đầu sau khi cài 968-1 026 ms. `TotalTime` ở đây **là** thời
+   điểm khung Flutter đầu tiên, không phải màn chờ: Flutter hoãn lần vẽ đầu của Activity tới khi có
+   khung đầu (`FlutterActivityAndFragmentDelegate.delayFirstAndroidViewDraw`). Một lượt lẻ 3 635 ms
+   ở lần đầu `armeabi-v7a` **không lặp lại** qua bốn lần cài lại (968-1 026 ms) - nhiều khả năng
+   là tiến trình `zygote` 32-bit khởi động lần đầu kể từ khi bật máy; ghi lại để khỏi ai đo lại
+   rồi hoảng. APK: 21,6 / 19,2 / 23,0 MB (`arm64-v8a` / `armeabi-v7a` / `x86_64`).
+   Số giả lập 11/12/2026 (26,4 giây, bản debug JIT, render phần mềm) bỏ đi, không dùng.
+5. **Ô lịch tháng cắt chữ - chỉ lộ trên máy thật, đã sửa 18/12/2026.** Ô có tỉ lệ cố định 0,78, mà
+   ở bề ngang 384 dp (1080 px, 450 dpi) trừ lề 16 dp mỗi bên, ô chỉ cao ~65 dp trong khi ba dòng
+   chữ cần ~71 dp. Dòng tên ngày lễ bị cắt **nửa dưới**, mất luôn dấu ba chấm nằm trên đường chân
+   chữ, nên ô hiện "Ngày", "Lễ Gi" - đúng kiểu lỗi mà chú thích ở `_DayCell` muốn tránh. Test cũ
+   không thấy vì dựng màn 1000 px ngang. Sửa: chiều cao hàng = **lớn hơn** của tỉ lệ cũ và chiều
+   cao chữ đo bằng `TextPainter` theo đúng kiểu chữ và hệ số cỡ chữ của máy; số ngày thu nhỏ bằng
+   `FittedBox` thay vì tràn khi cỡ chữ lớn (một ô ghi "2" thay cho "22" là sai ngày).
+   `test/features/month_grid_test.dart` dựng đúng khung máy đó ở cỡ chữ 1,0 / 1,3 / 2,0; cả ba
+   **đỏ** trên mã cũ và xanh trên mã mới. Đã nhìn lại trên máy ở cỡ 1,0 và 1,3.
