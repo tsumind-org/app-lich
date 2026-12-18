@@ -35,6 +35,11 @@
       Ghi lại một điều đáng biết: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút -
       đó là quãng Cloudflare cấp chứng thư, **không phải hỏng**. Đừng đi sửa gì trong quãng đó.
 
+> **18/12/2026: dự án đã BÀN GIAO SANG MÁY CHÍNH** - đọc
+> `logs/handover/20261218_BG-TR6MC_ban-giao-sang-may-chinh.md` đầu tiên: cách lấy mã, kiểm kê bí mật
+> (không có gì để chuyển), và **8 phiếu liên dự án chưa từng tới người nhận** cần giao. Phiên TsuLich
+> trên máy LM không mở nhánh/PR mới nữa trừ khi chủ dự án nói rõ.
+
 > **Phiên sau đọc `logs/handover/20261218_BG-TW2QK_ban-giao-toan-phase-va-prompt-phien-sau.md`
 > trước** - phiếu bàn giao toàn phase, và mục 1 của nó là **prompt chuẩn chép nguyên** để mở phiên.
 > Rồi đọc `logs/handover/20261216_BG-TQ5WN_p8-p9-apk-tai-duoc-tren-dien-thoai.md`.
