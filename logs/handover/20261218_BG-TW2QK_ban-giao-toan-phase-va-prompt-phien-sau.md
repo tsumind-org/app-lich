@@ -205,4 +205,7 @@ mục 5 ("cắm máy giữa phiên thì làm P8 trước") phiên này **bỏ th
   `export PATH="$HOME/Android/Sdk/platform-tools:$PATH"`.
 - **Vẫn chưa phủ** `relaunch.device_check` của P9: máy là Android 13, mốc đòi **15+**. Điểm 👤 22
   đổi từ 🔴 sang 🟠 và chỉ còn câu hỏi đó.
+  **Chủ dự án trả lời cùng tối: không có máy Android 15.** Không chặn gì: `APP_INTEGRITY.md` 2.7.2
+  điểm 5 nhận máy ảo, nên lượt Android 15+ chạy trên giả lập `tsulich_a36_x86_64` (Android 16),
+  cộng một lượt máy thật Android 13. Điểm 👤 22 đã khép. Mục 4 điểm 2 của phiếu này hết hiệu lực.
 - **Việc 1-6 của mục 3 chưa đụng tới** - phiên sau vẫn làm đúng thứ tự đó, bắt đầu từ phiếu `HD`.
