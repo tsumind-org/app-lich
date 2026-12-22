@@ -417,10 +417,8 @@
 29. ✅ **Dấu hiệu TsuLich giữ đỏ Tết `#B3261E`** - chủ dự án chốt 22/12/2026, dù web, app và widget dùng đỏ
    thắm `#BF3160`. Áp cho logo, favicon, icon app. `MUST NOT` đổi theo lớp bản sắc.
 
-30. 🟠 **Ảnh chụp app ở `assets/store/android/` đã cũ** - còn viên điều hướng xanh, và biểu tượng tab đang
-   chọn gần như trắng (lỗi đã sửa ở PR #19). Chụp lại rồi chạy `scripts/build-web-images.py`. Máy chính
-   chưa chụp được: SDK không có gói `emulator`, và tài khoản không thuộc nhóm `kvm` nên không mở được
-   `/dev/kvm`. Cách khác: cắm điện thoại thật.
+30. ~~🟠 **Ảnh chụp app ở `assets/store/android/` đã cũ**~~ - **XONG 22/12/2026**, chụp lại đủ 10 ảnh trên giả lập
+   của máy chính. Cách chạy giả lập ở máy này: mục "Đã hoàn thành" cùng ngày.
 
 31. 🟡 **Rà sâu 22:51 22/12/2026: 1 vi phạm**, là hai cảnh báo Scorecard quá hạn, không sửa bằng mã được;
    lý do ở `docs/THREAT_MODEL.md` mục 8. Hook sẽ còn nhắc vì script không đọc tệp đó. Dependabot, secret,
@@ -440,6 +438,16 @@
 > phiên (#7 tới #17), không nhánh phụ nào còn mở ngoài ba PR Dependabot có từ trước.
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 22/12/2026 - **Chụp lại 10 ảnh app theo màu đỏ thắm** (👤 30), sinh lại 20 ảnh website và ảnh nổi bật Google
+  Play. Bản release x86_64 trên giả lập Android 16, đồng hồ máy ảo đặt 10:00 12/12/2026 vì `alt` trên trang chủ
+  tả đúng ngày đó. Đã nhìn đủ 10 ảnh; đây cũng là lần đầu nhìn app mang lớp bản sắc `tsulich`.
+  **Giả lập trên máy chính**: đã cài gói `emulator` 37.3.10 và `system-images;android-36;default;x86_64`, AVD
+  `tsulich_a36_x86_64`. Tài khoản đã có trong nhóm `kvm` ở `/etc/group`; phiên mở trước lúc đó chưa nhận nhóm thì
+  chạy `sg kvm -c "emulator ..."`, không cần `sudo`. **Cần khoảng 3 GB RAM trống**: emulator tự nâng RAM máy ảo
+  lên tối thiểu 2560 MB, máy 9 GB không có swap; lần đầu chạy lúc còn 2,2 GB thì CPU ảo treo rồi sập (mã 139).
+  Daemon Gradle rảnh cùng hai tiến trình Kotlin giữ tới 5,7 GB: dựng APK xong thì dừng daemon rồi mới bật giả lập.
+  Pillow không có sẵn trên máy, chạy hai script ảnh bằng venv tạm.
 
 - 22/12/2026 - **Áp lớp bản sắc `tsulich` chính thức** (`HD-0240`), sau khi đồng bộ bộ quy ước 13.114.1
   (PR #45). Xoá lớp tạm và ghi đè phông trong `global.css`; `.gitignore` còn một dòng wrapper.
