@@ -18,7 +18,7 @@ dependencies:
   # trong Cargo.lock, nếu không mã sinh ra và thư viện động không hiểu nhau.
   flutter_rust_bridge: 2.13.0
   # Material là gói riêng của flutter.dev từ Flutter 3.50, không còn trong SDK.
-  material_ui: ^1.13.0
+  material_ui: ^1.14.0
   # Plugin cục bộ do cargokit dựng: nó biên dịch `crates/tsulich-ffi` cho từng
   # ABI Android rồi gói thư viện động vào APK.
   rust_lib_tsulich:
