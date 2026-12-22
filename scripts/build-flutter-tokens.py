@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Sinh apps/mobile/lib/theme/design_tokens.dart từ .standards/tokens/design-tokens.json.
+"""Sinh apps/mobile/lib/theme/design_tokens.dart từ hai lớp token của bộ quy ước.
+
+Lớp nền `.standards/tokens/design-tokens.json` cho mọi giá trị; lớp bản sắc
+`.standards/tokens/products/tsulich.json` đè lên các khoá màu nó có khai - đúng
+thứ tự mà website nạp `tokens.css` rồi `products.css`.
 
 Khác với website (chép thẳng tệp CSS), app Flutter cần token ở dạng mã Dart để
 `flutter analyze` thấy được, nên tệp sinh ra **được commit**. Cái giá của việc
 commit mã sinh ra là nó có thể trôi khỏi nguồn; cổng chặn là
-`apps/mobile/test/theme/design_tokens_test.dart`, đọc lại chính tệp JSON và so
+`apps/mobile/test/theme/design_tokens_test.dart`, đọc lại chính hai tệp JSON và so
 từng giá trị.
 
     python3 scripts/build-flutter-tokens.py            # ghi tệp
@@ -22,6 +26,7 @@ import sys
 
 GOC = pathlib.Path(__file__).resolve().parents[1]
 NGUON = GOC / ".standards" / "tokens" / "design-tokens.json"
+NGUON_BAN_SAC = GOC / ".standards" / "tokens" / "products" / "tsulich.json"
 DICH = GOC / "apps" / "mobile" / "lib" / "theme" / "design_tokens.dart"
 
 # Màu app dùng tới. Giữ danh sách hẹp: token nào giao diện không dùng thì không
@@ -71,6 +76,15 @@ def so_px(gia_tri: str) -> str:
     return f"{float(gia_tri[:-2])}"
 
 
+def nap_token() -> dict:
+    """Đọc lớp nền rồi đè màu của lớp bản sắc lên."""
+    token = json.loads(NGUON.read_text(encoding="utf-8"))
+    ban_sac = json.loads(NGUON_BAN_SAC.read_text(encoding="utf-8"))
+    for che_do in ("light", "dark"):
+        token["color"][che_do].update(ban_sac["colors"][che_do])
+    return token
+
+
 def sinh(token: dict) -> str:
     """Dựng nội dung tệp Dart."""
     phien_ban = token["meta"]["version"]
@@ -84,6 +98,7 @@ def sinh(token: dict) -> str:
         "//",
         "// Nguồn: .standards/tokens/design-tokens.json"
         f" (tsumind-design-tokens v{phien_ban})",
+        "// Màu bản sắc đè lên: .standards/tokens/products/tsulich.json",
         "// Sinh lại: python3 scripts/build-flutter-tokens.py",
         "// Cổng chặn trôi: apps/mobile/test/theme/design_tokens_test.dart",
         "",
@@ -148,7 +163,7 @@ def main() -> int:
     )
     tham_so = bo_doc.parse_args()
 
-    token = json.loads(NGUON.read_text(encoding="utf-8"))
+    token = nap_token()
     noi_dung = sinh(token)
 
     if tham_so.kiem:
@@ -157,7 +172,7 @@ def main() -> int:
             return 1
         if DICH.read_text(encoding="utf-8") != noi_dung:
             print(
-                f"{DICH.relative_to(GOC)} đã trôi khỏi .standards/tokens/design-tokens.json"
+                f"{DICH.relative_to(GOC)} đã trôi khỏi .standards/tokens/"
                 " - chạy `python3 scripts/build-flutter-tokens.py`",
                 file=sys.stderr,
             )

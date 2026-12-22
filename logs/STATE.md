@@ -40,6 +40,9 @@
 > (không có gì để chuyển), và **8 phiếu liên dự án chưa từng tới người nhận** cần giao. Phiên TsuLich
 > trên máy LM không mở nhánh/PR mới nữa trừ khi chủ dự án nói rõ.
 
+> **22/12/2026, máy chính: đọc `logs/handover/20261222_BG-T7HDQ_ap-ban-sac-tsulich.md` trước tiên** -
+> `HD-0240` đã làm, hai PR xếp chồng, và hàng đợi hiện tại ở mục 4 của phiếu.
+
 > **Phiên sau đọc `logs/handover/20261218_BG-TW2QK_ban-giao-toan-phase-va-prompt-phien-sau.md`
 > trước** - phiếu bàn giao toàn phase, và mục 1 của nó là **prompt chuẩn chép nguyên** để mở phiên.
 > Rồi đọc `logs/handover/20261216_BG-TQ5WN_p8-p9-apk-tai-duoc-tren-dien-thoai.md`.
@@ -411,6 +414,23 @@
    check-runs trên commit đều `completed/success` - chờ thêm rồi chạy lại, `MUST NOT` ép bằng
    `--admin`.
 
+29. 🟠 **[OWNER] Dấu hiệu TsuLich giữ đỏ Tết `#B3261E` hay đổi theo đỏ thắm `#BF3160`?** Từ 22/12/2026
+   web, app và widget dùng đỏ thắm (`HD-0240`), nhưng logo, favicon, icon app, `og-image.png` và ảnh cửa
+   hàng vẫn đỏ Tết vì phiếu không nhắc tới. Đổi thì sửa hằng màu ở `scripts/sinh-tai-san-nhan-dien.py`,
+   `scripts/sinh-anh-cua-hang.py`, `apps/web/scripts/sinh-og-image.py` rồi chạy lại (cần Pillow).
+
+30. 🟠 **Ảnh chụp app ở `assets/store/android/` đã cũ** - còn viên điều hướng xanh, và biểu tượng tab đang
+   chọn gần như trắng (lỗi đã sửa ở PR #19). Chụp lại rồi chạy `scripts/build-web-images.py`. Máy chính
+   chưa chụp được: SDK không có gói `emulator`, và tài khoản không thuộc nhóm `kvm` nên không mở được
+   `/dev/kvm`. Cách khác: cắm điện thoại thật.
+
+31. 🟠 **`gh-ra-quet.sh` không chạy trên máy chính** - thoát 1 `Chưa đăng nhập`. Script gọi `gh auth status`
+   không kèm `--active`, nên hai tài khoản phụ hỏng token (HTTP 401) làm cả lệnh thoát 1 dù tài khoản
+   đang dùng vẫn tốt. 👤 đăng nhập lại hoặc đăng xuất hai tài khoản đó; phía bộ quy ước nên thêm
+   `--active` (chưa gửi phiếu). Rà tay 22/12/2026, chỉ đọc: Dependabot 0, secret 0, `npm audit` 0,
+   `main` xanh, 5 cảnh báo Scorecard mở từ 13/12. **Chưa** chạy `cargo audit`, gitleaks, tsuguard, nên
+   `logs/RA_QUET.md` chưa có dòng mới.
+
 ## Đang thực hiện
 
 | Task | Agent | Bắt đầu |
@@ -423,6 +443,15 @@
 > phiên (#7 tới #17), không nhánh phụ nào còn mở ngoài ba PR Dependabot có từ trước.
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 22/12/2026 - **Áp lớp bản sắc `tsulich` chính thức** (`HD-0240`), sau khi đồng bộ bộ quy ước 13.114.1
+  (PR #45). Xoá lớp tạm và ghi đè phông trong `global.css`; `.gitignore` còn một dòng wrapper.
+  **Phiếu dặn chạy lại `build-flutter-tokens.py` để app đổi màu, nhưng script chỉ đọc lớp nền** nên chạy
+  lại không đổi gì: app vẫn mang màu xanh chung của hệ từ P5. Nay script đè `products/tsulich.json` lên.
+  Thêm test giữ màu nhấn widget khớp lớp bản sắc, đã thấy nó đỏ khi cố tình để lệch. 108 test Flutter
+  đạt, web đạt mọi cổng, đã nhìn trang chủ ở cả hai nền. **Chưa** nhìn app trên thiết bị (👤 30).
+  Giữ `check-action-pins.sh` và `check-gradle-wrapper.sh` của repo cạnh cổng 5q: 5q trong CI không
+  chạy phần cần mạng, còn hai bản này hỏi GitHub xem SHA có thật và so checksum `gradle-wrapper.jar`.
 
 - 18/12/2026 - **P8 xong trên máy Android thật, và một lỗi giao diện chỉ máy thật mới lộ.** Máy:
   Samsung Galaxy M32 5G (SM-M325FV), Android 13 / SDK 33, `arm64-v8a` + `armeabi-v7a`, 1080x2400,

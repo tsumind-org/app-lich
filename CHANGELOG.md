@@ -54,7 +54,8 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 - **Dấu hiệu nhận diện TsuLich** "ô lịch khuyết trăng" và bộ tài sản bắt buộc của website
   (`favicon.ico` bảy lớp, `favicon-96x96.png`, `apple-touch-icon.png`, `og-image.png` mới), sinh từ
   một bản gốc bằng `scripts/sinh-tai-san-nhan-dien.py`.
-- **Màu bản sắc đỏ Tết** cho website, kèm biến thể nền tối tách khỏi màu báo lỗi.
+- **Màu bản sắc đỏ thắm** cho website, app Android và widget, kèm biến thể nền tối; tách khỏi màu báo
+  lỗi. Trước đó app còn mang màu xanh chung của hệ.
 - Hai cổng kiểm mới trong CI: `scripts/check-brand-assets.py` (đọc phần đầu tệp, bắt được cả
   `favicon.ico` là ảnh 256 đổi đuôi) và `check-logo-nen.py` của bộ quy ước.
 - `scripts/build-web-images.py`: sinh ảnh website từ ảnh chụp gốc (WebP kèm PNG dự phòng, một cỡ

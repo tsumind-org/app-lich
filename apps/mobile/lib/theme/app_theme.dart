@@ -2,7 +2,8 @@
 ///
 /// Giao diện đi theo hệ điều hành và app **không** có nút đổi giao diện riêng
 /// (`PRODUCT_POLICY.md` mục 1). Màu lấy từ `design_tokens.dart`, tệp sinh ra từ
-/// `.standards/tokens/design-tokens.json`.
+/// lớp nền `.standards/tokens/design-tokens.json` và lớp bản sắc
+/// `.standards/tokens/products/tsulich.json`.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -129,9 +130,9 @@ abstract final class AppTheme {
       // `onSecondaryContainer`, màu không tính theo viên này và tụt tương phản
       // (`DESIGN_SYSTEM.md` mục 1.1, cổng `check-giao-dien-app.py` luật A1).
       // Số đo của `test/theme/tuong_phan_dieu_huong_test.dart` trên đúng bộ
-      // token hiện tại: biểu tượng đang chọn trên viên 4,35 (Sáng) và 7,01
+      // token hiện tại: biểu tượng đang chọn trên viên 4,26 (Sáng) và 6,32
       // (Tối); biểu tượng thường trên nền thanh 9,90 và 9,12; nhãn đang chọn
-      // 5,30 và 8,83. Ngưỡng là 3,0 cho biểu tượng và 4,5 cho nhãn.
+      // 5,25 và 7,76. Ngưỡng là 3,0 cho biểu tượng và 4,5 cho nhãn.
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: bgSurface,
         indicatorColor: primary.withValues(alpha: 0.14),
