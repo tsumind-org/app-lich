@@ -20,7 +20,7 @@ Phiếu `HD-0240` nằm ở PR #44 của phiên khác, chưa vào `main`. Khi n�
 | Xoá lớp tạm và ghi đè phông trong `global.css` | xong, giữ `fonts.css` |
 | App đổi màu | xong, nhưng phải **sửa script** chứ không chỉ chạy lại: nó chưa từng đọc `products/` |
 | Màu widget | xong, có test chặn trôi |
-| Chụp lại ảnh app | **chưa** - `logs/STATE.md` 👤 30 |
+| Chụp lại ảnh app | xong 22/12/2026, nhánh `chore/chup-lai-anh-app` |
 | `.gitignore` một dòng wrapper | xong |
 | Cổng 5q | đạt; giữ hai script riêng của repo, lý do ở `logs/STATE.md` mục "Đã hoàn thành" |
 | `gh-ra-quet.sh` 0 vi phạm | đã chạy, còn **1 vi phạm** có lý do - `logs/STATE.md` 👤 31 |

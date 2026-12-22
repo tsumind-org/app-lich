@@ -425,7 +425,7 @@ trang chủ
   `media="(prefers-color-scheme: dark)"` - đúng truy vấn mà `public/giao-dien.js` dùng để đặt
   `data-theme`, nên ảnh và giao diện không thể lệch nhau.
 - Máy dựng **không có bộ mã hoá AVIF** (không `avifenc`, Pillow không có plugin), nên bộ đôi là
-  **WebP + PNG** chứ không phải AVIF + PNG. Tổng 10 ảnh: 237 KB WebP, 444 KB PNG dự phòng; ảnh nằm
+  **WebP + PNG** chứ không phải AVIF + PNG. Tổng 10 ảnh: 239 KB WebP, 454 KB PNG dự phòng; ảnh nằm
   ngoài khung hình đầu và nạp chậm nên không vào ngân sách JavaScript.
 - Khung điện thoại **vẽ bằng CSS** (`.phone`), không dùng ảnh khung máy của hãng nào.
 - `check-logo-nen.py` chạy với `--bo-qua 'apps/web/public/anh/*'`: thư mục đó là ảnh chụp màn hình,

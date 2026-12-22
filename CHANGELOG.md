@@ -21,6 +21,7 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Đổi
 
+- Ảnh app trên website và hồ sơ cửa hàng chụp lại theo màu nhấn đỏ thắm hiện tại.
 - Chính sách quyền riêng tư nói rõ **hai quyền** mà app xin và vì sao: hiện thông báo (cho phần
   nhắc việc) và chạy sau khi khởi động lại máy (để đặt lại lời nhắc). Cả hai đều không đọc dữ liệu
   của người dùng.
