@@ -40,8 +40,8 @@
 > (không có gì để chuyển), và **8 phiếu liên dự án chưa từng tới người nhận** cần giao. Phiên TsuLich
 > trên máy LM không mở nhánh/PR mới nữa trừ khi chủ dự án nói rõ.
 
-> **22/12/2026, máy chính: đọc `logs/handover/20261222_BG-T7HDQ_ap-ban-sac-tsulich.md` trước tiên** -
-> `HD-0240` đã làm, hai PR xếp chồng, và hàng đợi hiện tại ở mục 4 của phiếu.
+> **23/12/2026: đọc `logs/handover/20261223_BG-T9K4X_xong-anh-app-cong-cu-website-con-p9.md` trước tiên** -
+> việc đã xong, P9 đang chờ gì ở chủ dự án, và thứ tự làm tiếp.
 
 > **Phiên sau đọc `logs/handover/20261218_BG-TW2QK_ban-giao-toan-phase-va-prompt-phien-sau.md`
 > trước** - phiếu bàn giao toàn phase, và mục 1 của nó là **prompt chuẩn chép nguyên** để mở phiên.
@@ -301,6 +301,8 @@
    cổng không gợi ý được lệnh cho chúng.
 
 21. 🔴 **[OWNER] Khoá ký phát hành Android - chặn chính việc chủ dự án vừa giao (16/12/2026).**
+   **23/12/2026: cần thêm hai câu trả lời** - khoá updater Ed25519, và có cho dùng lại mã AGPL của `tsuscan` theo MIT
+   hay không. Lý do: phiếu `BG-T9K4X` mục 3.
    Chủ dự án giao: hoàn thiện app Android trên web để **tải/cài được trên điện thoại**. Mắt xích
    chặn cứng là khoá ký: `apps/mobile/android/app/build.gradle.kts:42-47` đang ký bản release bằng
    **khoá debug**, và chính chú thích ở đó ghi `KHÔNG phát hành bản ký bằng khoá này`. Khoá thật

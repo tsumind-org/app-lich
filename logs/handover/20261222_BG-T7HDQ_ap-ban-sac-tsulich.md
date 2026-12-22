@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-T7HDQ (mã tạm, máy chưa có `tsu-phieu`)
 - **Từ**: agent-tsulich, máy chính - **Đến**: phiên sau
 - **Thời điểm**: 22/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG - thay bằng `BG-T9K4X`
 
 ## 1. Hai PR
 
