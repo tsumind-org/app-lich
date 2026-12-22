@@ -5,15 +5,10 @@
 - **Thời điểm**: 22/12/2026
 - **Trạng thái**: MỞ
 
-## 1. Hai PR xếp chồng, gộp đúng thứ tự
+## 1. Hai PR
 
-| Thứ tự | Nhánh | Nội dung |
-| --- | --- | --- |
-| 1 | `chore/dong-bo-quy-uoc-13.114.1` (PR #45) | chỉ gói đồng bộ, 13.112.0 lên 13.114.1 |
-| 2 | `feat/hd-0240-ban-sac-tsulich` | `HD-0240`: màu, phông, `.gitignore`, tài liệu |
-
-Repo gộp kiểu squash, nên sau khi gộp PR 1 phải đưa nhánh 2 lên `main` mới:
-`git rebase --onto origin/main chore/dong-bo-quy-uoc-13.114.1 feat/hd-0240-ban-sac-tsulich`.
+- PR #45, đồng bộ bộ quy ước 13.114.1: **đã gộp** 22/12/2026.
+- PR #46, nhánh `feat/hd-0240-ban-sac-tsulich`: `HD-0240`, đích là `main`.
 
 ## 2. Kết quả từng việc của HD-0240
 
@@ -32,7 +27,7 @@ Phiếu `HD-0240` nằm ở PR #44 của phiên khác, chưa vào `main`. Khi n�
 
 ## 3. Chờ chủ dự án
 
-Màu dấu hiệu (👤 29), khoá ký phát hành (👤 21).
+Khoá ký phát hành (👤 21). Màu dấu hiệu đã chốt: giữ đỏ Tết (👤 29).
 
 ## 4. Hàng đợi
 

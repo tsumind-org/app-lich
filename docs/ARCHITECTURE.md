@@ -402,9 +402,8 @@ chọn ngày 12/12 bị thay vì cách màu nút Xoá của hệ chỉ 1-5° s�
 Trước 22/12/2026 script Flutter **chỉ đọc lớp nền**, nên app mang màu xanh chung của hệ dù website đã có
 bản sắc riêng.
 
-Dấu hiệu, icon app, `og-image.png` và ảnh cửa hàng vẫn dùng M1: phiếu không nhắc tới, và đổi dấu hiệu là
-quyết định của chủ dự án (`logs/STATE.md` 👤 điểm 29). Đổi thì sửa hằng màu trong ba script sinh ảnh rồi
-chạy lại, `MUST NOT` sửa tay từng tệp.
+**Dấu hiệu giữ đỏ Tết `#B3261E`** (chủ dự án chốt 22/12/2026): logo, favicon, icon app, `og-image.png` và
+ảnh cửa hàng có chủ đích khác màu nút. `MUST NOT` "sửa cho khớp" theo `products/tsulich.json`.
 
 ### 10.5. Ảnh chụp app: một bản gốc, một script, dùng lại cho cửa hàng
 

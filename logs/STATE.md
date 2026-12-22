@@ -414,10 +414,8 @@
    check-runs trên commit đều `completed/success` - chờ thêm rồi chạy lại, `MUST NOT` ép bằng
    `--admin`.
 
-29. 🟠 **[OWNER] Dấu hiệu TsuLich giữ đỏ Tết `#B3261E` hay đổi theo đỏ thắm `#BF3160`?** Từ 22/12/2026
-   web, app và widget dùng đỏ thắm (`HD-0240`), nhưng logo, favicon, icon app, `og-image.png` và ảnh cửa
-   hàng vẫn đỏ Tết vì phiếu không nhắc tới. Đổi thì sửa hằng màu ở `scripts/sinh-tai-san-nhan-dien.py`,
-   `scripts/sinh-anh-cua-hang.py`, `apps/web/scripts/sinh-og-image.py` rồi chạy lại (cần Pillow).
+29. ✅ **Dấu hiệu TsuLich giữ đỏ Tết `#B3261E`** - chủ dự án chốt 22/12/2026, dù web, app và widget dùng đỏ
+   thắm `#BF3160`. Áp cho logo, favicon, icon app. `MUST NOT` đổi theo lớp bản sắc.
 
 30. 🟠 **Ảnh chụp app ở `assets/store/android/` đã cũ** - còn viên điều hướng xanh, và biểu tượng tab đang
    chọn gần như trắng (lỗi đã sửa ở PR #19). Chụp lại rồi chạy `scripts/build-web-images.py`. Máy chính
