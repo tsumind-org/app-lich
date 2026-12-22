@@ -1,6 +1,6 @@
 # Ghim bộ công cụ để máy phát triển và CI dựng ra cùng một kết quả.
 [toolchain]
-channel = "1.97.1"
+channel = "1.100.1"
 components = ["rustfmt", "clippy"]
 # Chỉ ghim đích mà CI và website dùng. Đích Android do bộ dựng của Flutter tự
 # thêm ở P5, ghim sẵn ở đây làm mọi lượt CI tải thừa bốn bộ thư viện chuẩn.

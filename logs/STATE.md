@@ -439,6 +439,11 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 23/12/2026 - **Nâng công cụ theo ADR-0041** (`HD-0241`): Rust 1.97.1 lên 1.100.1, CI dùng Flutter 3.50.3,
+  kèm `flutter-action` 2.24.0 và `codeql-action` 4.39.7 (thay PR #39, #40). Lõi: 134 test đạt ở cả debug và
+  release, gồm bộ đối chiếu 1900-2100; `check-toolchain.py` không còn LƯU Ý. APK release: arm64 21,6 MB,
+  armeabi-v7a 19,2 MB, x86_64 23,0 MB, bằng bản đo 18/12. Chưa chạy lại APK này trên máy ARM thật.
+
 - 22/12/2026 - **Chụp lại 10 ảnh app theo màu đỏ thắm** (👤 30), sinh lại 20 ảnh website và ảnh nổi bật Google
   Play. Bản release x86_64 trên giả lập Android 16, đồng hồ máy ảo đặt 10:00 12/12/2026 vì `alt` trên trang chủ
   tả đúng ngày đó. Đã nhìn đủ 10 ảnh; đây cũng là lần đầu nhìn app mang lớp bản sắc `tsulich`.
