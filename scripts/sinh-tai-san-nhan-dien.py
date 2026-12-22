@@ -68,7 +68,7 @@ HINH_HOC = {
 }
 
 KHUNG = 64.0
-MAU_CHINH = "#B3261E"  # đỏ Tết - lớp bản sắc tsulich
+MAU_CHINH = "#B3261E"  # đỏ Tết - màu riêng của dấu hiệu, không theo products/tsulich.json
 MAU_NEN_IOS = "#FFFFFF"  # apple-touch-icon `MUST` có nền đặc (mục 12.1)
 
 # Cỡ trong tệp .ico: `MUST` là tệp nhiều lớp, không phải một ảnh 256 đổi đuôi.

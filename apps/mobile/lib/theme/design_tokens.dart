@@ -1,6 +1,7 @@
 // TỆP SINH TỰ ĐỘNG - KHÔNG SỬA TAY.
 //
 // Nguồn: .standards/tokens/design-tokens.json (tsumind-design-tokens v4.1.0)
+// Màu bản sắc đè lên: .standards/tokens/products/tsulich.json
 // Sinh lại: python3 scripts/build-flutter-tokens.py
 // Cổng chặn trôi: apps/mobile/test/theme/design_tokens_test.dart
 
@@ -33,19 +34,19 @@ abstract final class LightColors {
   /// Token `text-muted` của giao diện Sáng.
   static const Color textMuted = Color(0xFF475569);
   /// Token `text-link` của giao diện Sáng.
-  static const Color textLink = Color(0xFF0757A3);
+  static const Color textLink = Color(0xFFAA194F);
   /// Token `primary` của giao diện Sáng.
-  static const Color primary = Color(0xFF0868C4);
+  static const Color primary = Color(0xFFBF3160);
   /// Token `primary-hover` của giao diện Sáng.
-  static const Color primaryHover = Color(0xFF0757A3);
+  static const Color primaryHover = Color(0xFFAA194F);
   /// Token `on-primary` của giao diện Sáng.
   static const Color onPrimary = Color(0xFFFFFFFF);
   /// Token `focus-ring` của giao diện Sáng.
-  static const Color focusRing = Color(0xFF0868C4);
+  static const Color focusRing = Color(0xFFBF3160);
   /// Token `accent` của giao diện Sáng.
-  static const Color accent = Color(0xFF0D6E89);
+  static const Color accent = Color(0xFF990143);
   /// Token `highlight` của giao diện Sáng.
-  static const Color highlight = Color(0xFF0D6E89);
+  static const Color highlight = Color(0xFF990143);
   /// Token `success` của giao diện Sáng.
   static const Color success = Color(0xFF15803D);
   /// Token `warning` của giao diện Sáng.
@@ -79,19 +80,19 @@ abstract final class DarkColors {
   /// Token `text-muted` của giao diện Tối.
   static const Color textMuted = Color(0xFF8F8F8F);
   /// Token `text-link` của giao diện Tối.
-  static const Color textLink = Color(0xFF7DD3FC);
+  static const Color textLink = Color(0xFFFF9AB0);
   /// Token `primary` của giao diện Tối.
-  static const Color primary = Color(0xFF38BDF8);
+  static const Color primary = Color(0xFFFF7C9D);
   /// Token `primary-hover` của giao diện Tối.
-  static const Color primaryHover = Color(0xFF7DD3FC);
+  static const Color primaryHover = Color(0xFFFE9FB4);
   /// Token `on-primary` của giao diện Tối.
   static const Color onPrimary = Color(0xFF0A0A0A);
   /// Token `focus-ring` của giao diện Tối.
-  static const Color focusRing = Color(0xFF38BDF8);
+  static const Color focusRing = Color(0xFFFF7C9D);
   /// Token `accent` của giao diện Tối.
-  static const Color accent = Color(0xFF3B9EFF);
+  static const Color accent = Color(0xFFFFB9C7);
   /// Token `highlight` của giao diện Tối.
-  static const Color highlight = Color(0xFF3B9EFF);
+  static const Color highlight = Color(0xFFFFB9C7);
   /// Token `success` của giao diện Tối.
   static const Color success = Color(0xFF4ADE80);
   /// Token `warning` của giao diện Tối.

@@ -386,24 +386,24 @@ LCP và CLS chưa đo bằng Lighthouse trên máy thật (chưa có bản tri�
   `Be Vietnam Pro` của bộ quy ước: mục 10.7.
 - Ảnh: `img-src 'self' data:` - mọi ảnh trên trang là tệp của chính trang, không ảnh nhúng từ đâu.
 
-### 10.4. Lớp bản sắc màu: lớp tạm trong repo, nguồn chân lý ở bộ quy ước
+### 10.4. Lớp bản sắc màu: một nguồn ở bộ quy ước
 
-Chủ dự án chọn **đỏ Tết `#B3261E`** (mẫu M1) ngày 12/12/2026 qua tệp HTML mẫu
-(`AGENT_PROTOCOL.md` mục 6.5 điểm 4a).
+Nguồn duy nhất là `.standards/tokens/products/tsulich.json` (phiếu `HD-0240`, từ 13.114.0). Chủ dự án
+chọn **đỏ thắm** ngày 19/12/2026: nút chính Sáng `#BF3160`, Tối `#FF7C9D`. Mẫu M1 đỏ Tết `#B3261E`
+chọn ngày 12/12 bị thay vì cách màu nút Xoá của hệ chỉ 1-5° sắc độ, trong khi cổng đòi từ 15°.
 
-`DESIGN_SYSTEM.md` mục 1.2 đặt lớp bản sắc ở `tokens/products/<id>.json` của **repo bộ quy ước**, mà
-repo con `MUST NOT` sửa `.standards/`. Nên website đang chạy một **lớp tạm viết tay** trong
-`apps/web/src/styles/global.css`, viết đúng khuôn mà `build-tokens.mjs` sinh ra
-(`:root[data-product="tsulich"]` và biến thể `[data-theme="dark"]`).
-
-| Việc | Ai làm | Khi nào |
+| Nơi dùng | Lấy màu bằng cách nào | Cổng chặn trôi |
 | --- | --- | --- |
-| Thêm `tokens/products/tsulich.json` kèm bảng màu đã đo | phiên bộ quy ước, phiếu `HD-TZ3MC` | đã gửi 12/12/2026 |
-| Xoá khối lớp tạm trong `global.css` | phiên sản phẩm | ngay khi `.standards/tokens/products.css` có `data-product="tsulich"` |
-| Chạy lại `scripts/build-flutter-tokens.py` để app đổi màu theo | phiên P7 | sau khi lớp chính thức về |
+| Website | `build/tokens/products.css` chép từ `.standards/` lúc dựng; `global.css` không ghi đè | dựng lại là đúng |
+| App | `scripts/build-flutter-tokens.py` đè `products/tsulich.json` lên `design-tokens.json` | `--kiem` trong CI và `design_tokens_test.dart` |
+| Widget | `widget_nhan` khai tay ở `values/` và `values-night/colors.xml` | `design_tokens_test.dart` |
+| `theme-color` trong `Base.astro` | khai tay, bằng `primary` bản Sáng | không có |
 
-Đỏ của bản sắc `MUST` tách khỏi đỏ báo lỗi: lớp nền tối của hệ có `--danger: #F87171`, nên `primary`
-nền tối chọn `#FF8A7E` - lệch đủ để không ai đọc nút chính thành cảnh báo.
+Trước 22/12/2026 script Flutter **chỉ đọc lớp nền**, nên app mang màu xanh chung của hệ dù website đã có
+bản sắc riêng.
+
+**Dấu hiệu giữ đỏ Tết `#B3261E`** (chủ dự án chốt 22/12/2026): logo, favicon, icon app, `og-image.png` và
+ảnh cửa hàng có chủ đích khác màu nút. `MUST NOT` "sửa cho khớp" theo `products/tsulich.json`.
 
 ### 10.5. Ảnh chụp app: một bản gốc, một script, dùng lại cho cửa hàng
 
@@ -471,22 +471,11 @@ lần ở cỡ 256, quét từng điểm ảnh có `alpha >= 32` để tìm đi�
 kính nội dung đúng bằng 33/108 cạnh - vòng tròn mà mặt nạ của mọi launcher đều chừa lại. Ngưỡng 32
 trùng ngưỡng mà cổng `check-logo-nen.py` dùng, nên hai bên không thể hiểu khác nhau về "có nội dung".
 
-### 10.7. Phông thân bài: token ghi `Inter`, cả hệ chạy `Be Vietnam Pro`
+### 10.7. Phông thân bài: Be Vietnam Pro
 
-| Nơi | Phông |
-| --- | --- |
-| `.standards/tokens/tokens.css` v4.1.0 | `Inter` |
-| `DESIGN_SYSTEM.md` mục 4 dòng đầu | `Inter` |
-| Website chính `tsumind.com` (`packages/ui/src/tokens.css`) | **`Be Vietnam Pro`** |
-| Tệp phông hệ sinh thái tự lưu trữ | **chỉ có** Be Vietnam Pro và JetBrains Mono, không tệp Inter nào |
-
-TsuLich theo **bản đang chạy thật** của hệ: ghi đè `--font-family` sang Be Vietnam Pro trong
-`global.css`, kèm chú thích nêu mâu thuẫn. Lý do: làm đúng chữ trong token thì phải nạp một họ phông
-mà không nơi nào trong hệ tự lưu trữ, tức quay lại Google Fonts - thứ mà CSP của production chặn.
-Be Vietnam Pro cũng là phông **thiết kế gốc cho tiếng Việt**: tổ hợp hai dấu (Ầ Ặ Ữ Ể) đúng vị trí.
-
-Phiếu `XD-TZ9FD` đã gửi bộ quy ước để chốt một nguồn; phiếu đó cũng báo website chính **thiếu bản
-sao giấy phép OFL** cạnh tệp phông, dù `README.md` của thư mục đó nói là có.
+Từ 13.114.0 token chung `--font-family` là `Be Vietnam Pro` (chủ dự án chốt 19/12/2026, trả lời phiếu
+`XD-TZ9FD`), nên `global.css` không còn ghi đè. `fonts.css` vẫn giữ `@font-face` tự lưu trữ vì token chỉ
+đặt tên họ phông. Đây là phông **thiết kế gốc cho tiếng Việt**: tổ hợp hai dấu (Ầ Ặ Ữ Ể) đúng vị trí.
 
 Giấy phép của bản TsuLich: `apps/web/public/fonts/OFL-BeVietnamPro.txt` - nguyên văn OFL 1.1 kèm
 chuỗi băm SHA-256 từng tệp và một ghi chú trung thực rằng dòng bản quyền của thượng nguồn chưa trích

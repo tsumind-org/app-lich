@@ -1,8 +1,10 @@
 /// Cổng chặn `lib/theme/design_tokens.dart` trôi khỏi bộ token của hệ.
 ///
 /// Tệp đó là mã sinh ra nhưng **được commit** (Flutter cần mã Dart có sẵn để
-/// phân tích), nên nó có thể trôi. Test này đọc lại chính
-/// `.standards/tokens/design-tokens.json` và so từng giá trị.
+/// phân tích), nên nó có thể trôi. Test này đọc lại chính lớp nền
+/// `.standards/tokens/design-tokens.json` và lớp bản sắc
+/// `.standards/tokens/products/tsulich.json` rồi so từng giá trị. Màu widget
+/// (`res/values*/colors.xml`) khai tay nên cũng kiểm ở đây.
 library;
 
 import 'dart:convert';
@@ -13,12 +15,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tsulich/theme/app_theme.dart';
 import 'package:tsulich/theme/design_tokens.dart';
 
-/// Đọc tệp token của hệ. Đường dẫn tính từ `apps/mobile/`.
+/// Đọc một tệp token của hệ. Đường dẫn tính từ `apps/mobile/`.
 ///
 /// `expect` chỉ dùng được trong thân một `test`, nên chỗ này ném lỗi thường để
 /// thông báo vẫn rõ ràng khi chưa đồng bộ bộ quy ước.
-Map<String, dynamic> docToken() {
-  final File tep = File('../../.standards/tokens/design-tokens.json');
+Map<String, dynamic> docToken(String ten) {
+  final File tep = File('../../.standards/tokens/$ten');
   if (!tep.existsSync()) {
     throw StateError(
       'Không thấy ${tep.path} - chạy ./scripts/sync-standards.sh',
@@ -32,10 +34,19 @@ Color mauTuHex(String hex) =>
     Color(int.parse('FF${hex.substring(1)}', radix: 16));
 
 void main() {
-  final Map<String, dynamic> token = docToken();
+  final Map<String, dynamic> token = docToken('design-tokens.json');
+  final Map<String, dynamic> banSac =
+      docToken('products/tsulich.json')['colors'] as Map<String, dynamic>;
   final Map<String, dynamic> mau = token['color'] as Map<String, dynamic>;
-  final Map<String, dynamic> sang = mau['light'] as Map<String, dynamic>;
-  final Map<String, dynamic> toi = mau['dark'] as Map<String, dynamic>;
+  // Lớp bản sắc đè lên lớp nền, như `products.css` đứng sau `tokens.css`.
+  final Map<String, dynamic> sang = <String, dynamic>{
+    ...mau['light'] as Map<String, dynamic>,
+    ...banSac['light'] as Map<String, dynamic>,
+  };
+  final Map<String, dynamic> toi = <String, dynamic>{
+    ...mau['dark'] as Map<String, dynamic>,
+    ...banSac['dark'] as Map<String, dynamic>,
+  };
 
   test('phiên bản token khớp tệp nguồn', () {
     final Map<String, dynamic> meta = token['meta'] as Map<String, dynamic>;
@@ -64,6 +75,25 @@ void main() {
     expect(DarkColors.onPrimary, mauTuHex(toi['on-primary'] as String));
     expect(DarkColors.danger, mauTuHex(toi['danger'] as String));
     expect(DarkColors.border, mauTuHex(toi['border'] as String));
+  });
+
+  test('màu nhấn của widget khớp lớp bản sắc', () {
+    const Map<String, String> tep = <String, String>{
+      'light': 'values',
+      'dark': 'values-night',
+    };
+    for (final MapEntry<String, String> e in tep.entries) {
+      final String xml = File(
+        'android/app/src/main/res/${e.value}/colors.xml',
+      ).readAsStringSync();
+      final String mauNhan =
+          (banSac[e.key] as Map<String, dynamic>)['primary'] as String;
+      expect(
+        xml,
+        contains('<color name="widget_nhan">$mauNhan</color>'),
+        reason: '${e.value}/colors.xml MUST theo products/tsulich.json',
+      );
+    }
   });
 
   test('bán kính và khoảng cách khớp tệp nguồn', () {

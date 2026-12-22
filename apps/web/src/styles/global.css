@@ -6,73 +6,12 @@
 @import '../../build/tokens/tokens.css';
 @import '../../build/tokens/products.css';
 
-/* Phông thân bài: lớp token v4.1.0 của bộ quy ước ghi `Inter`, nhưng hệ sinh
-   thái KHÔNG tự lưu trữ Inter ở đâu cả - website chính `tsumind.com` tự host
-   Be Vietnam Pro và `packages/ui/src/tokens.css` của nó cũng đã ghi đè
-   `--font-family` sang Be Vietnam Pro. Theo bản đang chạy thật thì cả hệ dùng
-   một phông; theo chữ trong token thì trang này nạp một họ phông không ai có.
-   Đã gửi phiếu `XD-TZ9FD` cho bộ quy ước để chốt lại một nguồn.
-   Be Vietnam Pro cũng là phông thiết kế GỐC cho tiếng Việt: tổ hợp hai dấu
-   (Ầ Ặ Ữ Ể) đặt đúng vị trí, điều `DESIGN_SYSTEM.md` mục 4 đòi thử trước. */
-:root {
-  --font-family: 'Be Vietnam Pro', 'Be Vietnam Pro Fallback', 'SF Pro Text', 'Segoe UI', 'Roboto',
-    system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-family);
-}
-
-/* ============================================================
-   Bản sắc TsuLich
-   Bố cục chữ ký: `trinh-dien` - sản phẩm tự là hình minh hoạ, lịch thật nằm
-   ngay đầu trang. Hoạ tiết: `vong-dong-tam` - các vòng tròn đồng tâm nhắc chu
-   kỳ tuần trăng. Cặp bố cục + hoạ tiết này chưa sản phẩm nào trong hệ dùng
-   (`PRODUCT_POLICY.md` mục 5.1 điểm 3).
-
-   LỚP BẢN SẮC TẠM - đỏ Tết #B3261E, chủ dự án chốt mẫu M1 ngày 12/12/2026.
-   Nguồn chân lý của lớp này `MUST` là `tokens/products/tsulich.json` ở repo bộ
-   quy ước; repo con `MUST NOT` tự sửa `.standards/`. Phiếu `HD-TZ3MC` đã đặt ở
-   repo bộ quy ước để thêm tệp đó. Khối dưới đây viết đúng khuôn mà
-   `build-tokens.mjs` sinh ra (`:root[data-product="tsulich"]`), nên khi lớp
-   chính thức về tới `.standards/tokens/products.css` thì **xoá nguyên khối
-   này** là xong, không chỗ nào khác phải sửa.
-   Chi tiết: `docs/ARCHITECTURE.md` mục 10.4.
-   ============================================================ */
-
-:root[data-product='tsulich'] {
-  --text-link: #9A2019;
-  --primary: #B3261E;
-  --primary-hover: #8F1D18;
-  --primary-active: #731712;
-  --on-primary: #FFFFFF;
-  --focus-ring: #B3261E;
-  --accent: #8F1D18;
-  --glow: rgba(179, 38, 30, 0.1);
-  --icon-info: #9A2019;
-  --icon-nav: #8F1D18;
-  --primary-from: #B3261E;
-  --primary-to: #731712;
-  --primary-shadow: rgba(179, 38, 30, 0.26);
-  --highlight: #8F1D18;
-}
-
-/* Nền tối: đỏ phải sáng lên mới đủ tương phản, và `MUST` tách khỏi màu báo lỗi
-   (`--danger` của lớp nền tối là #F87171) để người dùng không đọc nhầm nút
-   chính thành cảnh báo. */
-:root[data-product='tsulich'][data-theme='dark'] {
-  --text-link: #FFA59B;
-  --primary: #FF8A7E;
-  --primary-hover: #FFB0A6;
-  --primary-active: #FFC7C0;
-  --on-primary: #2B0A07;
-  --focus-ring: #FF8A7E;
-  --accent: #FFA59B;
-  --glow: rgba(255, 138, 126, 0.12);
-  --icon-info: #FFA59B;
-  --icon-nav: #FFA59B;
-  --primary-from: #FF8A7E;
-  --primary-to: #C74A3E;
-  --primary-shadow: rgba(255, 138, 126, 0.26);
-  --highlight: #FFA59B;
-}
+/* Bản sắc TsuLich: màu, bo góc và phông tiêu đề đến từ khối
+   `:root[data-product="tsulich"]` của `products.css`, sinh từ
+   `.standards/tokens/products/tsulich.json`. `MUST NOT` ghi đè màu ở đây: đổi
+   bản sắc là gửi phiếu cho bộ quy ước (`docs/ARCHITECTURE.md` mục 10.4).
+   Bố cục chữ ký `trinh-dien` - lịch thật nằm ngay đầu trang; hoạ tiết
+   `vong-dong-tam` - các vòng tròn đồng tâm nhắc chu kỳ tuần trăng. */
 
 :root {
   --gutter: clamp(1rem, 4vw, 2.5rem);

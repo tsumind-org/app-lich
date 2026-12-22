@@ -81,3 +81,12 @@ Không có máy chủ ⇒ không có DoS phía dịch vụ.
 3. **Dải năm hữu hạn, khai rõ** - không có đầu vào vô hạn cho thuật toán thiên văn.
 4. **Định dạng tệp mang số phiên bản + tên thuật toán** - đổi thuật toán mật mã về sau không làm vỡ
    dữ liệu cũ, và theo dõi được mật mã hậu lượng tử (ML-KEM/ML-DSA) khi thư viện Rust ổn định.
+
+## 8. Cảnh báo quét mã đang mở, có lý do
+
+Rà sâu 22/12/2026 báo hai cảnh báo Scorecard mức cao mở quá 7 ngày. Cả hai không sửa bằng mã được:
+
+| Cảnh báo | Vì sao còn mở | Khi nào hết |
+| --- | --- | --- |
+| `MaintainedID` | Scorecard chấm 0 cho repo dưới 90 ngày tuổi; repo tạo 13/12/2026 | sau 13/03/2027 |
+| `BinaryArtifactsID` | `gradle-wrapper.jar` nằm trong repo có chủ đích: CI chạy thẳng `./gradlew`. `scripts/check-gradle-wrapper.sh` trong CI so checksum với bản Gradle công bố | còn mở chừng nào còn commit wrapper |
