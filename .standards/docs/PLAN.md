@@ -1112,3 +1112,33 @@ Nghiệm thu: PR thử tiếng Việt, tác giả đúng ADR-0032, không `Co-Au
 - [x] (dừng) 2-3 repo, đo hạn mức 2 tuần, quyết mở rộng + tối ưu laptop
 
 Nghiệm thu: >= 5 PR cloud gộp, CI xanh, có số đo.
+
+## Phase UB1 - Điều phối nhiều máy qua bảng chung (KN-0067 ứng viên 1, nguồn `xanuicam/ubnd` `agents.sh dp`)
+
+- [ ] Thiết kế: bảng chung trên GitHub (tệp trong repo hoặc issue ghim), lệnh `bat-dau` (fetch, kéo `main`, in pha đang nhận) và `nhan <pha> --lan`
+      (từ chối vùng tệp máy khác đang giữ); quan hệ với `logs/LOCKS.md` (một máy) và phiếu PC/LM - ADR mới nếu đổi giao thức
+- [ ] Viết lại theo khuôn bộ quy ước (không chép định danh UBND, ghi nguồn), test tự động, thử trên `app-lich` (máy chính + LM) trước
+
+Nghiệm thu: hai máy nhận cùng vùng tệp ⇒ máy sau bị từ chối có lý do; giao thức 4.x ghi cách dùng.
+
+## Phase UB2 - Bảng "Lưu ý đang hiệu lực" ngắn đầu phiên (KN-0067 ứng viên 3, nguồn `brief`)
+
+- [ ] Khuôn bảng tối đa 6 dòng x 300 ký tự ở đầu `logs/STATE.md` (hoặc tệp riêng) + lệnh in/kiểm độ dài; tìm kiếm quét cả phần lưu trữ
+- [ ] Hook SessionStart chỉ nạp bảng thay cả STATE; thử trên bộ quy ước (STATE hiện rất dài) rồi 1 repo sản phẩm
+
+Nghiệm thu: số token đầu phiên đo trước/sau giảm, không mất lưu ý đang hiệu lực.
+
+## Phase UB3 - SBOM + quét OSV toàn cây phụ thuộc (KN-0067 ứng viên 4, nguồn `sbom-osv.mjs`)
+
+- [ ] Script sinh SBOM (CycloneDX) cho npm/Cargo/pub rồi quét OSV (binary ghim sha256, không action cần license); cổng mới LƯU Ý trước, chặn sau
+- [ ] Thử trên `tsuscan` (Flutter + Rust + Node) trước; mức tối thiểu bảo mật ADR-0041
+
+Nghiệm thu: lỗ hổng biết trước trong cây thử được báo; CI thêm < 1 phút.
+
+## Phase UB4 - Kiểm deploy theo hành vi, không theo mã trạng thái (KN-0067 ứng viên 7, nguồn `verify-pages-deploy.mjs`)
+
+- [ ] Script đối chiếu dấu phiên bản (meta/tệp `version.json`) của bản vừa deploy với commit; bài học "200/uptime không chứng minh phiên bản" vào
+      `TESTING_QUALITY.md`
+- [ ] Thử trên website chính `tsumind.com` rồi các website sản phẩm
+
+Nghiệm thu: deploy cũ còn phục vụ ⇒ script đỏ; deploy mới ⇒ xanh.
