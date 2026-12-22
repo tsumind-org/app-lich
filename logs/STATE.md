@@ -424,12 +424,11 @@
    chưa chụp được: SDK không có gói `emulator`, và tài khoản không thuộc nhóm `kvm` nên không mở được
    `/dev/kvm`. Cách khác: cắm điện thoại thật.
 
-31. 🟠 **`gh-ra-quet.sh` không chạy trên máy chính** - thoát 1 `Chưa đăng nhập`. Script gọi `gh auth status`
-   không kèm `--active`, nên hai tài khoản phụ hỏng token (HTTP 401) làm cả lệnh thoát 1 dù tài khoản
-   đang dùng vẫn tốt. 👤 đăng nhập lại hoặc đăng xuất hai tài khoản đó; phía bộ quy ước nên thêm
-   `--active` (chưa gửi phiếu). Rà tay 22/12/2026, chỉ đọc: Dependabot 0, secret 0, `npm audit` 0,
-   `main` xanh, 5 cảnh báo Scorecard mở từ 13/12. **Chưa** chạy `cargo audit`, gitleaks, tsuguard, nên
-   `logs/RA_QUET.md` chưa có dòng mới.
+31. 🟡 **Rà sâu 22:51 22/12/2026: 1 vi phạm**, là hai cảnh báo Scorecard quá hạn, không sửa bằng mã được;
+   lý do ở `docs/THREAT_MODEL.md` mục 8. Hook sẽ còn nhắc vì script không đọc tệp đó. Dependabot, secret,
+   `npm audit`, gitleaks: 0. **Chưa quét** `cargo audit` (máy thiếu `cargo-audit`) và tsuguard (chưa phát
+   hành). Bẫy: script gọi `gh auth status` không kèm `--active`, nên một tài khoản `gh` phụ hỏng token là
+   nó báo `Chưa đăng nhập`; chủ dự án đã đăng nhập lại. Chưa gửi phiếu cho bộ quy ước.
 
 ## Đang thực hiện
 

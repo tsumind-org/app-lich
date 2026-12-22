@@ -28,11 +28,11 @@ Phiếu `HD-0240` nằm ở PR #44 của phiên khác, chưa vào `main`. Khi n�
 | Chụp lại ảnh app | **chưa** - `logs/STATE.md` 👤 30 |
 | `.gitignore` một dòng wrapper | xong |
 | Cổng 5q | đạt; giữ hai script riêng của repo, lý do ở `logs/STATE.md` mục "Đã hoàn thành" |
-| `gh-ra-quet.sh` 0 vi phạm | **chưa chạy được** - `logs/STATE.md` 👤 31 |
+| `gh-ra-quet.sh` 0 vi phạm | đã chạy, còn **1 vi phạm** có lý do - `logs/STATE.md` 👤 31 |
 
 ## 3. Chờ chủ dự án
 
-Màu dấu hiệu (👤 29), hai tài khoản `gh` hỏng token (👤 31), khoá ký phát hành (👤 21).
+Màu dấu hiệu (👤 29), khoá ký phát hành (👤 21).
 
 ## 4. Hàng đợi
 
