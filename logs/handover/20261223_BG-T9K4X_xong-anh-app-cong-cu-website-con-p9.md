@@ -11,7 +11,7 @@
 | --- | --- |
 | #47 | Chụp lại 10 ảnh app theo màu đỏ thắm, sinh lại ảnh website và ảnh nổi bật Google Play |
 | #48 | `HD-0241`: Rust 1.100.1, Flutter 3.50.3, hai action mới (thay #39, #40) |
-| #49 | Astro 7.5.2, material_ui 1.14.0 (thay #41, #43); bỏ liên kết GitHub trên website; địa chỉ ảnh kèm mã băm |
+| #49 | Astro 7.5.2, material_ui 1.14.0 (thay #41, #43); bỏ liên kết GitHub trên website, báo lỗ hổng về `security@tsumind.com`; địa chỉ ảnh kèm mã băm |
 
 - Đóng #42: `@astrojs/check` 0.9.12 chưa nhận TypeScript 7.
 - Năm phiếu `WEB` của `BG-TR6MC` mục 3 đều **đã có** trên `main` của `tsumind-org/tsumind`. Không cần giao lại.
