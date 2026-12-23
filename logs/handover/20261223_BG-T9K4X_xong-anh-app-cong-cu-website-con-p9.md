@@ -24,6 +24,10 @@
 - **Trang `/nhat-ky` dựng từ `CHANGELOG.md`**: viết địa chỉ GitHub vào đó là nó lên website, và cổng 5n không thấy.
 - Giả lập trên máy chính: `logs/STATE.md`, mục "Đã hoàn thành" 22/12.
 
+- Còn nợ, không chặn: `apps/web/public/fonts/OFL-BeVietnamPro.txt` thiếu dòng bản quyền chính thức của phông (tệp tự ghi rõ).
+- 👤 Xác nhận hộp thư `lienhe@tsumind.com` có nhận thư: website và hồ sơ cửa hàng đều dùng, nhưng `tsumind.com` chỉ công bố
+  `contact@` và `security@`.
+
 ## 3. P9 - chờ chủ dự án
 
 Cổng phiên bản phải ghim hai khoá công khai lúc dựng, cả hai chưa có và agent không được tạo (ADR-0031):
