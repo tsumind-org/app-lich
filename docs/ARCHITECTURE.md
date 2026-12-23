@@ -894,7 +894,8 @@ Lỗi ở bất kỳ bước nào ⇒ xoá gói, về modal, bản đang dùng c
 ### 12.6. Giấy phép
 
 Phần cài đặt và mở lại dựa trên mã của Lotus Share, TsuScan và TsuTmyLink - cùng một chủ bản quyền là
-TsuMIND, nên phần dùng lại ở đây được cấp theo **AGPL-3.0-only** như toàn bộ repo (ADR-0046 của bộ quy ước). Phụ thuộc mới của lõi chỉ
+TsuMIND, nên phần dùng lại ở đây được cấp theo **AGPL-3.0-only** như toàn bộ repo (ADR-0046 của bộ quy ước). Lotus Share là
+bản fork, nhưng các tệp dùng lại đều do TsuMIND viết mới, đã đối chiếu lịch sử git ngày 23/12/2026. Phụ thuộc mới của lõi chỉ
 gồm giấy phép đã có trong danh sách cho phép của `deny.toml`.
 
 ### 12.7. Nghiệm thu trên thiết bị (23/12/2026)
