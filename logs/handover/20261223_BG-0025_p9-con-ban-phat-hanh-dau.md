@@ -17,19 +17,19 @@ Thiết kế, kết quả thử và quy tắc phát hành: `docs/ARCHITECTURE.md
 
 ## 2. Đang chờ
 
-1. 👤 **Sao lưu hai khoá ký** (`logs/STATE.md` điểm 32). Phải xong trước Release đầu: mất khoá APK là không cập nhật
-   được cho máy đã cài.
+1. ✅ Sao lưu hai khoá ký: xong 23/12/2026.
 
 HD-0242 coi như xong phần chuẩn bị: Environment `versions`, ruleset thẻ và `TSU_VERSIONS_TOKEN` đều đã có.
 
 ## 3. Việc kế tiếp khi mục trên xong
 
-1. Đổi `version` ở `apps/mobile/pubspec.yaml` và `appVersion` ở `lib/main.dart` sang `YY.M.DDNN-beta.1`, chuyển mục
+1. ✅ Xong 23/12/2026, `v26.12.2301-beta.1`. Đổi `version` ở `apps/mobile/pubspec.yaml` và `appVersion` ở `lib/main.dart` sang `YY.M.DDNN-beta.1`, chuyển mục
    "Chưa phát hành" của `CHANGELOG.md`, gộp PR, đẩy thẻ. **Thẻ đầu phải là bản thử**: bước ký chưa chạy lần nào.
-2. Duyệt job `ky` ở Environment `release` bằng `duyet-moi-truong.py`.
+2. ✅ Duyệt job `ky` ở Environment `release`: **chủ dự án bấm trên GitHub**. `duyet-moi-truong.py` không dùng được
+   ở đây, vì tài khoản agent không phải người duyệt.
 3. Cài APK từ Release lên máy thật Android 14 trở xuống, rồi cập nhật lên bản thử thứ hai: đây là nhánh tự mở lại chưa
    thử. Bản thử thứ hai phải tăng `NN` (`ARCHITECTURE.md` mục 12.8).
-4. Thêm bước `--kiem-sau` cho bản chính thức (`logs/STATE.md` điểm 23), rồi ra bản ổn định; khối tải về trên website: đường trên miền `lich.tsumind.com`, kèm SHA-256, không lộ GitHub
+4. Ra bản ổn định; khối tải về trên website: đường trên miền `lich.tsumind.com`, kèm SHA-256, không lộ GitHub
    (`logs/STATE.md` điểm 26). Gửi phiếu `WEB`.
 5. P10: tách biến thể `play` trước khi nộp (`docs/PLAN.md`).
 

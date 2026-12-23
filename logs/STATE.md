@@ -337,13 +337,15 @@
    repo ở **`targetSdk = 36`**, nên dòng đó áp **đủ**, không phải "sẽ áp" như điểm 17 viết.
    Máy này **không có cả `adb`**. Chi tiết: phiếu `BG-TQ5WN` mục 3.2.
 
-23. 🟡 **Nâng bản kê: đã đủ chỗ nối, chưa thử thật** (HD-0242). 23/12/2026: Environment `versions`, ruleset thẻ `v*` và
-   bí mật `TSU_VERSIONS_TOKEN` đều đã có. Chỉ Release đầu tiên mới chứng minh được bí mật đó dùng được.
-   **Trước bản chính thức đầu tiên** còn thiếu: `kenh-phat-hanh.yml` không chạy `--kiem-sau` và không mở Issue khi nâng
-   lỗi (`APP_INTEGRITY.md` 2.1.3 điểm 6); bản thử thì job `nang-latest` đã làm.
+23. 🟡 **Bản kê chưa có mục `tsulich`** (23/12/2026, 14:55). Máy chủ nhận `TSU_VERSIONS_TOKEN`, nhưng trả
+   `409 download_unverified`: chính nó hết lượt gọi GitHub API, hẹn thử lại sau một giờ. `kenh-phat-hanh.yml` tự chạy
+   lại mỗi 6 giờ, hoặc `gh workflow run kenh-phat-hanh.yml`. `--kiem-sau` và Issue khi lỗi đã thêm vào workflow này.
 
-24. ✅ **Cổng phiên bản, `app-integrity.json` và workflow phát hành đã có** (23/12/2026). Workflow chưa chạy lần
-   nào: bước ký chỉ được chứng minh ở thẻ đầu tiên, nên thẻ đầu `MUST` là `-beta.1`.
+24. ✅ **Workflow phát hành đã chạy trọn lần đầu** (23/12/2026, lượt 51275958127). `v26.12.2301-beta.1` đã công bố.
+   Chữ ký APK, chữ ký mô tả gói, mã băm và chứng thực nguồn gốc đã kiểm lại độc lập trên tệp tải về. APK universal
+   đã ký mở được trên máy ảo Android 16, không báo "Phiên bản không chính thức". **Chưa thử**: máy thật.
+   👤 Hai việc nên làm: tạo `VT_API_KEY` (thiếu nó thì VirusTotal bị bỏ qua và bản thử phải công bố tay); tắt
+   "Allow administrators to bypass" ở Environment `release`.
 
 25. 🟠 **Bản dựng release của app CHƯA BAO GIỜ chạy được, và không ai biết** - sửa 16/12/2026
    (PR #34). Lượt `flutter build apk --release` đầu tiên của repo trượt ở
