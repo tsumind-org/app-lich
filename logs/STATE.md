@@ -81,7 +81,7 @@
    `date MMDDhhmmYYYY.ss` để đẩy đồng hồ máy ảo qua mốc, rồi
    `am broadcast -a com.tsumind.tsulich.NHAC_VIEC -n com.tsumind.tsulich/.NhacViecReceiver`.
    Nhớ trả `auto_time 1` sau khi xong.
-5. **Khoá ký phát hành** (nhóm D-06, ngoài phạm vi agent) - chặn phần đóng gói app của **P9**.
+5. ~~Khoá ký phát hành~~ - **xong 23/12/2026**, agent tạo theo uỷ quyền của chủ dự án. Còn việc sao lưu, điểm 32.
 6. ~~Hai secret Cloudflare~~ - **xong 13/12/2026**: `CLOUDFLARE_API_TOKEN` và
    `CLOUDFLARE_ACCOUNT_ID` đã nằm trong Environment `production` của repo (chủ dự án đặt bằng tài
    khoản `nguyentrangtinhsu`).
@@ -300,7 +300,9 @@
    sẽ cấp mã chính thức cho cả 15 phiếu một lượt; **hai phiếu này cần làm tay trong lượt đó** vì
    cổng không gợi ý được lệnh cho chúng.
 
-21. 🔴 **[OWNER] Khoá ký phát hành Android - chặn chính việc chủ dự án vừa giao (16/12/2026).**
+21. ✅ ~~**[OWNER] Khoá ký phát hành Android**~~ - **khép 23/12/2026**. Chủ dự án uỷ quyền agent tạo khoá ký APK và
+   khoá Ed25519, và tự chọn giấy phép. Cả hai khoá ở Environment `release`. Mã dùng lại từ repo cùng chủ được cấp
+   theo MIT (`docs/ARCHITECTURE.md` mục 12.6). Nội dung cũ giữ để tra:
    **23/12/2026: cần thêm hai câu trả lời** - khoá updater Ed25519, và có cho dùng lại mã AGPL của `tsuscan` theo MIT
    hay không. Lý do: phiếu `BG-T9K4X` mục 3.
    Chủ dự án giao: hoàn thiện app Android trên web để **tải/cài được trên điện thoại**. Mắt xích
@@ -429,6 +431,11 @@
    `npm audit`, gitleaks: 0. **Chưa quét** `cargo audit` (máy thiếu `cargo-audit`) và tsuguard (chưa phát
    hành). Bẫy: script gọi `gh auth status` không kèm `--active`, nên một tài khoản `gh` phụ hỏng token là
    nó báo `Chưa đăng nhập`; chủ dự án đã đăng nhập lại. Chưa gửi phiếu cho bộ quy ước.
+
+32. 🔴 **[OWNER] Sao lưu hai khoá ký - hiện CHƯA có bản nào ngoài máy này (23/12/2026).** Chạy
+   `./scripts/sao-luu-khoa-ky.sh` trong terminal thật, ổ USB đã cắm: script mã hoá bằng mật khẩu bạn tự đặt, kiểm giải
+   mã được, rồi xoá bản rõ tạm. Agent không làm thay được vì mật khẩu phải do bạn gõ. **Mất khoá ký APK là không cập
+   nhật được nữa cho mọi máy đã cài.** Làm trước Release đầu tiên.
 
 ## Đang thực hiện
 

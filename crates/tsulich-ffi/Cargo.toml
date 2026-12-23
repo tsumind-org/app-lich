@@ -52,7 +52,9 @@ float_cmp = "deny"
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
+serde_json = "1"
 tsulich-core = { path = "../tsulich-core" }
+tsulich-integrity = { path = "../tsulich-integrity" }
 # Phiên bản PHẢI khớp gói Dart `flutter_rust_bridge` trong
 # apps/mobile/pubspec.yaml, nếu không mã sinh ra và thư viện động không hiểu nhau.
 flutter_rust_bridge = "=2.13.0"

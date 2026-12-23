@@ -17,4 +17,8 @@
 
     <string name="nhac_viec_kenh_ten">Nhắc ngày rằm, mùng 1 và ngày lễ</string>
     <string name="nhac_viec_kenh_mo_ta">Báo trước ngày rằm, mùng 1 âm lịch và ngày lễ Việt Nam. Mọi lời nhắc tính trong máy, không gửi dữ liệu đi đâu.</string>
+
+    <string name="cap_nhat_kenh_ten">Cập nhật ứng dụng</string>
+    <string name="cap_nhat_xong_tieu_de">Đã cập nhật TsuLich</string>
+    <string name="cap_nhat_xong_noi_dung">Đã cập nhật - chạm để mở lại</string>
 </resources>

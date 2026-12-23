@@ -272,9 +272,9 @@ Khai báo ở `network-egress.json` theo mẫu `templates/network-egress.json`; 
 **Một mục `scan_exclude`**: `apps/mobile/rust_builder/cargokit/**`. Lý do: cargokit là **công cụ
 dựng** (nó biên dịch lõi Rust trong lúc Gradle dựng APK), và mã của nó có lời gọi tới
 `sh.rustup.rs` để tự cài Rust khi máy dựng chưa có. Hai địa chỉ đó là đường mạng của **máy dựng**,
-không phải của sản phẩm: không một byte nào của `build_tool/` đi vào APK. Cổng
-`scripts/check-android-permissions.sh` canh phía còn lại - APK không khai quyền `INTERNET` nên app
-không gọi mạng được kể cả khi ai đó thêm mã gọi mạng.
+không phải của sản phẩm: không một byte nào của `build_tool/` đi vào APK.
+
+Từ P9 APK có quyền `INTERNET`. Mọi lời gọi mạng nằm trong một tệp, `TaiVe.kt`; chi tiết ở mục 12.
 
 **Chặn sao lưu của hệ điều hành** (ADR-0008 mục 2.2): manifest đặt `allowBackup="false"` và
 `fullBackupContent="false"`; Android 12 trở lên đọc
@@ -567,7 +567,7 @@ viện Rust - thứ không có trong môi trường test Flutter trên máy ch�
 | Quy ước | Cách làm | Cổng chặn |
 | --- | --- | --- |
 | Tên FFI không trùng từ khoá Dart (`LANGUAGE_SELECTION.md` 5.4.3) | Tên hàm kết thúc bằng `_json`; tham số là `solar_year`, `lunar_leap`... | `crates/tsulich-ffi/tests/ten_an_toan_voi_dart.rs` quét **cả** mã Rust và mã Dart đã sinh |
-| Quyền Android tối thiểu (5.4.4) | Manifest khai **không** quyền nào | `scripts/check-android-permissions.sh` đọc manifest **đã gộp**, danh sách cho phép rỗng |
+| Quyền Android tối thiểu (5.4.4) | Bốn quyền, mỗi quyền có lý do ở mục 11.7 và 12.4 | `scripts/check-android-permissions.sh` đọc manifest **đã gộp**, so với danh sách cho phép |
 | Giao diện theo hệ điều hành (`PRODUCT_POLICY.md` 1) | `themeMode: ThemeMode.system`, không có nút đổi giao diện | Test `app_test.dart` khẳng định không có mục "Giao diện" trong Cài đặt |
 | Chỉ tiếng Việt (ADR-0021) | Một tệp `app_vi.arb`, `locale: Locale('vi')` cố định | Không có tệp ARB nào khác |
 | Không tài khoản (ADR-0008) | Không có mục tài khoản trong Cài đặt | Test `app_test.dart` |
@@ -655,17 +655,13 @@ cargokit dựng cả x86 nhưng Gradle không đóng `lib/x86/` vào APK - tức
 danh sách ABI của APK.
 
 Vì vậy `scripts/check-apk-has-core.sh` lấy `libflutter.so` làm mốc: ABI nào có engine thì app chạy
-được ở ABI đó, và ABI nào app chạy được thì `MUST` có lõi lịch. ABI còn lại được in ở mức LƯU Ý kèm
-lý do chứ không làm cổng đỏ - cùng cách mà `scripts/check-android-permissions.sh` xử lý quyền chỉ có
-ở bản debug. Không có ABI nào mang engine thì cổng đỏ: bản dựng đó hỏng.
+được ở ABI đó và `MUST` có lõi lịch. Không ABI nào có engine thì cổng đỏ.
 
-Nếu đòi lõi ở mọi thư mục trong `lib/` thì mỗi lần dựng hẹp ABI (`--target-platform`, vòng lặp phát
-triển trên một máy cụ thể) cổng sẽ đỏ ở một ABI mà app vốn không chạy được, và cách duy nhất làm nó
-xanh là dựng lõi cho một kiến trúc không ai dùng tới. Đó là cổng đỏ sai, thứ sẽ dạy người ta bỏ qua
-cổng.
-
-Ba nhánh của cổng đều đã thử âm ngày 11/12/2026 bằng APK thật đã gỡ bớt tệp: thiếu lõi ở ABI có
-engine (đỏ), ABI không engine và không lõi (xanh kèm LƯU Ý), và không ABI nào có engine (đỏ).
+**ABI có thư mục mà không có engine cũng là lỗi** (sửa 23/12/2026). Trước đó cổng chỉ in LƯU Ý. Nhưng
+Android chọn ABI theo thư mục trong `lib/`, nên APK "arm64" còn `lib/armeabi-v7a/` vẫn **cài được**
+trên máy 32-bit rồi sập khi mở. Đo cùng ngày: APK dựng bằng `--target-platform android-arm64` mang
+lõi Rust của cả ba ABI, vì Flutter luôn đặt `abiFilters` đủ ba. `app/build.gradle.kts` nay đặt lại bộ
+lọc theo đúng `--target-platform`, và cổng đỏ khi còn ABI mồ côi.
 
 ### 11.6. Widget màn hình chính
 
@@ -810,7 +806,7 @@ không báo lỗi gì, nên cả ba có test riêng ở
    đúng từng chữ mà lõi trả trên Linux (`in_json_mot_ngay`) với 18/12/2026, Tết 1968 (29/01), Tết
    1985 (21/01), 31/01/1900 và 31/12/2100; 30/01/1900 báo "ngoài dải" chứ không sập.
 2. ~~Widget màn hình chính và nhắc việc tại chỗ.~~ **Xong 13/12/2026**, xem mục 11.6 và 11.7.
-3. **Khoá ký phát hành** thuộc Phase P9; bản release hiện ký bằng khoá debug và `MUST NOT` phát hành.
+3. ~~Khoá ký phát hành.~~ **Đã tạo 23/12/2026**, xem mục 12.2. Bản release dựng trên máy vẫn ký debug.
 4. ~~Ngân sách khởi động nguội ≤ 1,5 giây và APK ≤ 25 MB mỗi ABI.~~ **Đạt, đo 18/12/2026** trên
    máy thật ở điểm 1, bản release. Khởi động nguội đo bằng `am start -W -S` (dừng hẳn tiến trình
    trước mỗi lượt), 10 lượt mỗi ABI: trung vị **~600 ms** (`arm64-v8a`, 574-702) và **~655 ms**
@@ -830,3 +826,98 @@ không báo lỗi gì, nên cả ba có test riêng ở
    `FittedBox` thay vì tràn khi cỡ chữ lớn (một ô ghi "2" thay cho "22" là sai ngày).
    `test/features/month_grid_test.dart` dựng đúng khung máy đó ở cỡ chữ 1,0 / 1,3 / 2,0; cả ba
    **đỏ** trên mã cũ và xanh trên mã mới. Đã nhìn lại trên máy ở cỡ 1,0 và 1,3.
+
+## 12. Cổng phiên bản và cập nhật một chạm (P9)
+
+Theo `.standards/docs/APP_INTEGRITY.md` mục 2 và 8.1.
+
+### 12.1. Ai làm việc gì
+
+| Lớp | Việc | Tệp |
+| --- | --- | --- |
+| Rust | Kiểm chữ ký, hạn, chống phát lại, so phiên bản, đếm số bản chậm, kiểm mô tả gói. Thuần, không I/O | `crates/tsulich-integrity/`, qua `crates/tsulich-ffi/src/api/update.rs` |
+| Kotlin | Tải byte, đệm bản kê, tính SHA-256, tự kiểm chứng thư, giao gói cho Android, mở lại app | `TaiVe.kt`, `ChungThu.kt`, `BoCaiDat.kt`, `MoLai.kt`, `LuatCapNhat.kt`, `KenhCapNhat.kt` |
+| Dart | Lịch kiểm, trạng thái, modal, huy hiệu | `lib/services/cong_phien_ban.dart`, `lib/features/update/` |
+
+**Vì sao tải bằng `HttpsURLConnection` chứ không bằng `reqwest` trong Rust**: một bộ TLS thứ hai làm
+APK `x86_64` chạm trần 25 MB (bản trước P9 đã 23,0 MB), và `rustls` trên Android cần cầu nối riêng
+để đọc kho chứng chỉ của hệ. Đường tải không phải biên tin cậy: tin cậy nằm ở chữ ký, và chữ ký kiểm
+trên đúng các byte nhận được.
+
+**Lịch kiểm**: lúc mở app (áp bản đệm trước, rồi hỏi mạng), khi quay lại sau ít nhất 30 phút, và mỗi
+6 giờ. Không mạng, chữ ký sai, hết hạn hay không có mục `tsulich` ⇒ **không khoá**: sự cố phía máy
+chủ không được chặn người dùng xem lịch.
+
+### 12.2. Khoá
+
+| Khoá | Dùng cho | Khoá riêng ở đâu | Phần công khai |
+| --- | --- | --- | --- |
+| `tsu-versions-2026b` | Bản kê phiên bản chung của hệ | Website chính giữ | `data/versions/jwks.json` |
+| `tsulich-updater-2026` | Mô tả gói cập nhật của TsuLich | GitHub Environment `release` | `data/updater/jwks.json` |
+| Khoá ký APK | Chữ ký APK, Android buộc giữ suốt đời app | GitHub Environment `release` | `data/android/apk-signing-cert.sha256` |
+
+Khoá công khai ghim trong mã (`keys.rs`, `BuildConfig.VAN_TAY_CHUNG_THU`), test giữ khớp với tệp ở
+`data/`. Environment `release` chỉ nhận thẻ `v*` và cần người duyệt. Sao lưu:
+`scripts/sao-luu-khoa-ky.sh`. **Mất khoá ký APK là không cập nhật được nữa cho mọi máy đã cài** -
+người dùng phải gỡ app và mất sổ tay.
+
+Đổi khoá updater: phát hành một bản ghim **cả hai** khoá trước, rồi mới chuyển nơi ký.
+
+### 12.3. Một lượt cập nhật
+
+1. Lõi kiểm mô tả gói: chữ ký, đúng sản phẩm, đúng kiến trúc, phiên bản đúng bằng bản trong bản kê và
+   mới hơn bản đang chạy.
+2. Kotlin tải gói, dừng khi vượt kích thước khai, so SHA-256.
+3. Đọc APK vừa tải: đúng tên gói, `versionCode` lớn hơn, đúng chứng thư ghim.
+4. Lưu bản nháp ghi chú và tab đang mở, vì Android dừng tiến trình khi cài đè.
+5. Băm lại trên chính luồng ghi vào phiên `PackageInstaller`, rồi `commit`.
+6. Mở lại: Android 14 trở xuống tự mở; Android 15 trở lên chặn mở màn hình từ nền nên hiện thông báo
+   "chạm để mở lại".
+
+Lỗi ở bất kỳ bước nào ⇒ xoá gói, về modal, bản đang dùng còn nguyên.
+
+### 12.4. Quyền
+
+| Quyền | Vì sao |
+| --- | --- |
+| `INTERNET` | Hai việc ở mục 7, không gì khác |
+| `REQUEST_INSTALL_PACKAGES` | Cập nhật ngay trong app. Android hỏi người dùng một lần. **Chỉ kênh tải trực tiếp**: bản Google Play (P10) `MUST` gỡ quyền này và mã cài gói, vì Play cấm app tự cập nhật ngoài cơ chế của Play |
+
+### 12.5. Giới hạn biết trước
+
+- Bản debug bỏ qua tự kiểm chứng thư (`BuildConfig.DEBUG`), nếu không thì không ai phát triển được. Bản
+  release dựng trên máy và ký bằng khoá debug **sẽ** hiện "Phiên bản không chính thức" - đúng thiết kế.
+- Tự kiểm chứng thư nằm trong chính app nên người sửa APK gỡ được. Nó không phải cơ chế chống bẻ khoá.
+
+### 12.6. Giấy phép
+
+Phần cài đặt và mở lại dựa trên mã của Lotus Share, TsuScan và TsuTmyLink - cùng một chủ bản quyền là
+TsuMIND, nên phần dùng lại ở đây được cấp theo **MIT** như toàn bộ repo. Phụ thuộc mới của lõi chỉ
+gồm giấy phép đã có trong danh sách cho phép của `deny.toml`.
+
+### 12.7. Nghiệm thu trên thiết bị (23/12/2026)
+
+Giả lập Android 16 (API 36, x86_64), hai bản release `26.12.2301` và `26.12.2302` dựng từ một **bản sao
+tạm** của repo, thay ba thứ: khoá ghim (vectơ thử công khai của RFC 8032), địa chỉ tải (máy chủ thử
+trên máy dựng), vân tay chứng thư debug. Mã sản phẩm không có đường vòng nào cho việc thử.
+
+| Ca | Kết quả |
+| --- | --- |
+| Bản cũ mở lên | Modal khoá, đúng hai nút |
+| Bản kê ghi bản cũ hơn bản đang chạy | Không khoá, không cài |
+| Mô tả gói sai chữ ký; mô tả ký đúng nhưng khác phiên bản | Từ chối, không tải gói |
+| Gói sai SHA-256 | Tải xong thì bỏ, không cài |
+| Huỷ khi đang tải | Về modal, không sót tệp tạm |
+| Rời app khi đang tải | Tải tiếp, quay lại mới hỏi quyền cài |
+| Bấm CANCEL ở màn xác nhận của Android | Về modal, không sót phiên cài |
+| Bấm HOME ở màn xác nhận | Trong khoảng 60 giây sau khi quay lại thì về modal, phiên bị bỏ |
+| Xuất dữ liệu từ modal | Ra tệp JSON đủ ghi chú |
+| Cập nhật thật khi đang gõ dở một ghi chú | Lên `26.12.2302`; ghi chú cũ và chữ đang gõ còn đủ; mở đúng tab |
+| Mở lại | Android 16 chặn tự mở; thông báo "chạm để mở lại" hiện và mở được |
+| Bản release đúng từ repo, ký debug | "Phiên bản không chính thức", đúng hai nút |
+| Bản kê thật ở `https://tsumind.com` | Tải qua HTTPS, chữ ký khớp khoá ghim, lưu bản đệm |
+| Phím Quay lại khi đang khoá | App xuống nền, mở lại vẫn khoá (`APP_INTEGRITY.md` mục 2.2) |
+
+**Dung lượng** bản release: `arm64` 22,1 MB, `x86_64` 23,5 MB (trước P9: 21,6 và 23,0).
+
+**Chưa thử**: Android 14 trở xuống trên máy thật (nhánh tự mở lại).

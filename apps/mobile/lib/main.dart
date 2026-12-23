@@ -1,10 +1,13 @@
 /// Điểm vào của app TsuLich.
 library;
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'models/ghi_chu.dart';
+import 'services/cong_phien_ban.dart';
 import 'services/kho_ghi_chu.dart';
 import 'services/nhac_viec.dart';
 import 'services/rust_calendar_service.dart';
@@ -35,20 +38,31 @@ Future<void> main() async {
 
   final RustCalendarService service = RustCalendarService();
 
+  // `gan` trước `runApp`, xem lý do ở `CongPhienBan`.
+  final CongPhienBan cong = CongPhienBan(
+    phienBan: appVersion,
+    soTay: soTay,
+    sanSang: service.ensureReady,
+  )..gan();
+  final int? tabMoLai = await CongPhienBan.layTabMoLai();
+
   runApp(
     TsuLichApp(
       service: service,
       settings: settings,
       reminders: reminders,
       soTay: soTay,
-      appVersion: appVersion,
+      cong: cong,
+      tabDau: tabMoLai ?? HomeShell.tabMacDinh,
     ),
   );
 
-  // Hai việc nền, chạy SAU khung hình đầu: ngân sách khởi động nguội là 1,5
-  // giây (`docs/PLAN.md`), không tiêu vào thứ người dùng chưa nhìn. Cả hai hàm
-  // tự nuốt lỗi nên không cần `await`.
+  // Các việc nền, chạy SAU khung hình đầu: ngân sách khởi động nguội là 1,5
+  // giây (`docs/PLAN.md`), không tiêu vào thứ người dùng chưa nhìn. Mọi hàm
+  // ở đây tự nuốt lỗi.
   WidgetsBinding.instance.addPostFrameCallback((_) async {
+    unawaited(cong.batDau());
+
     final DateTime bayGio = DateTime.now();
 
     // Nạp sổ tay ở đây chứ không để màn sổ tay tự nạp: lưới lịch tháng cần

@@ -46,8 +46,26 @@ class SoTay extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Thêm một ghi chú mới.
-  Future<void> them(GhiChu ghiChu) => _ghiLai(<GhiChu>[..._danhSach, ghiChu]);
+  /// Màn sửa đang mở đặt hàm này để trả về bản nháp, `null` khi chưa gõ gì.
+  GhiChu? Function()? banNhap;
+
+  /// Lưu bản nháp đang gõ dở, nếu có.
+  ///
+  /// Gọi ngay trước khi giao gói cập nhật cho hệ điều hành: cài đè sẽ dừng tiến
+  /// trình mà không hỏi, chữ chưa lưu là mất (`APP_INTEGRITY.md` mục 2.7).
+  Future<void> luuBanNhap() async {
+    final GhiChu? nhap = banNhap?.call();
+    if (nhap != null) {
+      await them(nhap);
+    }
+  }
+
+  /// Thêm một ghi chú mới; đã có id đó thì thay chứ không nhân đôi.
+  Future<void> them(GhiChu ghiChu) => _ghiLai(<GhiChu>[
+    for (final GhiChu g in _danhSach)
+      if (g.id != ghiChu.id) g,
+    ghiChu,
+  ]);
 
   /// Thay một ghi chú đã có; không có id đó thì không làm gì.
   Future<void> capNhat(GhiChu ghiChu) {

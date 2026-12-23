@@ -34,3 +34,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    # Huy hiệu bản cũ, chép từ .standards/templates/update-badge/png/.
+    - assets/update-badge/

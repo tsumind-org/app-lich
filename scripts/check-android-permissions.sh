@@ -23,7 +23,7 @@ goc="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$goc"
 
 # Quyền được phép trong bản PHÁT HÀNH. TsuLich xem lịch hoàn toàn cục bộ, nên
-# danh sách này gần như rỗng; thêm một dòng vào đây `MUST` kèm lý do trong
+# danh sách này rất ngắn; thêm một dòng vào đây `MUST` kèm lý do trong
 # docs/ARCHITECTURE.md và một dòng trong hồ sơ Data safety của Play Console.
 #
 # `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` là quyền **tự khai của chính app**
@@ -37,6 +37,11 @@ QUYEN_CHO_PHEP=(
   # dùng, nên hồ sơ Data safety vẫn khai "không thu thập dữ liệu".
   "android.permission.POST_NOTIFICATIONS"
   "android.permission.RECEIVE_BOOT_COMPLETED"
+  # Hai quyền của cổng phiên bản và cập nhật một chạm (P9), lý do ở
+  # docs/ARCHITECTURE.md mục 12.4. REQUEST_INSTALL_PACKAGES chỉ dành cho kênh
+  # tải trực tiếp: bản nộp Google Play (P10) `MUST` gỡ nó.
+  "android.permission.INTERNET"
+  "android.permission.REQUEST_INSTALL_PACKAGES"
 )
 
 # Quyền TUYỆT ĐỐI KHÔNG được xuất hiện, kể cả khi một gói bên thứ ba chèn vào.
@@ -48,12 +53,9 @@ QUYEN_CAM=(
   "android.permission.USE_EXACT_ALARM"
 )
 
-# Quyền chỉ được phép ở bản DEBUG. Flutter tool cần INTERNET để hot reload và
-# đặt điểm dừng; nó khai ở android/app/src/debug/AndroidManifest.xml nên KHÔNG
-# vào bản phát hành. Cổng vẫn in LƯU Ý để không ai quên điều đó.
-QUYEN_CHO_PHEP_DEBUG=(
-  "android.permission.INTERNET"
-)
+# Quyền chỉ được phép ở bản DEBUG, cổng in LƯU Ý khi gặp. Đang rỗng: INTERNET
+# từng ở đây cho hot reload, nay là quyền của cả bản phát hành.
+QUYEN_CHO_PHEP_DEBUG=()
 
 in_cach_dung() {
   sed -n '3,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2

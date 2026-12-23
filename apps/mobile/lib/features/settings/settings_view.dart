@@ -9,11 +9,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/chuoi_tsulich.dart';
 import '../../services/calendar_service.dart';
+import '../../services/cong_phien_ban.dart';
 import '../../services/so_tay.dart';
 import '../../settings/display_settings.dart';
 import '../../settings/reminder_settings.dart';
 import '../../theme/design_tokens.dart';
 import '../../widgets/leave_app_dialog.dart';
+import '../update/huy_hieu_cap_nhat.dart';
 import 'reminder_section.dart';
 
 /// Màn hình cài đặt.
@@ -24,7 +26,7 @@ class SettingsView extends StatelessWidget {
     required this.reminders,
     required this.soTay,
     required this.service,
-    required this.appVersion,
+    required this.cong,
     super.key,
   });
 
@@ -40,8 +42,19 @@ class SettingsView extends StatelessWidget {
   /// Nguồn số liệu lịch, để tính lại mốc nhắc khi cài đặt đổi.
   final CalendarService service;
 
-  /// Phiên bản app, hiện ở mục "Về ứng dụng".
-  final String appVersion;
+  /// Cổng phiên bản: phiên bản đang chạy và huy hiệu ở mục "Về ứng dụng".
+  final CongPhienBan cong;
+
+  Future<void> _moTrang(BuildContext context, String address) async {
+    final ChuoiTsuLich strings = ChuoiTsuLich.of(context);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    if (!await showLeaveAppDialog(context, address: address)) {
+      return;
+    }
+    if (!await cong.cau.moLienKet('https://$address')) {
+      messenger.showSnackBar(SnackBar(content: Text(strings.moLienKetLoi)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,27 +111,25 @@ class SettingsView extends StatelessWidget {
             ),
             const Divider(),
             _GroupHeader(title: strings.settingsGroupAbout),
-            ListTile(
-              title: Text(strings.settingsVersion),
-              subtitle: Text(appVersion),
+            ListenableBuilder(
+              listenable: cong,
+              builder: (BuildContext context, Widget? _) => ListTile(
+                title: Text(strings.settingsVersion),
+                subtitle: Text(cong.phienBan),
+                trailing: HuyHieuCapNhat(soBanCham: cong.soBanCham),
+              ),
             ),
             ListTile(
               title: Text(strings.settingsPrivacy),
               subtitle: Text(strings.settingsPrivacySubtitle),
               trailing: const Icon(Icons.open_in_new, size: 18),
-              onTap: () => showLeaveAppDialog(
-                context,
-                address: 'lich.tsumind.com/privacy',
-              ),
+              onTap: () => _moTrang(context, 'lich.tsumind.com/privacy'),
             ),
             ListTile(
               title: Text(strings.settingsWebsite),
               subtitle: const Text('lich.tsumind.com'),
               trailing: const Icon(Icons.open_in_new, size: 18),
-              onTap: () => showLeaveAppDialog(
-                context,
-                address: 'lich.tsumind.com',
-              ),
+              onTap: () => _moTrang(context, 'lich.tsumind.com'),
             ),
             Padding(
               padding: const EdgeInsets.all(Spacing.x4),

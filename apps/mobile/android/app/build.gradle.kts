@@ -4,6 +4,20 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// SHA-256 chứng thư ký bản phát hành, ghim vào app lúc dựng. Một nguồn duy nhất:
+// workflow phát hành đối chiếu chứng thư của APK đã ký với đúng tệp này.
+val vanTayChungThu = rootProject.file("../../../data/android/apk-signing-cert.sha256").readText().trim()
+require(Regex("[0-9a-f]{64}").matches(vanTayChungThu)) { "Vân tay chứng thư sai khuôn" }
+
+// ABI đang được dựng, theo `flutter build apk --target-platform`. Flutter luôn cho
+// cả ba ABI vào APK; thư viện của gói bên thứ ba và lõi Rust vì vậy lọt vào cả ABI
+// không có `libflutter.so`, máy đó cài được app rồi sập ngay khi mở.
+val abiDangDung: List<String> = (findProperty("target-platform") as String?).orEmpty()
+    .split(",")
+    .mapNotNull {
+        mapOf("android-arm" to "armeabi-v7a", "android-arm64" to "arm64-v8a", "android-x64" to "x86_64")[it]
+    }
+
 android {
     namespace = "com.tsumind.tsulich"
     compileSdk = flutter.compileSdkVersion
@@ -29,6 +43,18 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // `--split-per-abi` tự chia, đặt thêm bộ lọc ở đây là xung đột cấu hình.
+        if (abiDangDung.isNotEmpty() && findProperty("split-per-abi")?.toString() != "true") {
+            ndk {
+                abiFilters.clear()
+                abiFilters.addAll(abiDangDung)
+            }
+        }
+        buildConfigField("String", "VAN_TAY_CHUNG_THU", "\"$vanTayChungThu\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     // Test đơn vị chạy trên JVM của máy dựng, không cần thiết bị.
@@ -40,10 +66,9 @@ android {
 
     buildTypes {
         release {
-            // Khoá ký thật nằm ngoài phạm vi agent (SECURITY_BASELINE nhóm D-06)
-            // và được cấu hình ở Phase P9 cùng cổng APP_INTEGRITY 8.1. Tới lúc
-            // đó bản release vẫn ký bằng khoá debug để `flutter run --release`
-            // chạy được; KHÔNG phát hành bản ký bằng khoá này.
+            // Ký debug để `flutter run --release` chạy được trên máy phát triển.
+            // Bản phát hành được workflow ký LẠI bằng khoá thật trong Environment
+            // `release`; bản ký debug tự hiện "Phiên bản không chính thức".
             signingConfig = signingConfigs.getByName("debug")
 
             // Ngân sách APK <= 25 MB mỗi ABI (LANGUAGE_SELECTION.md mục 5.1):

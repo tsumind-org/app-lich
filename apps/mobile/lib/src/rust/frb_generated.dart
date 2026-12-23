@@ -4,6 +4,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/calendar.dart';
+import 'api/update.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -67,7 +68,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -2067168161;
+  int get rustContentHash => -1492857449;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -104,6 +105,31 @@ abstract class RustLibApi extends BaseApi {
   String crateApiCalendarSolarTermDaysJson({required int solarYear});
 
   String crateApiCalendarSupportedYearsJson();
+
+  String crateApiUpdateUpdateDecisionJson({
+    Uint8List? freshBody,
+    Uint8List? freshSignature,
+    Uint8List? cachedBody,
+    Uint8List? cachedSignature,
+    required PlatformInt64 nowSeconds,
+    required String currentVersion,
+  });
+
+  String crateApiUpdateUpdatePackageJson({
+    required List<int> descriptorBody,
+    required List<int> descriptorSignature,
+    required String targetVersion,
+    required String currentVersion,
+    required String archName,
+  });
+
+  String crateApiUpdateUpdateUrlsJson({
+    required String targetVersion,
+    required String currentVersion,
+    required String archName,
+  });
+
+  bool crateApiUpdateUpdateVersionValid({required String versionText});
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -306,6 +332,164 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiCalendarSupportedYearsJsonConstMeta =>
       const TaskConstMeta(debugName: "supported_years_json", argNames: []);
 
+  @override
+  String crateApiUpdateUpdateDecisionJson({
+    Uint8List? freshBody,
+    Uint8List? freshSignature,
+    Uint8List? cachedBody,
+    Uint8List? cachedSignature,
+    required PlatformInt64 nowSeconds,
+    required String currentVersion,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_opt_list_prim_u_8_strict(freshBody, serializer);
+          sse_encode_opt_list_prim_u_8_strict(freshSignature, serializer);
+          sse_encode_opt_list_prim_u_8_strict(cachedBody, serializer);
+          sse_encode_opt_list_prim_u_8_strict(cachedSignature, serializer);
+          sse_encode_i_64(nowSeconds, serializer);
+          sse_encode_String(currentVersion, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiUpdateUpdateDecisionJsonConstMeta,
+        argValues: [
+          freshBody,
+          freshSignature,
+          cachedBody,
+          cachedSignature,
+          nowSeconds,
+          currentVersion,
+        ],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiUpdateUpdateDecisionJsonConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_decision_json",
+        argNames: [
+          "freshBody",
+          "freshSignature",
+          "cachedBody",
+          "cachedSignature",
+          "nowSeconds",
+          "currentVersion",
+        ],
+      );
+
+  @override
+  String crateApiUpdateUpdatePackageJson({
+    required List<int> descriptorBody,
+    required List<int> descriptorSignature,
+    required String targetVersion,
+    required String currentVersion,
+    required String archName,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(descriptorBody, serializer);
+          sse_encode_list_prim_u_8_loose(descriptorSignature, serializer);
+          sse_encode_String(targetVersion, serializer);
+          sse_encode_String(currentVersion, serializer);
+          sse_encode_String(archName, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiUpdateUpdatePackageJsonConstMeta,
+        argValues: [
+          descriptorBody,
+          descriptorSignature,
+          targetVersion,
+          currentVersion,
+          archName,
+        ],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiUpdateUpdatePackageJsonConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_package_json",
+        argNames: [
+          "descriptorBody",
+          "descriptorSignature",
+          "targetVersion",
+          "currentVersion",
+          "archName",
+        ],
+      );
+
+  @override
+  String crateApiUpdateUpdateUrlsJson({
+    required String targetVersion,
+    required String currentVersion,
+    required String archName,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(targetVersion, serializer);
+          sse_encode_String(currentVersion, serializer);
+          sse_encode_String(archName, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiUpdateUpdateUrlsJsonConstMeta,
+        argValues: [targetVersion, currentVersion, archName],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiUpdateUpdateUrlsJsonConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_urls_json",
+        argNames: ["targetVersion", "currentVersion", "archName"],
+      );
+
+  @override
+  bool crateApiUpdateUpdateVersionValid({required String versionText}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(versionText, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiUpdateUpdateVersionValidConstMeta,
+        argValues: [versionText],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiUpdateUpdateVersionValidConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_version_valid",
+        argNames: ["versionText"],
+      );
+
   @protected
   String dco_decode_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -325,9 +509,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeI64(raw);
+  }
+
+  @protected
+  List<int> dco_decode_list_prim_u_8_loose(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as List<int>;
+  }
+
+  @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_list_prim_u_8_strict(raw);
   }
 
   @protected
@@ -368,10 +570,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getPlatformInt64();
+  }
+
+  @protected
+  List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_list_prim_u_8_strict(deserializer));
+    } else {
+      return null;
+    }
   }
 
   @protected
@@ -410,6 +636,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putPlatformInt64(self);
+  }
+
+  @protected
+  void sse_encode_list_prim_u_8_loose(
+    List<int> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putUint8List(
+      self is Uint8List ? self : Uint8List.fromList(self),
+    );
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
     SseSerializer serializer,
@@ -417,6 +661,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_opt_list_prim_u_8_strict(
+    Uint8List? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_list_prim_u_8_strict(self, serializer);
+    }
   }
 
   @protected

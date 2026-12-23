@@ -5,7 +5,8 @@ quyền (`LANGUAGE_SELECTION.md` mục 5.2 điểm 5).
 
 ## 0. Bề mặt tấn công
 
-Sản phẩm không có máy chủ, không tài khoản, không nhận dữ liệu từ mạng. Nhờ vậy phần lớn lớp đe
+Sản phẩm không có máy chủ, không tài khoản, và chỉ nhận từ mạng hai loại tệp đã ký: bản kê phiên
+bản và gói cập nhật (A1). Nhờ vậy phần lớn lớp đe
 doạ của một app thông thường **không tồn tại ở đây**. Những gì còn lại:
 
 | # | Bề mặt | Dữ liệu |
@@ -22,6 +23,8 @@ doạ của một app thông thường **không tồn tại ở đây**. Những
 | Đe doạ | Mức | Giảm thiểu |
 | --- | --- | --- |
 | Kẻ tấn công phát bản cập nhật giả, người dùng cài mã độc | **Cao** | Bản kê phiên bản có **chữ ký**; updater `MUST` xác minh chữ ký **trước** khi cài (`APP_INTEGRITY.md`). Kênh cập nhật không xác minh là đường thẳng phát tán mã độc |
+| Bản kê cũ còn đúng chữ ký bị phát lại để giấu bản vá | Vừa | Bản kê có hạn tối đa 7 ngày; app giữ bản mới nhất từng thấy và từ chối bản cũ hơn (`gate.rs`) |
+| Bản kê bị chiếm để khoá app của mọi người | Vừa | Ký bằng khoá do website chính giữ, riêng với khoá ký gói; bản kê không cài được gì, và modal khoá luôn có Xuất dữ liệu |
 | App giả mạo tên "TsuLich" trên cửa hàng ngoài | Vừa | Chỉ phát hành qua Google Play + Release GitHub có SHA-256 công bố; website chỉ dẫn tới hai kênh đó |
 | Trang web giả `lich-tsumind.com` | Thấp | Chỉ công bố đúng `lich.tsumind.com`; HSTS |
 
@@ -31,7 +34,10 @@ Không có đăng nhập ⇒ không có giả mạo danh tính người dùng.
 
 | Đe doạ | Mức | Giảm thiểu |
 | --- | --- | --- |
-| Gói cập nhật bị sửa trên đường truyền | **Cao** | Chỉ HTTPS (TLS ≥ 1.2); SHA-256 + chữ ký kiểm trước khi cài |
+| Gói cập nhật bị sửa trên đường truyền | **Cao** | Chỉ HTTPS, kiểm máy chủ ở từng chặng chuyển hướng; chữ ký mô tả gói + SHA-256 + chứng thư ghim kiểm trước khi cài |
+| Tệp gói bị tráo giữa lúc kiểm và lúc cài | Vừa | Tệp nằm trong vùng riêng của app; băm lại trên chính luồng ghi vào phiên cài, lệch thì huỷ phiên (`BoCaiDat.kt`) |
+| Ép cài bản cũ có lỗ hổng | **Cao** | Lõi từ chối mô tả gói không mới hơn bản đang chạy hoặc khác bản trong bản kê; Kotlin so `versionCode`; Android cũng chặn hạ cấp |
+| APK bị sửa rồi ký lại phát tán | Vừa | App so chứng thư ký của chính nó với vân tay ghim lúc dựng, lệch thì hiện "Phiên bản không chính thức". Người sửa APK gỡ được bước này: nó bảo vệ người dùng khỏi bản sửa cẩu thả, không phải chống bẻ khoá |
 | Sửa dữ liệu ghi chú trên thiết bị bởi app khác (P11) | Vừa | Lưu trong vùng riêng của app; mã hoá bằng Android Keystore / `EncryptedSharedPreferences` |
 | Tệp sao lưu `.tsubak` bị sửa rồi nạp lại (P11) | Vừa | Tệp mang **số phiên bản + tên thuật toán** (crypto-agility, mục 5.2 điểm 6); kiểm toàn vẹn trước khi nạp; từ chối tệp không khớp |
 | Phụ thuộc bị chiếm (A5) | **Cao** | Lockfile; ghim phiên bản/SHA; `cargo deny`, `cargo audit`; Dependabot; SBOM; chứng thực nguồn gốc dựng |
@@ -47,8 +53,9 @@ vi người dùng (ADR-0008: không telemetry).
 | --- | --- | --- |
 | **Sao lưu đám mây tự động của Android đẩy ghi chú lên Google Drive** (P11) | **Cao** | `android:allowBackup="false"` + loại khỏi Auto Backup. `INSTALL_LOCATIONS.md` yêu cầu tắt sao lưu đám mây - đây đúng là ca đó: người dùng không hề biết ghi chú riêng của mình đã ra khỏi thiết bị |
 | Ghi chú lộ qua ảnh chụp màn hình ở màn hình gần đây | Vừa | `FLAG_SECURE` cho màn có nội dung ghi chú (P11) |
+| Tệp Xuất dữ liệu nằm ngoài vùng mã hoá | Vừa | Chỉ ghi khi người dùng tự bấm và tự chọn nơi lưu; trang quyền riêng tư nói rõ tệp không mã hoá |
 | Ghi dữ liệu D2 ra log | Vừa | `MUST NOT` ghi nội dung ghi chú ra log; cấm `print`/`debugPrint` nội dung; cổng clean codebase chặn |
-| Rò qua mạng | Thấp | Không có đích đến nào ngoài E1-E5 đã khai; cổng `check-network-egress.sh` chặn đích lạ |
+| Rò qua mạng | Thấp | Chỉ gửi tên app, phiên bản, kênh; User-Agent đặt cố định để không lộ đời máy. Không có đích đến nào ngoài E1-E5 đã khai; cổng `check-network-egress.sh` chặn đích lạ |
 | Website đặt cookie/theo dõi | Thấp | Không analytics bên thứ ba, không cookie, không phông chữ từ CDN ngoài |
 
 ## 5. D - Từ chối dịch vụ (Denial of service)
@@ -69,8 +76,8 @@ Không có máy chủ ⇒ không có DoS phía dịch vụ.
 | Deep link `tsulich://` dẫn tới hành vi ngoài ý muốn | Vừa | Kiểm tham số bằng lược đồ; danh sách trắng hành động; không bao giờ nhận đường dẫn tệp tuỳ ý từ deep link |
 | Mở liên kết ra ngoài app | Thấp | Modal xác nhận + danh sách trắng URL (`PRODUCT_POLICY.md` 3.9) |
 
-**Quyền Android dự kiến:** chỉ `POST_NOTIFICATIONS` (nhắc việc, từ P6, người dùng tự bật) và
-`INTERNET` (chỉ cho kiểm phiên bản). **Không** xin quyền lịch hệ thống, danh bạ, vị trí, bộ nhớ.
+**Quyền Android:** `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` (nhắc việc), `INTERNET` (kiểm
+phiên bản, tải gói) và `REQUEST_INSTALL_PACKAGES` (cài gói đã kiểm, chỉ kênh tải trực tiếp). **Không** xin quyền lịch hệ thống, danh bạ, vị trí, bộ nhớ.
 
 ## 7. Điều đã quyết để giảm đe doạ từ gốc
 

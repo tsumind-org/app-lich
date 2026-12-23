@@ -14,8 +14,8 @@
 import Base from '../layouts/Base.astro';
 
 const description =
-  'TsuLich không thu thập dữ liệu cá nhân, không tài khoản, không quảng cáo, không gửi gì ra ' +
-  'ngoài máy bạn. Ghi chú trong sổ tay được mã hoá và không rời khỏi máy.';
+  'TsuLich không thu thập dữ liệu cá nhân, không tài khoản, không quảng cáo. App chỉ dùng mạng ' +
+  'để kiểm và tải bản mới. Ghi chú trong sổ tay được mã hoá và không tự rời khỏi máy.';
 ---
 
 <Base title="Chính sách quyền riêng tư" description={description} path="/privacy">
@@ -27,7 +27,8 @@ const description =
       <h2>Tóm trong một câu</h2>
       <p>
         TsuLich không thu thập, không lưu và không truyền đi dữ liệu cá nhân nào của bạn. Ghi chú
-        bạn tự viết trong app nằm lại trong máy bạn, được mã hoá, và không bao giờ rời khỏi máy.
+        bạn tự viết trong app nằm lại trong máy bạn, được mã hoá, và chỉ rời khỏi máy khi chính bạn
+        xuất chúng ra tệp.
       </p>
 
       <h2>Website này</h2>
@@ -49,15 +50,35 @@ const description =
       <h2>App trên điện thoại</h2>
       <p>
         Bản Android đang được làm. Thiết kế đã chốt từ đầu: dữ liệu tuyệt đối ở thiết bị, không đồng
-        bộ đám mây, không tài khoản. App chỉ dùng mạng cho hai việc, và chỉ khi bạn bấm:
+        bộ đám mây, không tài khoản. App chỉ dùng mạng cho hai việc:
       </p>
       <ul>
-        <li>kiểm có bản mới hay không;</li>
-        <li>tải gói cập nhật đã ký.</li>
+        <li>
+          <strong>Kiểm có bản mới hay không</strong> - tự chạy khi mở app, khi bạn quay lại app sau
+          ít nhất 30 phút, và mỗi 6 giờ khi app đang mở. App tải một tệp danh sách phiên bản từ
+          tsumind.com, kèm đúng ba thông tin: tên app, số phiên bản đang dùng, và việc nó là bản
+          Android tải trực tiếp. Không có mã thiết bị, không có tên máy, không có gì về bạn hay
+          ghi chú của bạn.
+        </li>
+        <li>
+          <strong>Tải gói cập nhật đã ký</strong> - chỉ khi bạn bấm "Cập nhật ngay". Gói nằm ở kho
+          tệp phát hành của GitHub; app kiểm chữ ký rồi mới cài.
+        </li>
       </ul>
+      <p>
+        Như mọi kết nối mạng, máy chủ nhận yêu cầu thấy được địa chỉ IP của bạn. TsuMIND không dùng
+        địa chỉ đó để nhận dạng hay theo dõi ai. Không có mạng thì app vẫn xem lịch bình thường.
+      </p>
       <p>
         Ngoài hai việc đó, app không gửi một yêu cầu mạng nào: không thống kê sử dụng, không báo lỗi
         tự động, không quảng cáo.
+      </p>
+
+      <h3>Khi có bản mới</h3>
+      <p>
+        Khi một bản mới đã phát hành, app yêu cầu cập nhật rồi mới dùng tiếp, để mọi người đều có bản
+        vá an toàn mới nhất. Ngay trên màn hình đó có nút <strong>Xuất dữ liệu</strong> để lưu toàn bộ
+        sổ tay ra một tệp. Cập nhật giữ nguyên ghi chú và cài đặt của bạn.
       </p>
 
       <h3>Sổ tay ghi chú</h3>
@@ -85,6 +106,11 @@ const description =
           Không một chữ nào trong sổ tay được gửi đi đâu. TsuMIND không nhìn thấy, không nhận được
           và không có cách nào lấy được ghi chú của bạn.
         </li>
+        <li>
+          Nút <strong>Xuất dữ liệu</strong> ghi ghi chú ra một tệp ở nơi bạn chọn. Tệp đó
+          <strong>không</strong> được mã hoá, để bạn đọc lại được ở bất cứ đâu, nên hãy cất ở chỗ
+          chỉ mình bạn mở được.
+        </li>
       </ul>
       <p>
         Theo khung phân loại của Google Play, sổ tay <strong>không phải</strong> là "thu thập dữ
@@ -92,7 +118,7 @@ const description =
         An toàn dữ liệu của app vì vậy vẫn khai "không thu thập, không chia sẻ".
       </p>
 
-      <h3>App xin đúng hai quyền, cả hai cho phần nhắc việc</h3>
+      <h3>App dùng đúng bốn quyền</h3>
       <ul>
         <li>
           <strong>Hiện thông báo</strong> - để báo trước ngày mùng 1, ngày rằm, ngày lễ, và những
@@ -103,9 +129,17 @@ const description =
           <strong>Chạy sau khi khởi động lại máy</strong> - lời nhắc đã hẹn bị hệ điều hành xoá mỗi
           lần tắt nguồn; quyền này để đặt lại chúng mà bạn không phải mở app.
         </li>
+        <li>
+          <strong>Truy cập mạng</strong> - chỉ cho hai việc ở trên: kiểm bản mới và tải gói cập nhật.
+        </li>
+        <li>
+          <strong>Cài đặt bản cập nhật</strong> - để cài bản mới ngay trong app. Android hỏi bạn một
+          lần trước khi cho phép, và app chỉ dùng nó để cài bản mới của chính TsuLich, sau khi đã kiểm
+          chữ ký.
+        </li>
       </ul>
       <p>
-        Không quyền nào trong hai quyền trên đọc dữ liệu của bạn. App <strong>không</strong> xin
+        Không quyền nào trong bốn quyền trên đọc dữ liệu của bạn. App <strong>không</strong> xin
         quyền vị trí, danh bạ, máy ảnh, micrô, bộ nhớ, tin nhắn hay nhật ký cuộc gọi. Lời nhắc được
         tính ngay trong máy và không rời khỏi máy.
       </p>

@@ -11,6 +11,7 @@ import '../../l10n/generated/chuoi_tsulich.dart';
 import '../../models/calendar_day.dart';
 import '../../models/ghi_chu.dart';
 import '../../services/calendar_service.dart';
+import '../../services/so_tay.dart';
 import '../../settings/reminder_settings.dart';
 import '../../theme/design_tokens.dart';
 
@@ -34,6 +35,7 @@ class GhiChuSuaView extends StatefulWidget {
   /// Tạo màn thêm mới với ngày gợi ý, hoặc màn sửa [dangSua].
   const GhiChuSuaView({
     required this.service,
+    this.soTay,
     this.dangSua,
     this.ngayGoiY,
     super.key,
@@ -41,6 +43,9 @@ class GhiChuSuaView extends StatefulWidget {
 
   /// Lõi lịch, dùng để tra ngày âm của ngày neo.
   final CalendarService service;
+
+  /// Sổ tay nhận bản nháp khi app phải đóng giữa chừng để cập nhật.
+  final SoTay? soTay;
 
   /// Ghi chú đang sửa; `null` nghĩa là thêm mới.
   final GhiChu? dangSua;
@@ -71,9 +76,14 @@ class _GhiChuSuaViewState extends State<GhiChuSuaView> {
 
   bool _thieuTieuDe = false;
 
+  /// Cố định cho cả lượt mở màn: lưu nháp rồi bấm Lưu không được ra hai ghi chú.
+  late final String _id =
+      widget.dangSua?.id ?? 'gc-${DateTime.now().microsecondsSinceEpoch}';
+
   @override
   void initState() {
     super.initState();
+    widget.soTay?.banNhap = _banNhap;
     final GhiChu? cu = widget.dangSua;
     _tieuDe = TextEditingController(text: cu?.tieuDe ?? '');
     _noiDung = TextEditingController(text: cu?.noiDung ?? '');
@@ -88,6 +98,7 @@ class _GhiChuSuaViewState extends State<GhiChuSuaView> {
 
   @override
   void dispose() {
+    widget.soTay?.banNhap = null;
     _tieuDe.dispose();
     _noiDung.dispose();
     super.dispose();
@@ -152,13 +163,26 @@ class _GhiChuSuaViewState extends State<GhiChuSuaView> {
       setState(() => _thieuTieuDe = true);
       return;
     }
+    Navigator.of(context).pop<KetQuaSua>(KetQuaSua.luu(_dung(tieuDe)));
+  }
 
+  /// Bản nháp cho [SoTay.luuBanNhap]. Thiếu tiêu đề thì mượn dòng đầu nội dung.
+  GhiChu? _banNhap() {
+    final String tieuDe = _tieuDe.text.trim();
+    final String noiDung = _noiDung.text.trim();
+    if (tieuDe.isEmpty && noiDung.isEmpty) {
+      return null;
+    }
+    return _dung(tieuDe.isEmpty ? noiDung.split('\n').first.trim() : tieuDe);
+  }
+
+  GhiChu _dung(String tieuDe) {
     final CalendarDay? am = _ngayAm;
     final GhiChu? cu = widget.dangSua;
     final DateTime bayGio = DateTime.now();
 
-    final GhiChu ketQua = GhiChu(
-      id: cu?.id ?? 'gc-${bayGio.microsecondsSinceEpoch}',
+    return GhiChu(
+      id: _id,
       tieuDe: tieuDe.length > GhiChu.toiDaTieuDe
           ? tieuDe.substring(0, GhiChu.toiDaTieuDe)
           : tieuDe,
@@ -182,8 +206,6 @@ class _GhiChuSuaViewState extends State<GhiChuSuaView> {
       taoLuc: cu?.taoLuc ?? bayGio,
       suaLuc: bayGio,
     );
-
-    Navigator.of(context).pop<KetQuaSua>(KetQuaSua.luu(ketQua));
   }
 
   Future<void> _xoa() async {

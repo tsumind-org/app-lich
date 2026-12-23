@@ -21,6 +21,8 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Đổi
 
+- App có thêm hai quyền: mạng (kiểm bản mới, tải gói cập nhật) và cài bản cập nhật. Chính sách quyền
+  riêng tư nói rõ app gửi gì khi kiểm bản mới, và khi nào kiểm.
 - Website không còn dẫn tới GitHub: giấy phép MIT đọc ngay trên trang, báo lỗ hổng gửi qua email.
 - Ảnh app trên website và hồ sơ cửa hàng chụp lại theo màu nhấn đỏ thắm hiện tại.
 - Chính sách quyền riêng tư nói rõ **hai quyền** mà app xin và vì sao: hiện thông báo (cho phần
@@ -29,6 +31,10 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Thêm
 
+- **Cập nhật ngay trong app**: có bản mới thì app báo, bấm một lần là tải, kiểm chữ ký và cài; ghi chú,
+  cài đặt và cả chữ đang gõ dở được giữ nguyên. Màn hình yêu cầu cập nhật luôn có nút Xuất dữ liệu.
+- Huy hiệu vàng hoặc đỏ cạnh số phiên bản trong Cài đặt khi bản đang dùng đã cũ.
+- App nhận ra khi chính nó đã bị sửa và ký lại, và chỉ đường tải bản chính thức.
 - Mã nguồn mở, giấy phép MIT. Nhánh chính
   được bảo vệ: mọi thay đổi đi qua pull request có người duyệt và tám cổng kiểm tự động.
 - Cổng chặn wrapper Gradle không phải bản chính thức (`scripts/check-gradle-wrapper.sh`).
