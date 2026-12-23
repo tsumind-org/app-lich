@@ -309,7 +309,17 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: sbom
-          path: dist
+          path: sbom
+
+      # Job sbom chạy action của bên thứ ba: chỉ nhận đúng một tệp, đúng tên, để nó không
+      # đè được lên gói vừa đối chiếu.
+      - name: Thêm SBOM vào gói
+        run: |
+          set -euo pipefail
+          f="tsulich_${V}_sbom.cdx.json"
+          [ "$(cd sbom && find . -mindepth 1)" = "./$f" ] && [ -f "sbom/$f" ] && [ ! -L "sbom/$f" ] \
+            || { echo "::error::Artifact sbom không phải đúng một tệp $f"; exit 1; }
+          cp --no-clobber "sbom/$f" dist/
 
       - name: SHA256SUMS
         working-directory: dist

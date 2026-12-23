@@ -941,9 +941,10 @@ Hai bẫy của Flutter đã gặp ở phím Quay lại, đều làm mất chữ
 2. Dựng hai APK, `arm64` và `universal`, bằng bản Rust ghim, ở job **không có bí mật nào** và không dùng cache.
 3. Job `ky` (Environment `release`, chờ duyệt): kiểm lại tên gói, phiên bản và cờ gỡ lỗi, ký, đối chiếu vân
    tay ghim, rồi ký mô tả gói. Hai khoá chỉ có ở job này. Người duyệt là chủ dự án: Environment chỉ có một
-   người duyệt và cấm người đẩy thẻ tự duyệt, nên agent không duyệt thay được. Duyệt trong một ngày, vì APK
+   người duyệt và cấm người đẩy thẻ tự duyệt. Agent `MUST NOT` dùng quyền quản trị để bỏ qua cổng này. Duyệt trong một ngày, vì APK
    chưa ký chỉ giữ chừng đó. Mã băm đi từ job dựng sang job ký, rồi sang job tạo Release, qua đầu ra của job
-   chứ không qua artifact, nên artifact bị ghi đè giữa chừng thì dừng.
+   chứ không qua artifact, nên artifact bị ghi đè giữa chừng thì dừng. SBOM đến từ job chạy mã bên thứ ba nên
+   chỉ được nhận đúng một tệp, đúng tên.
 4. SBOM, `SHA256SUMS`, chứng thực nguồn gốc, Release **nháp**, quét VirusTotal.
 5. Bản thử quét sạch thì tự công bố. Bản ổn định luôn chờ người công bố; bản thử cũng vậy khi thiếu `VT_API_KEY`,
    vì không quét được. Sau đó bản kê được nâng và kiểm lại; không nâng được thì tự mở Issue.
