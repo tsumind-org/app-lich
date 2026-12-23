@@ -252,7 +252,7 @@ void main() {
       expect(cau.goi.skip(1), <String>['taiMoTa', 'taiGoi bam', 'caiGoi bam']);
       expect(tabLucCai, 3);
       expect(soGhiChuLucCai, 1);
-      expect(find.text('Đang cài đặt. Hãy xác nhận khi Android hỏi.'), findsOneWidget);
+      expect(find.textContaining('hãy mở lại từ màn hình chính'), findsOneWidget);
 
       // Tiến trình mới đọc lại đúng tab, đúng một lần.
       expect(await CongPhienBan.layTabMoLai(), 3);
