@@ -429,6 +429,9 @@
 32. ✅ ~~**[OWNER] Sao lưu hai khoá ký**~~ - **khép 23/12/2026**. Chủ dự án đã chạy `scripts/sao-luu-khoa-ky.sh`, giải
    mã thử đạt, có bản mã hoá ngoài máy. Nơi cất không ghi ở đây vì repo công khai.
 
+33. 👤 **Nối điện thoại ngày 24/12/2026** để thử `26.12.2305`: cập nhật từ `26.12.2304-beta.1`, và cài mới từ
+   `lich.tsumind.com/tai-ve`. Bản này công bố khi **chưa quét VirusTotal** (thiếu `VT_API_KEY`, điểm 24).
+
 ## Đang thực hiện
 
 | Task | Agent | Bắt đầu |
@@ -442,6 +445,9 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 23/12/2026 - **Công bố `26.12.2305`, bản chính thức đầu tiên**, chủ dự án cho phép. Bản kê: `latest` = `26.12.2305`.
+  Website triển khai lại (lượt 51345018768), `/tai-ve` có nút tải. Tải cả hai APK và `SHA256SUMS.txt` qua
+  `lich.tsumind.com`: mã băm khớp. Vân tay ký và chứng thực nguồn gốc đạt. Phiếu `WEB-0047` đã gửi website chính.
 - 23/12/2026 - **P9 phần app và workflow phát hành** (#52, #54). Cổng phiên bản, cập nhật một chạm, hai khoá ký;
   nghiệm thu trên giả lập Android 16 (`ARCHITECTURE.md` 12.7). Ba lượt rà độc lập và lượt thử trên máy tìm ra năm
   đường làm mất ghi chú hoặc bản sao lưu, đều đã sửa kèm test hoặc ca thử. Đáng nhớ nhất: phím Quay lại phải thử

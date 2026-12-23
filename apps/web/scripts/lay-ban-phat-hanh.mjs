@@ -13,7 +13,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const REPO = 'tsumind-org/app-lich';
+const REPO = 'tsumind-org/app-lich'; // GHLINK-MAY: ghép địa chỉ API lúc dựng, không hiển thị
 const API = `https://api.github.com/repos/${REPO}/releases?per_page=100`; // GHLINK-MAY: gọi lúc dựng, không hiển thị
 const GOC_TAI = `https://github.com/${REPO}/releases/download`; // GHLINK-MAY: đích chuyển hướng, không hiển thị
 

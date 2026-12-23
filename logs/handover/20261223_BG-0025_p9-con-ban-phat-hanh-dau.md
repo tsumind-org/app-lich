@@ -29,7 +29,7 @@ HD-0242 coi như xong phần chuẩn bị: Environment `versions`, ruleset thẻ
    ở đây, vì tài khoản agent không phải người duyệt.
 3. ⏳ Bản thử hai `v26.12.2302-beta.1` đã công bố, chờ `XD-0089` để thử cập nhật trong app. Cài APK từ Release lên máy thật Android 14 trở xuống, rồi cập nhật lên bản thử thứ hai: đây là nhánh tự mở lại chưa
    thử. Bản thử thứ hai phải tăng `NN` (`ARCHITECTURE.md` mục 12.8).
-4. Ra bản ổn định; khối tải về trên website: đường trên miền `lich.tsumind.com`, kèm SHA-256, không lộ GitHub
+4. ✅ Xong 23/12/2026, `v26.12.2305`, phiếu `WEB-0047`; còn thử trên điện thoại (`logs/STATE.md` điểm 33). Ra bản ổn định; khối tải về trên website: đường trên miền `lich.tsumind.com`, kèm SHA-256, không lộ GitHub
    (`logs/STATE.md` điểm 26). Gửi phiếu `WEB`.
 5. P10: tách biến thể `play` trước khi nộp (`docs/PLAN.md`).
 
