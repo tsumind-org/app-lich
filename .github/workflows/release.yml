@@ -2,7 +2,8 @@
 #
 # Thẻ khớp phiên bản trong mã -> cổng CI -> dựng hai APK KHÔNG có bí mật nào -> job `ky`
 # (Environment `release`: chỉ thẻ v*, có người duyệt) ký lại bằng khoá thật -> Release NHÁP
-# -> VirusTotal. Bản thử sạch thì tự công bố; bản ổn định luôn để nháp chờ người công bố.
+# -> VirusTotal. Bản thử quét sạch thì tự công bố; bản ổn định, hoặc khi thiếu VT_API_KEY nên
+# không quét được, để nháp chờ người công bố.
 #
 # KHÔNG dùng cache ở đây: cache bị đầu độc từ một PR sẽ đi thẳng vào APK phát hành.
 # Khoá và vân tay: docs/ARCHITECTURE.md mục 12.2.
@@ -91,6 +92,8 @@ jobs:
     needs: [phien-ban, cong-ci]
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    outputs:
+      bam: ${{ steps.bam.outputs.bam }}
     env:
       V: ${{ needs.phien-ban.outputs.v }}
     steps:
@@ -136,6 +139,15 @@ jobs:
           co=$(stat -c %s "chua-ky/tsulich_${V}_android-arm64.apk")
           [ "$co" -le 25000000 ] || { echo "::error::APK arm64 $co byte, vượt 25 MB"; exit 1; }
 
+      # Mã băm đi qua đầu ra của job, không qua artifact: job khác trong cùng lượt chạy có thể
+      # ghi đè artifact, nhưng không sửa được đầu ra của job này.
+      - name: Chốt mã băm APK chưa ký
+        id: bam
+        working-directory: chua-ky
+        run: |
+          set -euo pipefail
+          { echo 'bam<<HET_BAM'; sha256sum -- *.apk; echo HET_BAM; } | tee -a "$GITHUB_OUTPUT"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: chua-ky
@@ -150,6 +162,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: release
+    outputs:
+      bam: ${{ steps.bam.outputs.bam }}
     env:
       V: ${{ needs.phien-ban.outputs.v }}
     steps:
@@ -166,10 +180,14 @@ jobs:
       - name: APK đúng là bản cần ký
         env:
           MA: ${{ needs.phien-ban.outputs.ma }}
+          BAM: ${{ needs.dung.outputs.bam }}
         run: |
           set -euo pipefail
           bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           [ "$(find chua-ky -type f | wc -l)" = 2 ] || { echo "::error::Cần đúng hai APK"; exit 1; }
+          [ "$(grep -c . <<<"$BAM")" = 2 ] || { echo "::error::Thiếu mã băm từ job dựng"; exit 1; }
+          (cd chua-ky && sha256sum --strict -c - <<<"$BAM") \
+            || { echo "::error::APK khác bản job dựng đã tạo - KHÔNG ký"; exit 1; }
           for arch in arm64 universal; do
             tt=$("$bt/aapt2" dump badging "chua-ky/tsulich_${V}_android-${arch}.apk")
             grep -q "^package: name='com.tsumind.tsulich' versionCode='$MA' versionName='$V' " <<<"$tt" \
@@ -220,6 +238,13 @@ jobs:
           TSULICH_UPDATER_KEY: ${{ secrets.TSULICH_UPDATER_KEY }}
         run: python3 -I packaging/tools/mo_ta_goi.py --version "$V" --dist dist --out dist
 
+      - name: Chốt mã băm gói đã ký
+        id: bam
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          { echo 'bam<<HET_BAM'; sha256sum -- *; echo HET_BAM; } | tee -a "$GITHUB_OUTPUT"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: da-ky
@@ -269,6 +294,17 @@ jobs:
         with:
           name: da-ky
           path: dist
+
+      - name: Gói đúng là bản job ký đã tạo
+        working-directory: dist
+        env:
+          BAM: ${{ needs.ky.outputs.bam }}
+        run: |
+          set -euo pipefail
+          so=$(find . -type f | wc -l)
+          [ "$so" -ge 6 ] && [ "$(grep -c . <<<"$BAM")" = "$so" ] \
+            || { echo "::error::Số tệp $so khác danh sách của job ký"; exit 1; }
+          sha256sum --strict -c - <<<"$BAM"
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

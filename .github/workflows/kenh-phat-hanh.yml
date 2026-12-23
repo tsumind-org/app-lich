@@ -29,6 +29,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40 # 3 kênh × (3 lần thử lại × 120 giây + chờ HTTP) + lượt latest_pre
     environment: versions
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,6 +46,15 @@ jobs:
           set -euo pipefail
           v="${INPUT_VERSION:-${TAG#v}}"
           python3 -I .standards/scripts/nang-ban-ke.py --channel tu-dong --version "${v:-tu-release}" | tee -a "$GITHUB_STEP_SUMMARY"
+      # Riêng của repo: bản do người công bố đi đường này chứ không qua job nang-latest của release.yml,
+      # nên bước kiểm sau (APP_INTEGRITY.md 2.1.3 điểm 6) phải có ở cả đây.
+      - name: Kiểm sau phát hành - bản kê công khai thấy bản vừa xuất bản (HD-0211)
+        if: ${{ github.event_name == 'release' }}
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          python3 -I .standards/scripts/nang-ban-ke.py --kiem-sau --version "${TAG#v}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Bù latest_pre - pre-release -beta.N mới nhất (HD-0212)
         if: ${{ !cancelled() && github.event_name != 'release' && inputs.version == '' }}
         env:
@@ -51,3 +63,15 @@ jobs:
         run: |
           set -euo pipefail
           python3 -I .standards/scripts/nang-ban-ke.py --channel github --version tu-release --pre | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Mở Issue - chưa nâng được bản kê
+        if: ${{ failure() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Kênh phát hành: chưa nâng được bản kê tsumind.com"
+          body="Lượt chạy lỗi: $RUN. Người dùng bản cũ có thể chưa thấy yêu cầu cập nhật (APP_INTEGRITY.md 2.1.3)."
+          so="$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)"
+          if [[ -n "$so" ]]; then gh issue comment "$so" -R "$GITHUB_REPOSITORY" --body "$body"
+          else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "$body"; fi
