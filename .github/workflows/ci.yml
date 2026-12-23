@@ -65,6 +65,10 @@ jobs:
       - name: Lớp chặn panic ở biên API
         run: cargo run --release -p tsulich-core --example panic_qua_bien_api
 
+      # Thêm hay nâng crate mà quên sinh lại thì app phát hành thiếu thông báo giấy phép.
+      - name: Tệp giấy phép của app khớp Cargo.lock
+        run: python3 scripts/sinh-giay-phep-app.py --check
+
   wasm:
     name: Dựng lõi cho WebAssembly
     runs-on: ubuntu-latest
@@ -116,6 +120,10 @@ jobs:
       - name: Cổng ngân sách
         working-directory: apps/web
         run: npm run check:budget
+
+      - name: Test script lấy bản phát hành cho trang tải về
+        working-directory: apps/web
+        run: npm test
 
       - name: Ảnh Open Graph đúng cỡ
         working-directory: apps/web

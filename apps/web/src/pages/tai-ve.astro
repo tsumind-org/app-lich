@@ -1,0 +1,110 @@
+---
+/**
+ * Tải về - khối bắt buộc của website sản phẩm (`PRODUCT_POLICY.md` mục 5.1).
+ *
+ * `MUST NOT` hiện địa chỉ kho mã ở đây (mục 3.10): nút dẫn `/tai/...` trên miền
+ * này, `_redirects` chuyển tiếp.
+ */
+import Base from '../layouts/Base.astro';
+import { banPhatHanh as ban, dungLuong } from '../lib/ban-phat-hanh';
+
+const TEN_GOI = {
+  arm64: { ten: 'Bản arm64', moTa: 'Cho hầu hết điện thoại đang dùng. Chọn bản này trước.' },
+  universal: {
+    ten: 'Bản đa năng',
+    moTa: 'Cho máy cũ 32-bit, hoặc khi bản arm64 báo không cài được.',
+  },
+} as const;
+
+const description =
+  'Tải TsuLich cho Android trực tiếp từ TsuMIND: gói cài đã ký, mã SHA-256 và cách kiểm tệp ' +
+  'trước khi cài.';
+---
+
+<Base title="Tải về" description={description} path="/tai-ve">
+  <section class="section">
+    <div class="shell prose">
+      <h1>Tải TsuLich cho Android</h1>
+      {
+        ban ? (
+          <p>
+            Bản {ban.phienBan}, phát hành ngày {ban.ngay}. Cần Android 7.0 trở lên. Miễn phí, không
+            quảng cáo, không tài khoản.
+          </p>
+        ) : (
+          <p>
+            Bản chính thức đầu tiên đang được chuẩn bị. Khi phát hành, nút tải và mã SHA-256 sẽ hiện
+            ngay ở trang này. Trong lúc chờ, bạn <a href="/">xem lịch trên web</a>.
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    ban && (
+      <section class="section">
+        <div class="shell">
+          <h2>Chọn gói cài</h2>
+          <div class="grid">
+            {ban.tep.map((goi) => (
+              <article class="card">
+                <h3>{TEN_GOI[goi.loai].ten}</h3>
+                <p>{TEN_GOI[goi.loai].moTa}</p>
+                <p>
+                  <a
+                    class={goi.loai === 'arm64' ? 'button button--primary' : 'button'}
+                    href={goi.url}
+                  >
+                    Tải {TEN_GOI[goi.loai].ten.toLowerCase()}, {dungLuong(goi.kichThuoc)}
+                  </a>
+                </p>
+                <p class="note">
+                  SHA-256: <code class="ma-bam">{goi.sha256}</code>
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    ban && (
+      <section class="section">
+        <div class="shell prose">
+          <h2>Cách cài</h2>
+          <ol>
+            <li>Tải gói bằng trình duyệt trên điện thoại rồi mở tệp vừa tải.</li>
+            <li>
+              Android hỏi quyền cài ứng dụng từ nguồn này: cho phép trình duyệt của bạn. Cài xong có
+              thể tắt lại quyền đó.
+            </li>
+            <li>
+              Google Play Protect có thể đề nghị quét ứng dụng, vì gói không đến từ Google Play. Bạn
+              nên cho quét rồi cài tiếp.
+            </li>
+          </ol>
+          <p>
+            Các bản sau, TsuLich tự báo và cập nhật ngay trong app, giữ nguyên ghi chú và cài đặt.
+            Đừng gỡ app để cài bản mới: gỡ là mất ghi chú.
+          </p>
+
+          <h2>Kiểm tệp trước khi cài</h2>
+          <p>So mã SHA-256 của tệp đã tải với mã ở trên. Trên máy tính Windows:</p>
+          <pre class="lenh" tabindex="0"><code>{`Get-FileHash ${ban.tep[0]?.ten} -Algorithm SHA256`}</code></pre>
+          <p>Trên Linux hoặc macOS:</p>
+          <pre class="lenh" tabindex="0"><code>{`shasum -a 256 ${ban.tep[0]?.ten}`}</code></pre>
+          <p>
+            Mã của mọi tệp cũng nằm trong <a href={ban.sums}>SHA256SUMS.txt</a>. Vân tay SHA-256 của
+            chứng thư ký, đối chiếu bằng <code>apksigner verify --print-certs</code>:
+          </p>
+          <p>
+            <code class="ma-bam">{ban.vanTay}</code>
+          </p>
+        </div>
+      </section>
+    )
+  }
+</Base>

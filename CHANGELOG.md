@@ -4,6 +4,15 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ## [Chưa phát hành]
 
+## [26.12.2305] - 23/12/2026
+
+Bản chính thức đầu tiên của app Android.
+
+### Thêm
+
+- Màn "Giấy phép phần mềm" trong Cài đặt: TsuLich và mọi thư viện bên thứ ba.
+- Website có trang Tải về, kèm mã SHA-256 và cách kiểm tệp trước khi cài.
+
 ### Đổi
 
 - Giấy phép chuyển từ MIT sang AGPL-3.0-only. Các bản tới hết `26.12.2304-beta.1` vẫn theo MIT.

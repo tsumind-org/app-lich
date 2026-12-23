@@ -31,11 +31,10 @@ cả trong lịch sử git, đó là **sự cố**: báo ngay theo mục 3.
 
 | Phiên bản TsuLich | Trạng thái | Nhận cập nhật bảo mật |
 | --- | --- | --- |
-| `main` (chưa phát hành) | Đang phát triển | Có - vá thẳng trên `main` |
-| Bản phát hành | Chưa có bản nào | - |
+| Bản chính thức mới nhất | Đang hỗ trợ | Có |
+| Bản cũ hơn và bản thử (`-beta.N`) | Hết hỗ trợ | Không - cập nhật lên bản mới nhất |
 
-Khi có bản phát hành đầu tiên, chỉ **bản mới nhất** nhận cập nhật bảo mật. Người dùng app Android
-nhận bản vá qua kênh phát hành (Google Play hoặc trang Releases của repo này).
+App Android tự báo và cập nhật ngay trong app; gói cài cũng ở https://lich.tsumind.com/tai-ve.
 
 ## 3. Báo cáo lỗ hổng
 

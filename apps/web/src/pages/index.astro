@@ -8,6 +8,7 @@
  * giữ nguyên hero, ảnh chụp thật của app Android nằm ở khối tính năng (xếp so
  * le chữ - ảnh) và khối "App Android" riêng. Xem `docs/ARCHITECTURE.md` mục 10.
  */
+import { banPhatHanh as ban } from '../lib/ban-phat-hanh';
 import Base from '../layouts/Base.astro';
 import DayDetail from '../components/DayDetail.astro';
 import MonthGrid from '../components/MonthGrid.astro';
@@ -97,9 +98,10 @@ const faq = [
   },
   {
     q: 'Có app cho điện thoại chưa?',
-    a:
-      'Bản Android đang được làm và đã chạy được - ảnh trên trang này chụp từ chính bản đó. Chưa ' +
-      'phát hành nên chưa có nút tải; ngày phát hành sẽ ghi ở trang nhật ký phiên bản.',
+    a: ban
+      ? `Có, cho Android 7.0 trở lên. Bản ${ban.phienBan} tải ở trang Tải về của website này, kèm mã SHA-256 để kiểm tệp.`
+      : 'Bản Android đang được làm và đã chạy được - ảnh trên trang này chụp từ chính bản đó. Bản ' +
+        'chính thức chưa phát hành; khi có, nút tải sẽ hiện ở trang Tải về.',
   },
 ] as const;
 
@@ -109,8 +111,11 @@ const faq = [
  */
 const platforms = [
   { name: 'Web', status: 'Dùng được ngay trên trang này' },
-  { name: 'Android', status: 'Đang phát triển' },
-] as const;
+  {
+    name: 'Android',
+    status: ban ? `Có bản ${ban.phienBan}, Android 7.0 trở lên` : 'Đang phát triển',
+  },
+];
 
 const description =
   'Lịch âm dương Việt Nam: xem lịch tháng, đổi ngày âm dương 1900-2100, can chi, tiết khí, ' +
@@ -124,10 +129,10 @@ const jsonLd = JSON.stringify({
   operatingSystem: 'Web, Android',
   description,
   url: 'https://lich.tsumind.com',
-  // `CERTIFICATION.md` mục 2.2 điểm 2 đòi `downloadUrl`. Bản Android chưa phát
-  // hành, nên đường tải duy nhất đang có là chính trang này: mở là dùng được,
-  // không phải cài gì.
-  downloadUrl: 'https://lich.tsumind.com',
+  // `CERTIFICATION.md` mục 2.2 điểm 2 đòi `downloadUrl`. Chưa có bản Android thì
+  // đường tải là chính trang này: mở là dùng được, không phải cài gì.
+  downloadUrl: ban ? 'https://lich.tsumind.com/tai-ve' : 'https://lich.tsumind.com',
+  ...(ban ? { softwareVersion: ban.phienBan } : {}),
   screenshot: [
     'https://lich.tsumind.com/anh/sang-2-lich-thang.png',
     'https://lich.tsumind.com/anh/sang-1-hom-nay.png',
@@ -153,6 +158,7 @@ const jsonLd = JSON.stringify({
         </p>
         <p>
           <a class="button button--primary" href="/doi-ngay">Đổi ngày âm dương</a>
+          {ban && <a class="button" href="/tai-ve">Tải cho Android</a>}
         </p>
         <DayDetail day={buildDay} />
       </div>
@@ -250,8 +256,8 @@ const jsonLd = JSON.stringify({
         }
       </ul>
       <p class="note">
-        Bản Android chưa phát hành nên chưa có nút tải. Ngày phát hành thật sẽ xuất hiện ở
-        <a href="/nhat-ky">nhật ký phiên bản</a>, không hứa trước.
+        {ban ? 'Gói cài và mã SHA-256' : 'Bản Android chính thức chưa phát hành. Khi có, nút tải sẽ hiện'}
+        ở trang <a href="/tai-ve">Tải về</a>.
       </p>
     </div>
   </section>

@@ -14,6 +14,7 @@ const PAGES = [
   { path: '/', priority: '1.0' },
   { path: '/doi-ngay', priority: '0.8' },
   { path: '/am-lich', priority: '0.7' },
+  { path: '/tai-ve', priority: '0.8' },
   { path: '/nhat-ky', priority: '0.5' },
   { path: '/privacy', priority: '0.3' },
   { path: '/terms', priority: '0.3' },

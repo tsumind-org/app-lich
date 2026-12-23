@@ -3,7 +3,7 @@ description: Lịch Việt âm dương xem được khi không có mạng, dữ 
 publish_to: none
 
 # versionName + versionCode của Android. Tăng theo `VERSIONING.md`.
-version: 26.12.2304-beta.1+26122304
+version: 26.12.2305+26122305
 
 environment:
   sdk: ^3.14.2
@@ -37,3 +37,5 @@ flutter:
   assets:
     # Huy hiệu bản cũ, chép từ .standards/templates/update-badge/png/.
     - assets/update-badge/
+    # Sinh bởi scripts/sinh-giay-phep-app.py.
+    - assets/giay-phep/
