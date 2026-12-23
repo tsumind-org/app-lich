@@ -107,7 +107,7 @@ Danh sách lấy từ **manifest đã gộp** của bản dựng, không phải 
 | `android.permission.RECEIVE_BOOT_COMPLETED` | Có | Báo thức của `AlarmManager` mất hết khi tắt nguồn; quyền này để đặt lại lời nhắc mà không bắt người dùng mở app |
 | `com.tsumind.tsulich.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Có | Quyền **tự khai của chính app** (tiền tố là `applicationId`), do `androidx.core` thêm. Không xin gì của hệ, **không hiện trên Play Console** |
 | `android.permission.INTERNET` | Có | Đọc bản kê phiên bản đã ký ở `tsumind.com`. Quyền thường, không phải khai biểu mẫu |
-| `android.permission.REQUEST_INSTALL_PACKAGES` | **Chỉ kênh tải trực tiếp** | Cập nhật một chạm. Google Play cấm app tự cập nhật ngoài cơ chế của Play ⇒ P10 `MUST` tách biến thể `play` không có quyền này và không có mã cài gói |
+| `android.permission.REQUEST_INSTALL_PACKAGES` | **Chỉ kênh tải trực tiếp** | Cập nhật một chạm. Google Play cấm app tự cập nhật ngoài cơ chế của Play ⇒ P10 `MUST` tách biến thể `play` không có quyền này, không có mã cài gói và không xin quyền thông báo lúc cập nhật |
 
 **Không có quyền nhạy cảm nào** (`SCHEDULE_EXACT_ALARM`, vị trí, danh bạ, máy ảnh, bộ nhớ, SMS,
 nhật ký cuộc gọi), nên **không phải** điền biểu mẫu khai báo quyền nhạy cảm và không cần video

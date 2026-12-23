@@ -14,7 +14,7 @@
     "unofficial_test": "apps/mobile/test/features/cap_nhat_test.dart",
     "relaunch": {
       "test": "apps/mobile/test/features/cap_nhat_test.dart",
-      "device_check": "23/12/2026 - Android 16 (API 36), máy ảo x86_64: cập nhật thật từ N-1 lên N, hệ chặn tự mở lại nên hiện thông báo chạm để mở, mở đúng tab. Android 13, Galaxy M32 máy thật, bản ký thật: cập nhật xong, dữ liệu còn; hệ cũng chặn tự mở lại, thông báo chạm để mở hiện và mở được"
+      "device_check": "23/12/2026 - Android 16 (API 36), máy ảo x86_64: cập nhật thật từ N-1 lên N, hệ chặn tự mở lại nên hiện thông báo chạm để mở, mở đúng tab. Android 13, Galaxy M32 máy thật, bản ký thật: cập nhật xong, dữ liệu còn; hệ cũng chặn tự mở lại; đã cấp quyền thông báo thì thông báo chạm để mở hiện và mở được"
     }
   },
   "legacy_mechanism": null,
