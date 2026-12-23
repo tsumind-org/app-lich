@@ -27,7 +27,7 @@ HD-0242 coi như xong phần chuẩn bị: Environment `versions`, ruleset thẻ
    "Chưa phát hành" của `CHANGELOG.md`, gộp PR, đẩy thẻ. **Thẻ đầu phải là bản thử**: bước ký chưa chạy lần nào.
 2. ✅ Duyệt job `ky` ở Environment `release`: **chủ dự án bấm trên GitHub**. `duyet-moi-truong.py` không dùng được
    ở đây, vì tài khoản agent không phải người duyệt.
-3. Cài APK từ Release lên máy thật Android 14 trở xuống, rồi cập nhật lên bản thử thứ hai: đây là nhánh tự mở lại chưa
+3. ⏳ Bản thử hai `v26.12.2302-beta.1` đã công bố, chờ `XD-0089` để thử cập nhật trong app. Cài APK từ Release lên máy thật Android 14 trở xuống, rồi cập nhật lên bản thử thứ hai: đây là nhánh tự mở lại chưa
    thử. Bản thử thứ hai phải tăng `NN` (`ARCHITECTURE.md` mục 12.8).
 4. Ra bản ổn định; khối tải về trên website: đường trên miền `lich.tsumind.com`, kèm SHA-256, không lộ GitHub
    (`logs/STATE.md` điểm 26). Gửi phiếu `WEB`.
