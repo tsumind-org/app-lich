@@ -936,8 +936,9 @@ Hai bẫy của Flutter đã gặp ở phím Quay lại, đều làm mất chữ
 
 `.github/workflows/release.yml` chạy khi đẩy thẻ `v<phiên bản>`:
 
-1. Thẻ nằm trên `main`, khớp `pubspec.yaml` và `appVersion`; mục `tsulich` đã nối với bản kê; cổng CI đầy đủ.
-2. Dựng hai APK, `arm64` và `universal`, ở job **không có bí mật nào** và không dùng cache.
+1. Thẻ nằm trên `main`, khớp `pubspec.yaml` và `appVersion`; cổng "đã nối" với bản kê (chỉ
+   nhắc, chưa chặn, cho tới khi có bản chính thức đầu tiên); cổng CI đầy đủ.
+2. Dựng hai APK, `arm64` và `universal`, bằng bản Rust ghim, ở job **không có bí mật nào** và không dùng cache.
 3. Job `ky` (Environment `release`, chờ duyệt): kiểm lại tên gói, phiên bản và cờ gỡ lỗi, ký, đối chiếu vân
    tay ghim, rồi ký mô tả gói. Hai khoá chỉ có ở job này.
 4. SBOM, `SHA256SUMS`, chứng thực nguồn gốc, Release **nháp**, quét VirusTotal.
