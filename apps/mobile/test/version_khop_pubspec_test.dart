@@ -37,11 +37,11 @@ void main() {
     );
   });
 
-  test('phiên bản theo khuôn SemVer ba số', () {
+  test('phiên bản theo khuôn ba số, bản thử có hậu tố', () {
     expect(
       app.appVersion,
-      matches(RegExp(r'^\d+\.\d+\.\d+$')),
-      reason: 'VERSIONING.md: phiên bản là ba số cách nhau bằng dấu chấm',
+      matches(RegExp(r'^\d+\.\d+\.\d+(-(beta|rc)\.\d+)?$')),
+      reason: 'VERSIONING.md: phiên bản là ba số, kèm -beta.N hoặc -rc.N khi là bản thử',
     );
   });
 }

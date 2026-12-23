@@ -337,24 +337,12 @@
    repo ở **`targetSdk = 36`**, nên dòng đó áp **đủ**, không phải "sẽ áp" như điểm 17 viết.
    Máy này **không có cả `adb`**. Chi tiết: phiếu `BG-TQ5WN` mục 3.2.
 
-23. 🟠 **Bản kê công khai KHÔNG có mục `tsulich` - cổng "đã nối" sẽ chặn phát hành.** Đo trực tiếp
-   16/12: `https://tsumind.com/.well-known/tsudev/versions.json` trả **200** với **5** sản phẩm
-   (`lotus-share`, `tsudisk`, `tsufiles`, `tsuscan`, `tsutmylink`) và **không có** `tsulich`. Cổng
-   `nang-ban-ke.py --kiem-da-noi` (HD-0211) đọc đúng tệp đó. Bản kê thuộc website chính
-   `tsumind-org/tsumind`, **repo của phiên khác** ⇒ `MUST` gửi phiếu `HD`, và gửi **đầu phiên** vì
-   nó chờ được 7 ngày. Kèm theo: job `nang-latest` cần Environment `versions` + `TSU_VERSIONS_TOKEN`
-   mà repo **chưa có** (đo 16/12: chỉ có Environment `production` với hai secret Cloudflare).
+23. 🟠 **Chờ bí mật nâng bản kê (HD-0242).** 23/12/2026: Environment `versions` và ruleset thẻ `v*` đã có. Còn
+   website chính nạp `TSU_VERSIONS_TOKEN` (`bi-mat-nang-ban-ke.sh --dat tsulich app-lich github`). Thiếu nó thì
+   Release vẫn ra, nhưng app đang chạy không biết có bản mới.
 
-24. 🟡 **Hai cổng phát hành đang xanh VÌ CHƯA CÓ GÌ ĐỂ KIỂM, không phải vì đã đúng.** Đo 16/12:
-   `check-install-update.sh` thoát 0 với `không có bộ cài/app-integrity.json - không áp dụng`, và
-   cổng 5e trả `không có workflow phát hành sản phẩm`. Thêm `kenh-phat-hanh.yml` là **bật toàn bộ**
-   danh sách nghiệm thu `APP_INTEGRITY.md` mục 8 cùng một lúc ⇒ viết `app-integrity.json` và các
-   test của cổng phiên bản **trước**, workflow **sau cùng**.
-   **Mốc cứng**: cổng 5e LƯU Ý tới hết **22/12/2026**, **TRƯỢT từ 23/12/2026**.
-   Và đã quét `apps/mobile/lib`: cổng phiên bản (`APP_INTEGRITY.md` mục 2) **chưa có dòng mã nào** -
-   không modal "bản cũ phải cập nhật", không huy hiệu vàng/đỏ, không modal "Phiên bản không chính
-   thức"; `AndroidManifest.xml` có hai receiver nhưng **không có** `ACTION_MY_PACKAGE_REPLACED`.
-   Chi tiết và thứ tự làm: phiếu `BG-TQ5WN` mục 4.
+24. ✅ **Cổng phiên bản, `app-integrity.json` và workflow phát hành đã có** (23/12/2026). Workflow chưa chạy lần
+   nào: bước ký chỉ được chứng minh ở thẻ đầu tiên, nên thẻ đầu `MUST` là `-beta.1`.
 
 25. 🟠 **Bản dựng release của app CHƯA BAO GIỜ chạy được, và không ai biết** - sửa 16/12/2026
    (PR #34). Lượt `flutter build apk --release` đầu tiên của repo trượt ở
@@ -426,11 +414,9 @@
 30. ~~🟠 **Ảnh chụp app ở `assets/store/android/` đã cũ**~~ - **XONG 22/12/2026**, chụp lại đủ 10 ảnh trên giả lập
    của máy chính. Cách chạy giả lập ở máy này: mục "Đã hoàn thành" cùng ngày.
 
-31. 🟡 **Rà sâu 22:51 22/12/2026: 1 vi phạm**, là hai cảnh báo Scorecard quá hạn, không sửa bằng mã được;
-   lý do ở `docs/THREAT_MODEL.md` mục 8. Hook sẽ còn nhắc vì script không đọc tệp đó. Dependabot, secret,
-   `npm audit`, gitleaks: 0. **Chưa quét** `cargo audit` (máy thiếu `cargo-audit`) và tsuguard (chưa phát
-   hành). Bẫy: script gọi `gh auth status` không kèm `--active`, nên một tài khoản `gh` phụ hỏng token là
-   nó báo `Chưa đăng nhập`; chủ dự án đã đăng nhập lại. Chưa gửi phiếu cho bộ quy ước.
+31. 🟡 **Rà sâu 23/12/2026: còn cảnh báo Scorecard quá hạn**, không sửa bằng mã được; lý do ở
+   `docs/THREAT_MODEL.md` mục 8. Lỗ hổng `domutils` đã vá (#53). **Chưa quét** `cargo audit` (máy thiếu
+   `cargo-audit`; `cargo-deny` có chạy) và tsuguard (chưa phát hành).
 
 32. 🔴 **[OWNER] Sao lưu hai khoá ký - hiện CHƯA có bản nào ngoài máy này (23/12/2026).** Chạy
    `./scripts/sao-luu-khoa-ky.sh` trong terminal thật, ổ USB đã cắm: script mã hoá bằng mật khẩu bạn tự đặt, kiểm giải
@@ -449,6 +435,12 @@
 > phiên (#7 tới #17), không nhánh phụ nào còn mở ngoài ba PR Dependabot có từ trước.
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 23/12/2026 - **P9 phần app và workflow phát hành** (#52, #54). Cổng phiên bản, cập nhật một chạm, hai khoá ký;
+  nghiệm thu trên giả lập Android 16 (`ARCHITECTURE.md` 12.7). Ba lượt rà độc lập và lượt thử trên máy tìm ra năm
+  đường làm mất ghi chú hoặc bản sao lưu, đều đã sửa kèm test hoặc ca thử. Đáng nhớ nhất: phím Quay lại phải thử
+  **khi app mở từ widget hoặc thông báo**, vì Android huỷ activity ở ca đó còn mở từ biểu tượng thì không.
+- 23/12/2026 - **Vá `domutils`** trong cây dựng website (#53).
 
 - 23/12/2026 - **Nâng Astro 7.5.2, material_ui 1.14.0** (thay PR #41, #43) và **bỏ liên kết GitHub trên website**
   (👤 26). Không nâng TypeScript 7 (PR #42): `@astrojs/check` 0.9.12 chỉ nhận TypeScript 5 và 6.
