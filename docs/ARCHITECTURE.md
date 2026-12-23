@@ -490,6 +490,8 @@ chuỗi băm SHA-256 từng tệp và một ghi chú trung thực rằng dòng b
 - Nút dẫn `/tai/<thẻ>/<tệp>` trên miền này; `public/_redirects` (sinh ra, không commit) chuyển đúng từng tệp
   của mọi bản chính thức tới nơi lưu.
 - Phát hành xong thì chạy tay `trien-khai-web.yml`, không thì chờ lượt dựng hằng đêm.
+- Ngay sau khi triển khai, `/tai/...` có thể lúc 302 lúc 404 trong một, hai phút vì bản mới chưa tới hết các máy biên
+  của Cloudflare (đo 23/12/2026). Gọi lại vài lượt trước khi kết luận là hỏng.
 
 ### 10.9. Việc còn mở của website
 
