@@ -4,6 +4,8 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ## [Chưa phát hành]
 
+## [26.12.2301-beta.1] - 23/12/2026
+
 ### Sửa
 
 - Bản dựng CI của app không chạy được vì một GitHub Action bị ghim nhầm sang mã của action khác.
