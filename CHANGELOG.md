@@ -4,6 +4,10 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ## [Chưa phát hành]
 
+### Đổi
+
+- Giấy phép chuyển từ MIT sang AGPL-3.0-only. Các bản tới hết `26.12.2304-beta.1` vẫn theo MIT.
+
 ## [26.12.2304-beta.1] - 23/12/2026
 
 ### Đổi

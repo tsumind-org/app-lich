@@ -894,7 +894,8 @@ Lỗi ở bất kỳ bước nào ⇒ xoá gói, về modal, bản đang dùng c
 ### 12.6. Giấy phép
 
 Phần cài đặt và mở lại dựa trên mã của Lotus Share, TsuScan và TsuTmyLink - cùng một chủ bản quyền là
-TsuMIND, nên phần dùng lại ở đây được cấp theo **MIT** như toàn bộ repo. Phụ thuộc mới của lõi chỉ
+TsuMIND, nên phần dùng lại ở đây được cấp theo **AGPL-3.0-only** như toàn bộ repo (ADR-0046 của bộ quy ước). Lotus Share là
+bản fork, nhưng các tệp dùng lại đều do TsuMIND viết mới, đã đối chiếu lịch sử git ngày 23/12/2026. Phụ thuộc mới của lõi chỉ
 gồm giấy phép đã có trong danh sách cho phép của `deny.toml`.
 
 ### 12.7. Nghiệm thu trên thiết bị (23/12/2026)
@@ -940,6 +941,16 @@ Hai bẫy của Flutter đã gặp ở phím Quay lại, đều làm mất chữ
 | Google Play Protect | Lần đầu gặp gói lạ thì chen màn "Nên quét ứng dụng"; quét xong báo có vẻ an toàn, cài tiếp được |
 | Tự mở lại, hai lượt | **Bị chặn** (`Background activity start`), về màn hình chính |
 | Như trên, đã cấp quyền thông báo | Thông báo "chạm để mở lại" hiện và mở được |
+
+Cùng máy, `26.12.2303-beta.1` lên `26.12.2304-beta.1`, là lượt đầu có xin quyền thông báo trước khi cài:
+
+| Ca | Kết quả |
+| --- | --- |
+| Cho phép thông báo | Lên bản mới; thông báo "chạm để mở lại" hiện sau khoảng 10 giây và mở được |
+| Không cho phép | Vẫn lên bản mới; không có thông báo, mở từ màn hình chính bình thường |
+| Play Protect quét 77 giây | Vượt hạn 60 giây của phiên cài mà không bị huỷ, vì hệ đã bắt đầu cài |
+
+Hai ca đầu cho cùng kết quả trên máy ảo Android 16.
 
 Tài liệu trước đây ghi Android 14 trở xuống tự mở được. Phép đo này bác bỏ điều đó với Android 13; Android 14 chưa đo.
 

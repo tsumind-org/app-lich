@@ -16,6 +16,7 @@ pub const MAX_PACKAGE_BYTES: u64 = 200 * 1024 * 1024;
 ///
 /// Đây là lớp máy: `MUST NOT` hiện hay mở địa chỉ này cho người dùng
 /// (`PRODUCT_POLICY.md` mục 3.10).
+// GHLINK-MAY: máy tải gói cập nhật đã ký, không hiện cho người dùng
 pub const RELEASE_BASE: &str = "https://github.com/tsumind-org/app-lich/releases/download";
 
 /// Biến thể APK, theo kiến trúc của tiến trình đang chạy.

@@ -64,11 +64,11 @@ TsuLich không có tài khoản, không quảng cáo, không bán gì. App khôn
 Quyền hiện thông báo và quyền đặt lại lời nhắc sau khi khởi động lại máy chỉ phục vụ phần nhắc
 việc. Quyền mạng chỉ để kiểm có bản mới. Không quyền nào đọc dữ liệu của bạn.
 
-Mã nguồn mở, giấy phép MIT. Thuộc hệ sinh thái TsuMIND.
+Mã nguồn mở, giấy phép AGPL-3.0. Thuộc hệ sinh thái TsuMIND.
 ```
 
 Nguồn từng con số: `docs/ARCHITECTURE.md` mục 5 (múi giờ, các năm lệch),
-`crates/tsulich-core/tests/doi-chieu/` (73 412 ngày), `LICENSE` (MIT).
+`crates/tsulich-core/tests/doi-chieu/` (73 412 ngày), `LICENSE` (AGPL-3.0).
 
 ## 3. An toàn dữ liệu (Data safety) - **phần quan trọng nhất**
 

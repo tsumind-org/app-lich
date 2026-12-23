@@ -12,7 +12,7 @@
   "aliases": ["tsulich", "Tsu LICH", "com.tsumind.tsulich"],
   "website": ["lich.tsumind.com"],
   "stack": ["rust", "dart", "typescript"],
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "data": { "personal_data": false },
   "depends_on": [],
   "transfer_ready": false,

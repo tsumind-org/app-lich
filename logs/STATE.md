@@ -340,8 +340,10 @@
 23. ✅ **Bản kê đã có `tsulich`** (23/12/2026, lượt 51300851290), sau khi `XD-0089` xong. Máy chủ dùng
    `GITHUB_READ_TOKEN` ở Render: 👤 token hết hạn thì bản thử lại không nâng được, thay trước hạn.
    **Đã thử trên Galaxy M32** (Android 13) với bản ký thật: cập nhật trọn vẹn, nhưng hệ chặn tự mở lại và app không báo gì.
-   Sửa ở `26.12.2303-beta.1`: xin quyền thông báo trước khi cài. **Còn phải thử** bằng một lượt 2303 lên 2304, rồi mới ra
-   bản chính thức. Nối điện thoại: `adb.exe` của Windows, vì WSL không thấy USB.
+   Sửa ở `26.12.2303-beta.1`: xin quyền thông báo trước khi cài. **Lượt 2303 lên 2304 đã ĐẠT** trên M32 và máy ảo Android 16, cả
+   khi cho phép lẫn từ chối (`docs/ARCHITECTURE.md` mục 12.7). Điều kiện kỹ thuật cho bản chính thức đã đủ.
+   Nối điện thoại: `adb.exe` của Windows, vì WSL không thấy USB.
+   Bẫy: bấm "Create release" trên trang Releases tạo một mục rỗng, cổng nâng bản kê báo lỗi. Chỉ duyệt ở trang lượt chạy.
 
 24. ✅ **Workflow phát hành đã chạy trọn lần đầu** (23/12/2026, lượt 51275958127). `v26.12.2301-beta.1` đã công bố.
    Chữ ký APK, chữ ký mô tả gói, mã băm và chứng thực nguồn gốc đã kiểm lại độc lập trên tệp tải về. APK universal
