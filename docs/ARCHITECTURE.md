@@ -931,3 +931,22 @@ Hai bẫy của Flutter đã gặp ở phím Quay lại, đều làm mất chữ
 **Dung lượng** bản release: `arm64` 22,1 MB, `x86_64` 23,5 MB (trước P9: 21,6 và 23,0).
 
 **Chưa thử**: Android 14 trở xuống trên máy thật (nhánh tự mở lại).
+
+### 12.8. Phát hành
+
+`.github/workflows/release.yml` chạy khi đẩy thẻ `v<phiên bản>`:
+
+1. Thẻ nằm trên `main`, khớp `pubspec.yaml` và `appVersion`; cổng "đã nối" với bản kê (chỉ
+   nhắc, chưa chặn, cho tới khi có bản chính thức đầu tiên); cổng CI đầy đủ.
+2. Dựng hai APK, `arm64` và `universal`, bằng bản Rust ghim, ở job **không có bí mật nào** và không dùng cache.
+3. Job `ky` (Environment `release`, chờ duyệt): kiểm lại tên gói, phiên bản và cờ gỡ lỗi, ký, đối chiếu vân
+   tay ghim, rồi ký mô tả gói. Hai khoá chỉ có ở job này.
+4. SBOM, `SHA256SUMS`, chứng thực nguồn gốc, Release **nháp**, quét VirusTotal.
+5. Bản thử sạch thì tự công bố. Bản ổn định luôn chờ người công bố. Sau đó bản kê được nâng.
+
+**Mỗi `YY.M.DDNN` chỉ phát hành một lần**, kể cả bản thử. `versionCode` chỉ lấy từ `YY.M.DDNN`, còn app chỉ nhận
+gói có mã lớn hơn. Phát hành `26.12.2401-beta.1` rồi `26.12.2401` là khoá người dùng bản thử mà không cho họ
+đường cập nhật; bản sau phải là `26.12.2402`. Workflow từ chối thẻ vi phạm.
+
+Bản thử ghi đủ hậu tố trong mã (`26.12.2401-beta.1`), để cổng phiên bản biết mình là bản thử
+(`APP_INTEGRITY.md` mục 2.1.4).

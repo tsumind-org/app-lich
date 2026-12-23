@@ -1,0 +1,385 @@
+# Phát hành bản Android khi đẩy thẻ `vYY.M.DDNN` (ổn định) hoặc `vYY.M.DDNN-beta.N`.
+#
+# Thẻ khớp phiên bản trong mã -> cổng CI -> dựng hai APK KHÔNG có bí mật nào -> job `ky`
+# (Environment `release`: chỉ thẻ v*, có người duyệt) ký lại bằng khoá thật -> Release NHÁP
+# -> VirusTotal. Bản thử sạch thì tự công bố; bản ổn định luôn để nháp chờ người công bố.
+#
+# KHÔNG dùng cache ở đây: cache bị đầu độc từ một PR sẽ đi thẳng vào APK phát hành.
+# Khoá và vân tay: docs/ARCHITECTURE.md mục 12.2.
+name: Phát hành
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phat-hanh-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Cùng bản với ci.yml, đổi cả hai cùng lúc.
+  FLUTTER_VERSION: '3.50.3'
+  FLUTTER_COMMIT: '493b58a7f990b9f69491a0116208c713946ece77'
+
+jobs:
+  phien-ban:
+    name: Phiên bản và cổng phát hành
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      v: ${{ steps.v.outputs.v }}
+      pre: ${{ steps.v.outputs.pre }}
+      ma: ${{ steps.v.outputs.ma }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # Ruleset thẻ là lớp chặn chính; bước này để một thẻ trỏ nhầm nhánh phụ dừng ngay.
+      - name: Thẻ nằm trên main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Thẻ khớp pubspec.yaml, versionCode và hằng trong mã
+        id: v
+        run: |
+          set -euo pipefail
+          t="$GITHUB_REF_NAME"
+          [[ "$t" =~ ^v([0-9]{2})\.([1-9][0-9]?)\.([0-3][0-9]{3})(-(beta|rc)\.[1-9][0-9]{0,2})?$ ]] \
+            || { echo "::error::Thẻ sai khuôn vYY.M.DDNN[-beta.N]: $t"; exit 1; }
+          goc="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}"
+          ma=$(( 10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 10000 + 10#${BASH_REMATCH[3]} ))
+          pre=$([[ -n "${BASH_REMATCH[4]}" ]] && echo true || echo false)
+          v="${t#v}"
+          # Bản thử phải tự biết mình là bản thử (APP_INTEGRITY.md 2.1.4), nên mã mang đủ hậu tố.
+          grep -qxF "version: $v+$ma" apps/mobile/pubspec.yaml \
+            || { echo "::error::pubspec.yaml phải ghi 'version: $v+$ma'"; exit 1; }
+          grep -qxF "const String appVersion = '$v';" apps/mobile/lib/main.dart \
+            || { echo "::error::appVersion ở main.dart phải là $v"; exit 1; }
+          # versionCode chỉ lấy từ YY.M.DDNN, mà app chỉ nhận gói có mã LỚN HƠN. Hai bản cùng gốc
+          # (beta.1 rồi beta.2, hay beta rồi chính thức) sẽ khoá người dùng mà không cập nhật được.
+          while read -r cu; do
+            [ "$cu" = "$t" ] && continue
+            [[ "$cu" =~ ^v([0-9]{2})\.([1-9][0-9]?)\.([0-3][0-9]{3})(-|$) ]] || continue
+            ma_cu=$(( 10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 10000 + 10#${BASH_REMATCH[3]} ))
+            [ "$ma_cu" -lt "$ma" ] || { echo "::error::$cu có versionCode $ma_cu, không nhỏ hơn $ma: tăng NN"; exit 1; }
+          done < <(git tag --list 'v*')
+          { echo "v=$v"; echo "pre=$pre"; echo "ma=$ma"; } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Cổng cài đặt và cập nhật một chạm (APP_INTEGRITY.md 8.1)
+        run: .standards/scripts/check-install-update.sh
+
+      - name: Cổng đã nối - bản kê thật có mục sản phẩm (APP_INTEGRITY.md 8.1)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.v }}
+        run: python3 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version "$V"
+
+  # Gồm cả test cổng phiên bản và huy hiệu mà mục 8.1 đòi chạy trước khi phát hành.
+  cong-ci:
+    name: Cổng CI
+    needs: phien-ban
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  dung:
+    name: Dựng APK (chưa ký phát hành)
+    needs: [phien-ban, cong-ci]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      V: ${{ needs.phien-ban.outputs.v }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Flutter (ghim thẻ và commit)
+        run: |
+          set -euo pipefail
+          git clone --depth 1 -b "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_COMMIT"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Hai lượt riêng, cùng versionCode. `--split-per-abi` cộng số vào versionCode nên bị
+      # cấm cho kênh tự cập nhật (VERSIONING.md 2.2.1).
+      - name: Dựng arm64 và universal
+        working-directory: apps/mobile
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/chua-ky"
+          # Không có dòng này thì lõi lịch dựng bằng bản Rust tình cờ có sẵn trên runner.
+          CARGOKIT_TOOLCHAIN=$(sed -nE 's/^channel = "([0-9.]+)"$/\1/p' ../../rust-toolchain.toml)
+          [ -n "$CARGOKIT_TOOLCHAIN" ] || { echo "::error::Không đọc được bản Rust ghim"; exit 1; }
+          export CARGOKIT_TOOLCHAIN
+          flutter pub get --enforce-lockfile
+          flutter build apk --release --target-platform android-arm64
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/chua-ky/tsulich_${V}_android-arm64.apk"
+          flutter build apk --release --target-platform android-arm,android-arm64,android-x64
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/chua-ky/tsulich_${V}_android-universal.apk"
+
+      - name: Quyền, lõi lịch và dung lượng
+        run: |
+          set -euo pipefail
+          ./scripts/check-android-permissions.sh
+          for f in chua-ky/*.apk; do ./scripts/check-apk-has-core.sh "$f"; done
+          # Ngân sách 25 MB mỗi ABI (LANGUAGE_SELECTION.md 5.1); universal chứa ba ABI nên không áp.
+          co=$(stat -c %s "chua-ky/tsulich_${V}_android-arm64.apk")
+          [ "$co" -le 25000000 ] || { echo "::error::APK arm64 $co byte, vượt 25 MB"; exit 1; }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chua-ky
+          path: chua-ky/*
+          if-no-files-found: error
+          retention-days: 1
+
+  # Hai khoá chỉ lộ cho job này. Không chạy mã của bên thứ ba nào ngoài action tải/đẩy tệp.
+  ky:
+    name: Ký APK và mô tả gói (chờ duyệt)
+    needs: [phien-ban, dung]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    env:
+      V: ${{ needs.phien-ban.outputs.v }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: chua-ky
+          path: chua-ky
+
+      # Chữ ký là lời bảo đảm của dự án: chỉ ký đúng app này, đúng bản này, không phải bản gỡ lỗi.
+      - name: APK đúng là bản cần ký
+        env:
+          MA: ${{ needs.phien-ban.outputs.ma }}
+        run: |
+          set -euo pipefail
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          [ "$(find chua-ky -type f | wc -l)" = 2 ] || { echo "::error::Cần đúng hai APK"; exit 1; }
+          for arch in arm64 universal; do
+            tt=$("$bt/aapt2" dump badging "chua-ky/tsulich_${V}_android-${arch}.apk")
+            grep -q "^package: name='com.tsumind.tsulich' versionCode='$MA' versionName='$V' " <<<"$tt" \
+              || { echo "::error::$arch: sai tên gói hoặc phiên bản: $(head -1 <<<"$tt")"; exit 1; }
+            if grep -q '^application-debuggable' <<<"$tt"; then echo "::error::$arch là bản gỡ lỗi"; exit 1; fi
+          done
+
+      # Chứng thư PHẢI trùng tệp ghim, cũng là tệp Gradle nhúng vào app. Lệch thì mọi máy
+      # hiện "Phiên bản không chính thức".
+      - name: Ký APK (v2 và v3), đối chiếu vân tay ghim
+        env:
+          STORE: ${{ secrets.TSULICH_APK_STORE }}
+          STORE_PASSWORD: ${{ secrets.TSULICH_APK_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.TSULICH_APK_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [ -n "$STORE" ] || { echo "::error::Thiếu TSULICH_APK_STORE ở Environment release"; exit 1; }
+          ghim=$(tr -d '[:space:]' < data/android/apk-signing-cert.sha256)
+          [[ "$ghim" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Vân tay ghim sai khuôn"; exit 1; }
+          kho="$RUNNER_TEMP/kho-apk"
+          trap 'rm -f "$kho"' EXIT
+          printf '%s' "$STORE" | base64 -d > "$kho"
+
+          kho_vt=$(keytool -exportcert -keystore "$kho" -storetype PKCS12 -storepass:env STORE_PASSWORD \
+            -alias "$KEY_ALIAS" 2>/dev/null | sha256sum | cut -d' ' -f1) \
+            || { echo "::error::Không đọc được chứng thư trong kho khoá"; exit 1; }
+          [ "$kho_vt" = "$ghim" ] || { echo "::error::Kho khoá $kho_vt khác vân tay ghim $ghim"; exit 1; }
+
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir dist
+          for arch in arm64 universal; do
+            f="tsulich_${V}_android-${arch}.apk"
+            "$bt/apksigner" sign --ks "$kho" --ks-type PKCS12 --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD \
+              --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true \
+              --out "dist/$f" "chua-ky/$f"
+            "$bt/apksigner" verify "dist/$f"
+            # build-tools 36 và 37 in hai định dạng khác nhau (KN-0040); bắt buộc đúng một vân tay.
+            vt=$("$bt/apksigner" verify --print-certs "dist/$f" | grep -vi stamp \
+              | sed -nE 's/^.*[Ss]igner.* certificate SHA-256 digest: ([0-9a-f]{64})[[:space:]]*$/\1/p' | sort -u)
+            [ "$vt" = "$ghim" ] || { echo "::error::$f ký ra vân tay [$vt], ghim là $ghim"; exit 1; }
+          done
+          rm -f dist/*.idsig
+
+      - name: Sinh và ký mô tả gói cập nhật
+        env:
+          TSULICH_UPDATER_KEY: ${{ secrets.TSULICH_UPDATER_KEY }}
+        run: python3 -I packaging/tools/mo_ta_goi.py --version "$V" --dist dist --out dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: da-ky
+          path: dist/*
+          if-no-files-found: error
+
+  # Job riêng, chỉ đọc: action của bên thứ ba không được đứng cùng chỗ với gói đã ký.
+  sbom:
+    name: SBOM CycloneDX
+    needs: phien-ban
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: tsulich_${{ needs.phien-ban.outputs.v }}_sbom.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: tsulich_*_sbom.cdx.json
+          if-no-files-found: error
+
+  nhap:
+    name: Chứng thực, Release nháp
+    needs: [phien-ban, ky, sbom]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      V: ${{ needs.phien-ban.outputs.v }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: da-ky
+          path: dist
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom
+          path: dist
+
+      - name: SHA256SUMS
+        working-directory: dist
+        run: sha256sum -- * | tee /dev/stderr > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .
+
+      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+
+      - name: Ký SHA256SUMS bằng Sigstore
+        working-directory: dist
+        run: cosign sign-blob --yes --bundle SHA256SUMS.txt.sigstore.json SHA256SUMS.txt
+
+      - name: Chứng thực nguồn gốc bản dựng
+        id: prov
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'dist/tsulich_*'
+
+      - name: Tạo Release nháp
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUNDLE: ${{ steps.prov.outputs.bundle-path }}
+          PRE: ${{ needs.phien-ban.outputs.pre }}
+        run: |
+          set -euo pipefail
+          cp "$BUNDLE" "dist/tsulich_${V}_provenance.intoto.jsonl"
+          cat > ghi-chu.md <<EOF
+          TsuLich $V - lịch âm dương Việt Nam cho Android 7.0 trở lên.
+
+          - \`tsulich_${V}_android-arm64.apk\`: hầu hết điện thoại hiện nay.
+          - \`tsulich_${V}_android-universal.apk\`: máy 32-bit, máy ảo, hoặc khi không chắc.
+
+          Kiểm tệp tải về: \`sha256sum -c SHA256SUMS.txt --ignore-missing\`, hoặc
+          \`gh attestation verify <tệp> --repo tsumind-org/app-lich\`.
+          EOF
+          cac_co=(--draft --verify-tag --title "TsuLich $V" --notes-file ghi-chu.md)
+          [ "$PRE" = true ] && cac_co+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" "${cac_co[@]}"
+
+  virustotal:
+    needs: nhap
+    permissions:
+      contents: write
+    uses: tsumind-org/.github/.github/workflows/virustotal.yml@8a393ebd89349300637c8c57e89c12492b174e4d # main 18/11/2026
+    with:
+      tag: ${{ github.ref_name }}
+    secrets:
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+
+  cong-bo-ban-thu:
+    name: Công bố bản thử (VirusTotal sạch)
+    needs: [phien-ban, virustotal]
+    if: needs.phien-ban.outputs.pre == 'true' && needs.virustotal.outputs.flagged == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Bỏ trạng thái nháp
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
+
+  # Bản thử do GITHUB_TOKEN công bố không kích hoạt kenh-phat-hanh.yml, nên nâng ngay tại đây.
+  # Bản ổn định do người công bố thì kenh-phat-hanh.yml chạy theo sự kiện release.
+  nang-latest:
+    needs: [phien-ban, cong-bo-ban-thu]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: versions
+    permissions:
+      contents: read
+      issues: write
+    env:
+      VERSION: ${{ needs.phien-ban.outputs.v }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Nâng latest (bản thử - latest_pre) kênh github
+        id: nang
+        continue-on-error: true
+        env:
+          TSU_VERSIONS_TOKEN: ${{ secrets.TSU_VERSIONS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -I .standards/scripts/nang-ban-ke.py --channel github --version "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Kiểm sau phát hành - bản kê công khai thấy bản vừa xuất bản (HD-0211)
+        id: kiem
+        if: steps.nang.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 -I .standards/scripts/nang-ban-ke.py --kiem-sau --version "$VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Mở Issue - chưa nâng được latest
+        if: steps.nang.outcome == 'failure' || steps.kiem.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "Release \`v$VERSION\` đã xuất bản nhưng chưa nâng được \`latest\`/\`latest_pre\` kênh \`github\` trên bản kê tsumind.com (APP_INTEGRITY.md 2.1.3)." "" \
+            "- Lượt chạy: $RUN" \
+            "- 401/503: thiếu/sai \`TSU_VERSIONS_TOKEN\` ở Environment \`versions\` (bí mật RIÊNG sản phẩm) - gửi phiếu cho phiên website chính \`tsumind\` cấp/xoay bằng \`scripts/bi-mat-nang-ban-ke.sh\`; 403 = kênh chưa được cấp." \
+            "- \`download_unverified\`: kiểm trang Release; workflow \`Kenh phat hanh\` tự thử lại mỗi 6 giờ." > body.md
+          title="Chưa nâng latest kênh github cho v$VERSION"
+          so="$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)"
+          if [[ -n "$so" ]]; then gh issue comment "$so" -R "$GITHUB_REPOSITORY" --body-file body.md
+          else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file body.md; fi

@@ -12,6 +12,8 @@ on:
     branches: [main]
   pull_request: {}
   workflow_dispatch: {}
+  # release.yml gọi lại đúng cổng này trước khi dựng bản phát hành.
+  workflow_call: {}
 
 # Mặc định của GitHub là `write` cho nhiều phạm vi. Hạ xuống chỉ đọc theo
 # `SECURITY_BASELINE.md` mục 4.3 và tiêu chí Token-Permissions của Scorecard.

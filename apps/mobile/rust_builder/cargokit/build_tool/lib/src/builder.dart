@@ -147,7 +147,12 @@ class RustBuilder {
   CargoBuildOptions? get _buildOptions =>
       environment.crateOptions.cargo[environment.configuration];
 
-  String get _toolchain => _buildOptions?.toolchain.name ?? 'stable';
+  // TsuLich: Cargokit gốc chỉ biết stable/beta/nightly và bỏ qua
+  // rust-toolchain.toml. Bản phát hành đặt CARGOKIT_TOOLCHAIN để dựng đúng bản ghim.
+  String get _toolchain =>
+      Platform.environment['CARGOKIT_TOOLCHAIN'] ??
+      _buildOptions?.toolchain.name ??
+      'stable';
   String get _effectiveToolchain => _resolvedToolchain ?? _toolchain;
 
   /// Returns the path of directory containing build artifacts.

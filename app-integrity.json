@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "product": "tsulich",
+  "channels": ["github"],
+  "platforms": ["android"],
+  "update_gate": {
+    "since": "0.1.0",
+    "test": "apps/mobile/test/features/cap_nhat_test.dart",
+    "badge": {
+      "icons": "apps/mobile/assets/update-badge",
+      "test": "apps/mobile/test/features/cap_nhat_test.dart"
+    },
+    "silent_test": "apps/mobile/test/features/cap_nhat_test.dart",
+    "unofficial_test": "apps/mobile/test/features/cap_nhat_test.dart",
+    "relaunch": {
+      "test": "apps/mobile/test/features/cap_nhat_test.dart",
+      "device_check": "23/12/2026 - Android 16 (API 36), máy ảo x86_64: cập nhật thật từ N-1 lên N, hệ chặn tự mở lại nên hiện thông báo chạm để mở, mở đúng tab. Android 14 trở xuống trên máy thật: chưa thử"
+    }
+  },
+  "legacy_mechanism": null,
+  "install_scope": "sandbox",
+  "silent_update": true,
+  "version_raise": {
+    "environment": "versions",
+    "workflow": ".github/workflows/kenh-phat-hanh.yml"
+  }
+}

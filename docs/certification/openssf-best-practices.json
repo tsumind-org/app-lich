@@ -2,7 +2,7 @@
  "fields": {
   "name": "TsuLich",
   "homepage_url": "https://lich.tsumind.com",
-  "description": "Vietnamese lunisolar calendar for Android and the web: lunar dates, sexagenary cycle, solar terms and Vietnamese holidays, computed entirely on the device by a shared Rust core, with no account, no network and no advertising."
+  "description": "Vietnamese lunisolar calendar for Android and the web: lunar dates, sexagenary cycle, solar terms and Vietnamese holidays, computed entirely on the device by a shared Rust core, with no account, no advertising and no telemetry."
  },
  "criteria": {
   "description_good": [
