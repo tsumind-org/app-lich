@@ -22,7 +22,7 @@ import 'settings/reminder_settings.dart';
 /// thêm một phụ thuộc vào chuỗi cung ứng mà không đổi được gì
 /// (`PRODUCT_POLICY.md` mục 5.1 điểm 6 - gọn gàng, tối giản). Cổng chặn lệch:
 /// `test/version_khop_pubspec_test.dart`.
-const String appVersion = '26.12.2302-beta.1';
+const String appVersion = '26.12.2303-beta.1';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

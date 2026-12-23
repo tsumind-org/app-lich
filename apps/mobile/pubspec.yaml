@@ -3,7 +3,7 @@ description: Lịch Việt âm dương xem được khi không có mạng, dữ 
 publish_to: none
 
 # versionName + versionCode của Android. Tăng theo `VERSIONING.md`.
-version: 26.12.2302-beta.1+26122302
+version: 26.12.2303-beta.1+26122303
 
 environment:
   sdk: ^3.14.2

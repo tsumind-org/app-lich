@@ -102,6 +102,9 @@ class CauGia implements CauCapNhat {
   }
 
   @override
+  Future<void> xinQuyenBaoMoLai() async => goi.add('xinQuyenBaoMoLai');
+
+  @override
   Future<void> caiGoi(String sha256) async {
     goi.add('caiGoi $sha256');
     khiCai?.call();

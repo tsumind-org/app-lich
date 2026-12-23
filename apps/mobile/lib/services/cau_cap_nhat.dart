@@ -6,6 +6,8 @@ library;
 
 import 'package:flutter/services.dart';
 
+import 'nhac_viec.dart' show xinQuyenThongBao;
+
 /// Hai tệp đi cùng nhau: nội dung và chữ ký của đúng nội dung đó.
 typedef TepCoChuKy = ({Uint8List noiDung, Uint8List chuKy});
 
@@ -76,6 +78,12 @@ abstract interface class CauCapNhat {
 
   /// Dừng lượt tải đang chạy và xoá tệp tạm.
   Future<void> huyTai();
+
+  /// Xin quyền hiện thông báo "chạm để mở lại" sau khi cài đè.
+  ///
+  /// Android 13 đã đo là chặn app tự mở lại, nên thiếu quyền này thì cài xong
+  /// người dùng chỉ thấy màn hình chính.
+  Future<void> xinQuyenBaoMoLai();
 
   /// Giao gói đã tải cho trình cài của Android.
   Future<void> caiGoi(String sha256);
@@ -162,6 +170,9 @@ class CauCapNhatKenh implements CauCapNhat {
 
   @override
   Future<void> huyTai() => _goi<void>('huyTai');
+
+  @override
+  Future<void> xinQuyenBaoMoLai() => xinQuyenThongBao();
 
   @override
   Future<void> caiGoi(String sha256) =>

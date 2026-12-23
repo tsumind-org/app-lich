@@ -249,7 +249,12 @@ void main() {
       await tester.tap(nut('Cập nhật ngay'));
       await tester.pump();
       await tester.pump();
-      expect(cau.goi.skip(1), <String>['taiMoTa', 'taiGoi bam', 'caiGoi bam']);
+      expect(cau.goi.skip(1), <String>[
+        'taiMoTa',
+        'taiGoi bam',
+        'xinQuyenBaoMoLai',
+        'caiGoi bam',
+      ]);
       expect(tabLucCai, 3);
       expect(soGhiChuLucCai, 1);
       expect(find.textContaining('hãy mở lại từ màn hình chính'), findsOneWidget);

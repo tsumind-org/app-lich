@@ -15,11 +15,12 @@ import androidx.core.app.NotificationManagerCompat
 /**
  * Mở lại app đúng một lần sau cập nhật một chạm (`APP_INTEGRITY.md` mục 2.7.2).
  *
- * Android 14 trở xuống: [KetQuaCaiActivity] mở thẳng bản mới. Android 15 trở
- * lên chặn việc đó vì tiến trình mới chưa có cửa sổ nào ⇒ [DaThayGoiReceiver]
- * hiện thông báo để người dùng chạm một cái.
+ * [KetQuaCaiActivity] thử mở thẳng bản mới, nhưng hệ chặn khi tiến trình mới
+ * chưa có cửa sổ nào: đã đo trên Android 13 (Galaxy M32) và Android 16. Khi đó
+ * [DaThayGoiReceiver] hiện thông báo để người dùng chạm một cái; quyền thông
+ * báo xin ngay trước khi cài.
  *
- * Theo mẫu lotus-share `Relaunch.kt`, đã đo trên Android 16.
+ * Theo mẫu lotus-share `Relaunch.kt`.
  */
 object MoLai {
     private const val THE = "TsuLichCapNhat"
