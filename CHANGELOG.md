@@ -4,6 +4,13 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ## [Chưa phát hành]
 
+## [26.12.2302-beta.1] - 23/12/2026
+
+### Đổi
+
+- Bản để thử cập nhật ngay trong app từ `26.12.2301-beta.1`; lịch và các tính năng khác không đổi.
+- Gói cài được đối chiếu thêm một lượt trước khi ký và trước khi công bố.
+
 ## [26.12.2301-beta.1] - 23/12/2026
 
 ### Sửa
