@@ -78,15 +78,10 @@ fi
 
 echo "ABI trong APK: ${cac_abi[*]}"
 
-# Nhưng KHÔNG đòi lõi ở mọi ABI có trong lib/. Lý do đo được ngày 11/12/2026:
-# AAR của gói Flutter bên thứ ba (`libdartjni.so` của `jni`,
-# `libdatastore_shared_counter.so` của `shared_preferences`) ship sẵn nhiều ABI,
-# nên bản dựng debug chỉ nhằm `arm64-v8a` vẫn có thư mục `lib/armeabi-v7a/`.
-# Máy armeabi-v7a không chạy được app đó - engine Flutter không có ở ABI ấy - nên
-# đòi lõi Rust ở đấy là đòi sai, và cargokit cũng không dựng target đó.
-#
-# Mốc phân biệt là `libflutter.so`: ABI nào có engine thì app chạy được ở ABI đó,
-# và ABI nào app chạy được thì `MUST` có lõi lịch.
+# Mốc là `libflutter.so`: ABI nào có engine thì app chạy được ở ABI đó và `MUST` có
+# lõi lịch. ABI có thư mục trong lib/ mà không có engine là ABI mồ côi: AAR của gói
+# bên thứ ba ship sẵn nhiều ABI, Android thấy thư mục khớp máy nên cho cài, rồi app
+# sập ngay khi mở. `abiFilters` ở app/build.gradle.kts chặn từ lúc dựng.
 mapfile -t abi_chay_duoc < <(unzip -l "$apk" 2>/dev/null |
   sed -n 's#.* lib/\([^/]*\)/libflutter\.so$#\1#p' | sort -u)
 
@@ -97,16 +92,21 @@ fi
 
 echo "ABI app chạy được (có libflutter.so): ${abi_chay_duoc[*]}"
 
+mo_coi=()
 for abi in "${cac_abi[@]}"; do
   thuoc=0
   for chay in "${abi_chay_duoc[@]}"; do
     [[ "$abi" == "$chay" ]] && thuoc=1
   done
-  if [[ $thuoc -eq 0 ]]; then
-    echo "LƯU Ý: $abi chỉ do AAR của gói bên thứ ba mang vào, không có engine" \
-      "Flutter nên app không chạy ở ABI này; không đòi lõi lịch ở đây."
-  fi
+  [[ $thuoc -eq 0 ]] && mo_coi+=("$abi")
 done
+
+if [[ ${#mo_coi[@]} -gt 0 ]]; then
+  echo "TRƯỢT: ABI không có libflutter.so: ${mo_coi[*]}" >&2
+  echo "Máy thuộc ABI này cài được APK rồi sập khi mở. Xem abiFilters ở" >&2
+  echo "apps/mobile/android/app/build.gradle.kts và docs/ARCHITECTURE.md mục 11.5b." >&2
+  exit 1
+fi
 
 thieu=()
 for abi in "${abi_chay_duoc[@]}"; do

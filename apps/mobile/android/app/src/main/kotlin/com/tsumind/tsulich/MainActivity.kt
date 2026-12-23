@@ -1,8 +1,10 @@
 package com.tsumind.tsulich
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import java.util.concurrent.Executors
@@ -41,6 +43,30 @@ class MainActivity : FlutterActivity() {
     private val luongKho = Executors.newSingleThreadExecutor()
 
     private val luongChinh = Handler(Looper.getMainLooper())
+
+    private var capNhat: KenhCapNhat? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        MoLai.daMo(this)
+        BoCaiDat.donPhienCu(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        BoCaiDat.khiHien()
+    }
+
+    override fun onPause() {
+        BoCaiDat.khiAn()
+        super.onPause()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (capNhat?.ketQuaActivity(requestCode, resultCode, data) != true) {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -81,6 +107,11 @@ class MainActivity : FlutterActivity() {
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, KENH_SO_TAY)
             .setMethodCallHandler { goi, tra_loi -> soTay(goi.method, goi.arguments, tra_loi) }
+
+        capNhat = KenhCapNhat(
+            this,
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, KenhCapNhat.TEN),
+        )
     }
 
     /**
@@ -132,6 +163,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         luongKho.shutdown()
+        capNhat?.dong()
         super.onDestroy()
     }
 

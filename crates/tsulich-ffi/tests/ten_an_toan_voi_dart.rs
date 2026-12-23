@@ -7,17 +7,23 @@
 //!
 //! Test này quét **hai** nơi, vì mỗi nơi bắt một loại lỗi khác nhau:
 //!
-//! 1. Mã nguồn Rust của biên (`src/api/calendar.rs`): bắt sớm, ngay khi vừa
+//! 1. Mã nguồn Rust của biên (`src/api/*.rs`): bắt sớm, ngay khi vừa
 //!    thêm một hàm, trước cả khi sinh lại cầu nối.
-//! 2. Mã Dart đã sinh ra (`apps/mobile/lib/src/rust/api/calendar.dart`): bằng
+//! 2. Mã Dart đã sinh ra (`apps/mobile/lib/src/rust/api/*.dart`): bằng
 //!    chứng trực tiếp, vì nếu `flutter_rust_bridge` đã phải đổi tên thì hậu tố
 //!    `_` nằm ngay trong tệp đó.
 
 /// Mã nguồn Rust của biên FFI.
-const RUST_SOURCE: &str = include_str!("../src/api/calendar.rs");
+const RUST_SOURCE: &str = concat!(
+    include_str!("../src/api/calendar.rs"),
+    include_str!("../src/api/update.rs")
+);
 
 /// Mã Dart do `flutter_rust_bridge_codegen` sinh ra.
-const DART_SOURCE: &str = include_str!("../../../apps/mobile/lib/src/rust/api/calendar.dart");
+const DART_SOURCE: &str = concat!(
+    include_str!("../../../apps/mobile/lib/src/rust/api/calendar.dart"),
+    include_str!("../../../apps/mobile/lib/src/rust/api/update.dart")
+);
 
 /// Từ khoá và định danh có sẵn của Dart 3.
 const DART_KEYWORDS: &[&str] = &[
@@ -164,6 +170,9 @@ fn quet_duoc_du_ten_trong_ma_nguon_rust() {
         "solar_term_days_json",
         "supported_years_json",
         "panic_guard_works",
+        "update_decision_json",
+        "update_package_json",
+        "arch_name",
         "solar_year",
         "lunar_leap",
     ] {
@@ -242,6 +251,10 @@ fn ma_dart_sinh_ra_con_du_sau_ham_cua_bien() {
         "String solarTermDaysJson(",
         "String supportedYearsJson(",
         "bool panicGuardWorks(",
+        "String updateDecisionJson(",
+        "String updateUrlsJson(",
+        "String updatePackageJson(",
+        "bool updateVersionValid(",
     ] {
         assert!(
             DART_SOURCE.contains(expected),

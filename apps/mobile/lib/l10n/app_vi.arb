@@ -493,5 +493,120 @@
         "type": "int"
       }
     }
+  },
+  "capNhatTieuDe": "Cần cập nhật ứng dụng",
+  "@capNhatTieuDe": {
+    "description": "Tiêu đề modal khoá, nguyên văn APP_INTEGRITY 2.2"
+  },
+  "capNhatThan": "Đã có phiên bản {moi}. Để bảo vệ an toàn cho bạn và hệ thống, phiên bản {cu} không còn được sử dụng. Vui lòng cập nhật lên phiên bản mới nhất.",
+  "@capNhatThan": {
+    "description": "Thân modal khoá, nguyên văn APP_INTEGRITY 2.2",
+    "placeholders": {
+      "moi": {
+        "type": "String"
+      },
+      "cu": {
+        "type": "String"
+      }
+    }
+  },
+  "capNhatNgay": "Cập nhật ngay",
+  "@capNhatNgay": {
+    "description": "Nút chính của modal khoá"
+  },
+  "capNhatXuatDuLieu": "Xuất dữ liệu",
+  "@capNhatXuatDuLieu": {
+    "description": "Nút phụ của modal khoá"
+  },
+  "capNhatDangTai": "Đang tải {daNhan} / {tong} MB ({phanTram}%)",
+  "@capNhatDangTai": {
+    "description": "Tiến trình tải gói",
+    "placeholders": {
+      "daNhan": {
+        "type": "String"
+      },
+      "tong": {
+        "type": "String"
+      },
+      "phanTram": {
+        "type": "String"
+      }
+    }
+  },
+  "capNhatDangChuanBi": "Đang kiểm tra gói cập nhật...",
+  "@capNhatDangChuanBi": {
+    "description": "Trước khi biết kích thước gói"
+  },
+  "capNhatDangCai": "Đang cài đặt. Hãy xác nhận khi Android hỏi. Cài xong, nếu TsuLich không tự mở, hãy mở lại từ màn hình chính.",
+  "@capNhatDangCai": {
+    "description": "Đã giao gói cho hệ điều hành"
+  },
+  "capNhatTaiThuCong": "Tải thủ công",
+  "@capNhatTaiThuCong": {
+    "description": "Mở trang tải khi cập nhật trong app lỗi"
+  },
+  "capNhatLoiMang": "Không tải được bản cập nhật. Hãy kiểm tra kết nối mạng.",
+  "@capNhatLoiMang": {
+    "description": "Lỗi mạng khi tải gói"
+  },
+  "capNhatLoiGoi": "Gói cập nhật không qua được bước kiểm tra an toàn nên đã bị bỏ.",
+  "@capNhatLoiGoi": {
+    "description": "Sai chữ ký, SHA-256 hoặc phiên bản"
+  },
+  "capNhatLoiBoNho": "Máy không đủ bộ nhớ để cài bản cập nhật.",
+  "@capNhatLoiBoNho": {
+    "description": "Hết dung lượng"
+  },
+  "capNhatLoiQuyen": "Android chưa cho phép TsuLich cài bản cập nhật. Bấm Thử lại rồi bật quyền này.",
+  "@capNhatLoiQuyen": {
+    "description": "Chưa bật quyền cài ứng dụng"
+  },
+  "capNhatLoiKhac": "Chưa cài được bản cập nhật. Phiên bản đang dùng vẫn còn nguyên.",
+  "@capNhatLoiKhac": {
+    "description": "Lỗi khác khi cài"
+  },
+  "huyHieuVang": "Có phiên bản mới - cần cập nhật",
+  "@huyHieuVang": {
+    "description": "Nhãn trợ năng huy hiệu vàng, nguyên văn APP_INTEGRITY 2.6"
+  },
+  "huyHieuDo": "Đã cũ nhiều phiên bản - cần cập nhật ngay",
+  "@huyHieuDo": {
+    "description": "Nhãn trợ năng huy hiệu đỏ, nguyên văn APP_INTEGRITY 2.6"
+  },
+  "khongChinhThucTieuDe": "Phiên bản không chính thức",
+  "@khongChinhThucTieuDe": {
+    "description": "Nguyên văn APP_INTEGRITY 2.3"
+  },
+  "khongChinhThucThan": "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy tải bản chính thức tại tsumind.com.",
+  "@khongChinhThucThan": {
+    "description": "Nguyên văn APP_INTEGRITY 2.3"
+  },
+  "khongChinhThucTai": "Tải bản chính thức",
+  "@khongChinhThucTai": {
+    "description": "Nút chính của modal không chính thức"
+  },
+  "xuatXong": "Đã lưu tệp dữ liệu.",
+  "@xuatXong": {
+    "description": "Xuất dữ liệu thành công"
+  },
+  "xuatLoi": "Không lưu được tệp dữ liệu.",
+  "@xuatLoi": {
+    "description": "Xuất dữ liệu lỗi"
+  },
+  "xuatTrong": "Sổ tay chưa có ghi chú nào để xuất.",
+  "@xuatTrong": {
+    "description": "Không có dữ liệu để xuất"
+  },
+  "moLienKetLoi": "Không mở được trình duyệt.",
+  "@moLienKetLoi": {
+    "description": "Mở liên kết ngoài lỗi"
+  },
+  "xuatThieu": "Đã lưu chữ đang gõ. Ghi chú cũ không đọc được nên không có trong tệp.",
+  "@xuatThieu": {
+    "description": "Kho sổ tay hỏng, chỉ xuất được bản nháp"
+  },
+  "capNhatLoiLuuNhap": "Chưa lưu được ghi chú đang gõ nên chưa cập nhật. Hãy bấm Xuất dữ liệu để giữ lại, rồi thử lại.",
+  "@capNhatLoiLuuNhap": {
+    "description": "Dừng cập nhật để không mất bản nháp"
   }
 }

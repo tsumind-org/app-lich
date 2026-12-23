@@ -1,6 +1,6 @@
 # Workspace Rust của TsuLich. Lõi lịch dùng chung cho app Flutter và website WASM.
 [workspace]
-members = ["crates/tsulich-core", "crates/tsulich-ffi", "crates/tsulich-wasm"]
+members = ["crates/tsulich-core", "crates/tsulich-ffi", "crates/tsulich-integrity", "crates/tsulich-wasm"]
 resolver = "3"
 
 [workspace.package]

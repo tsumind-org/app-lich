@@ -82,7 +82,7 @@ Xem [`.standards/docs/NAMING_CONVENTION.md`](.standards/docs/NAMING_CONVENTION.m
 **TsuLich** (full name *Lịch Việt âm dương*, "Vietnamese lunisolar calendar") shows any date in both
 the Gregorian and the Vietnamese lunar calendar, together with the sexagenary cycle (can chi), the
 24 solar terms (tiết khí), Vietnamese holidays and the auspicious hours. Everything is computed on
-the device: no network, no account, no advertising, no telemetry. It is part of the TsuMIND
+the device and works offline; the app goes online only to check for and download signed updates. No account, no advertising, no telemetry. It is part of the TsuMIND
 ecosystem.
 
 The lunar calendar is computed in Vietnamese local time (UTC+7 since 1968, UTC+8 before that), so

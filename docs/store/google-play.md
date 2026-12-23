@@ -60,9 +60,9 @@ Toàn bộ dải 1900-2100 đã được đối chiếu với một thuật toá
 ngày, và đối chiếu tay với ngày Tết in trên lịch Việt Nam từ 1960 đến 2030.
 
 QUYỀN RIÊNG TƯ
-TsuLich không có tài khoản, không quảng cáo, không bán gì. App không gửi dữ liệu nào ra ngoài.
-Hai quyền app xin đều chỉ phục vụ phần nhắc việc: quyền hiện thông báo, và quyền đặt lại lời
-nhắc sau khi khởi động lại máy. Không quyền nào đọc dữ liệu của bạn.
+TsuLich không có tài khoản, không quảng cáo, không bán gì. App không gửi dữ liệu nào của bạn ra ngoài.
+Quyền hiện thông báo và quyền đặt lại lời nhắc sau khi khởi động lại máy chỉ phục vụ phần nhắc
+việc. Quyền mạng chỉ để kiểm có bản mới. Không quyền nào đọc dữ liệu của bạn.
 
 Mã nguồn mở, giấy phép MIT. Thuộc hệ sinh thái TsuMIND.
 ```
@@ -74,10 +74,10 @@ Nguồn từng con số: `docs/ARCHITECTURE.md` mục 5 (múi giờ, các năm l
 
 | Câu hỏi | Trả lời | Bằng chứng |
 | --- | --- | --- |
-| App có thu thập hoặc chia sẻ dữ liệu người dùng không? | **Không** | `network-egress.json`; `check-network-egress.sh` xanh trong CI; app không có mã mạng nào ngoài mở trình duyệt tới hai tên miền đã khai |
+| App có thu thập hoặc chia sẻ dữ liệu người dùng không? | **Không** | `network-egress.json`; `check-network-egress.sh` xanh trong CI; app chỉ gọi mạng để đọc bản kê phiên bản và tải gói cập nhật (`TaiVe.kt`), không gửi dữ liệu người dùng |
 | App có **lưu** dữ liệu người dùng tự tạo không? | **Có, chỉ trong thiết bị** - sổ tay ghi chú và lời nhắc tự đặt | `apps/mobile/lib/models/ghi_chu.dart`, `apps/mobile/lib/services/kho_ghi_chu.dart` |
 | Dữ liệu đó có được mã hoá khi lưu không? | **Có** - AES-256-GCM, khoá trong Android Keystore, không rời thiết bị | `apps/mobile/android/app/src/main/kotlin/com/tsumind/tsulich/KhoAnToan.kt` |
-| Dữ liệu có được mã hoá khi truyền không? | Không áp dụng - không truyền gì | như trên |
+| Dữ liệu có được mã hoá khi truyền không? | Có - mọi kết nối là HTTPS, và không mang dữ liệu người dùng | `usesCleartextTraffic="false"` trong `AndroidManifest.xml`; `LuatCapNhat.duocTai` chỉ nhận `https` |
 | Người dùng có xoá được dữ liệu không? | Có - xoá từng ghi chú ngay trong app, hoặc gỡ app là hết sạch | `apps/mobile/lib/features/notes/` |
 | App có thư viện quảng cáo hay phân tích không? | **Không** | `apps/mobile/pubspec.yaml` - 5 phụ thuộc, không gói nào gọi mạng |
 | App có tính năng AI tạo sinh không? | **Không** | toàn bộ phép tính là thuật toán thiên văn trong `crates/tsulich-core/` |
@@ -85,7 +85,7 @@ Nguồn từng con số: `docs/ARCHITECTURE.md` mục 5 (múi giờ, các năm l
 **Vì sao sổ tay ghi chú KHÔNG làm đổi câu trả lời "không thu thập"**: khung của
 Google Play định nghĩa *thu thập* (collect) là dữ liệu **rời khỏi thiết bị** sang
 máy chủ của nhà phát triển hay bên thứ ba. Ghi chú của TsuLich không rời thiết
-bị: không có mã mạng nào chạm tới nó, cổng `check-network-egress.sh` chặn ngay
+bị: mã mạng duy nhất (`TaiVe.kt`) không chạm tới nó, cổng `check-network-egress.sh` chặn ngay
 lượt CI nếu có. Dữ liệu xử lý hoàn toàn trên máy (*on-device processing only*)
 không phải khai trong Data safety.
 
@@ -106,7 +106,8 @@ Danh sách lấy từ **manifest đã gộp** của bản dựng, không phải 
 | `android.permission.POST_NOTIFICATIONS` | Có | Hiện lời nhắc ngày rằm, mùng 1, ngày lễ, và lời nhắc người dùng tự đặt trong sổ tay. App xin khi người dùng bật tính năng, không xin lúc khởi động. Không có quyền này thì phần còn lại của app vẫn chạy đủ |
 | `android.permission.RECEIVE_BOOT_COMPLETED` | Có | Báo thức của `AlarmManager` mất hết khi tắt nguồn; quyền này để đặt lại lời nhắc mà không bắt người dùng mở app |
 | `com.tsumind.tsulich.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Có | Quyền **tự khai của chính app** (tiền tố là `applicationId`), do `androidx.core` thêm. Không xin gì của hệ, **không hiện trên Play Console** |
-| `android.permission.INTERNET` | **Không** | Chỉ có ở bản debug (Flutter tool thêm để hot reload). Phiên nộp `MUST` chạy lại cổng quyền trên manifest của bản **release** và dán kết quả vào `logs/store/google-play.md` |
+| `android.permission.INTERNET` | Có | Đọc bản kê phiên bản đã ký ở `tsumind.com`. Quyền thường, không phải khai biểu mẫu |
+| `android.permission.REQUEST_INSTALL_PACKAGES` | **Chỉ kênh tải trực tiếp** | Cập nhật một chạm. Google Play cấm app tự cập nhật ngoài cơ chế của Play ⇒ P10 `MUST` tách biến thể `play` không có quyền này và không có mã cài gói |
 
 **Không có quyền nhạy cảm nào** (`SCHEDULE_EXACT_ALARM`, vị trí, danh bạ, máy ảnh, bộ nhớ, SMS,
 nhật ký cuộc gọi), nên **không phải** điền biểu mẫu khai báo quyền nhạy cảm và không cần video
@@ -130,15 +131,15 @@ Dự kiến xếp hạng: **3+ / mọi lứa tuổi**. App không có nội dung
 ## 6. Quyền truy cập app (cho người duyệt)
 
 > Mọi tính năng đều dùng được ngay sau khi cài, **không cần tài khoản**, không có nội dung nào bị
-> khoá sau đăng nhập hay mã mời. App chạy hoàn toàn không cần mạng.
+> khoá sau đăng nhập hay mã mời. Xem lịch, đổi ngày, sổ tay và nhắc việc đều chạy không cần mạng.
 
 Chọn: "Toàn bộ hoặc một phần app bị hạn chế" ⇒ **Không**.
 
 ## 7. Những dòng `MUST` kiểm lại trước khi bấm gửi
 
 - [ ] Chạy `./scripts/check-android-permissions.sh` trên manifest của bản **release**, dán kết quả
-      vào `logs/store/google-play.md`. Bảng mục 4 nói `INTERNET` không có ở bản phát hành - `MUST`
-      chứng minh bằng số đo, không bằng lời.
+      vào `logs/store/google-play.md`. Bản nộp Play `MUST NOT` có `REQUEST_INSTALL_PACKAGES` - chứng
+      minh bằng số đo, không bằng lời.
 - [ ] Ảnh chụp **không chứa dữ liệu thật của người dùng**: bộ ảnh hiện tại chụp trên giả lập sạch,
       thanh trạng thái ở chế độ trình diễn (đồng hồ 10:00, pin đầy, không thông báo).
 - [ ] Mô tả **không hứa tính năng chưa có**: bản soạn ở mục 2.1 chỉ kể tính năng đã chạy thật. Có

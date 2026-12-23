@@ -8,9 +8,10 @@
 //!
 //! - **Tên trong API FFI `MUST NOT` trùng từ khoá Dart.** Cổng chặn:
 //!   `tests/ten_an_toan_voi_dart.rs`.
-//! - **Lõi không gọi mạng**, nên bẫy verifier TLS của `reqwest`/rustls trên
-//!   Android (điểm 1) không áp cho dự án này. Khai đường mạng:
-//!   `network-egress.json`.
+//! - **Rust không gọi mạng**: cổng phiên bản tải bằng `HttpsURLConnection` ở
+//!   Kotlin, `tsulich-integrity` chỉ kiểm chữ ký trên byte đã tải.
+//!   Nên bẫy verifier TLS của `reqwest`/rustls trên Android (điểm 1) không áp
+//!   cho dự án này. Khai đường mạng: `network-egress.json`.
 //! - **Test Rust chạy trên Linux không phát hiện bẫy nền tảng Android**: Phase
 //!   P8 bắt buộc chạy thật trên thiết bị.
 

@@ -17,11 +17,15 @@ cả trong lịch sử git, đó là **sự cố**: báo ngay theo mục 3.
 
 Đặc điểm đáng biết khi đánh giá rủi ro, cả ba đều kiểm được trong mã:
 
-- App **không có tài khoản, không gọi mạng, không telemetry, không báo lỗi qua mạng**. Đường mạng
-  được phép khai ở [`network-egress.json`](network-egress.json) và có cổng CI kiểm.
-- Mọi phép tính lịch chạy **trong thiết bị**; dữ liệu không rời máy người dùng.
-- App xin đúng **hai** quyền Android (hiện thông báo, chạy lại sau khi khởi động máy), có cổng CI
-  chặn quyền thừa.
+- App **không có tài khoản, không telemetry, không báo lỗi qua mạng**. App chỉ gọi mạng cho hai
+  việc: đọc bản kê phiên bản đã ký và tải gói cập nhật đã ký. Đường mạng được phép khai ở [`network-egress.json`](network-egress.json) và có cổng CI kiểm.
+- Mọi phép tính lịch chạy **trong thiết bị**; dữ liệu không rời máy người dùng, trừ khi chính họ
+  xuất ra tệp.
+- App xin đúng **bốn** quyền Android (hiện thông báo, chạy lại sau khi khởi động máy, mạng, cài bản
+  cập nhật), có cổng CI chặn quyền thừa.
+- Bản cập nhật chỉ được cài khi qua đủ năm lớp: chữ ký Ed25519 của bản kê, chữ ký Ed25519 của mô tả
+  gói, SHA-256, chứng thư ký APK đã ghim, và không hạ cấp
+  ([`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) mục 12).
 
 ## 2. Phiên bản được hỗ trợ
 
@@ -110,8 +114,9 @@ mục 9. Tóm tắt:
 - **Scope**: this repository holds the product source of TsuLich (a Vietnamese lunisolar calendar):
   a Rust calendar core, an Android Flutter app and the `lich.tsumind.com` website. It contains no
   secrets, signing keys or personal data; the production deployment token lives only in the GitHub
-  `production` environment. The app has no accounts, makes no network calls, sends no telemetry and
-  keeps every calculation on the device.
+  `production` environment. The app has no accounts and sends no telemetry; it uses the network only
+  to read a signed version manifest and to download signed updates, and keeps every calculation on
+  the device.
 - **Supported versions**: there is no release yet; security fixes land on `main`. Once released,
   only the latest release receives security fixes.
 - **Reporting a vulnerability**: do NOT open a public issue. Use GitHub private vulnerability

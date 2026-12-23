@@ -147,8 +147,14 @@ class KhoGhiChuBoNho implements KhoGhiChu {
 
   List<GhiChu> _danhSach;
 
+  /// Nội dung đang nằm trong kho, đọc được cả khi [hong].
+  List<GhiChu> get trongKho => List<GhiChu>.unmodifiable(_danhSach);
+
   /// Đặt `true` để mọi lượt đọc ném [KhoHongException] - dựng lại ca kho hỏng.
   bool hong = false;
+
+  /// Đặt `true` để mọi lượt ghi hỏng - dựng lại ca hết dung lượng.
+  bool hongGhi = false;
 
   @override
   Future<List<GhiChu>> doc() async {
@@ -160,6 +166,9 @@ class KhoGhiChuBoNho implements KhoGhiChu {
 
   @override
   Future<void> ghi(List<GhiChu> danhSach) async {
+    if (hongGhi) {
+      throw const KhoHongException('Không ghi được sổ tay');
+    }
     _danhSach = <GhiChu>[...danhSach];
   }
 

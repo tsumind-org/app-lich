@@ -10,6 +10,7 @@ import 'package:tsulich/services/so_tay.dart';
 import 'package:tsulich/settings/display_settings.dart';
 import 'package:tsulich/settings/reminder_settings.dart';
 
+import 'services/cong_phien_ban_gia.dart';
 import 'services/fake_calendar_service.dart';
 
 /// Dựng app với nguồn số liệu giả.
@@ -36,7 +37,7 @@ Future<FakeCalendarService> dungApp(WidgetTester tester) async {
       settings: settings,
       reminders: reminders,
       soTay: SoTay(KhoGhiChuBoNho()),
-      appVersion: '0.1.0',
+      cong: congGia(),
     ),
   );
   await tester.pumpAndSettle();
@@ -96,7 +97,7 @@ void main() {
     await tester.tap(tab('Cài đặt'));
     await tester.pumpAndSettle();
     expect(find.text('Phiên bản'), findsOneWidget);
-    expect(find.text('0.1.0'), findsOneWidget);
+    expect(find.text(banCu), findsOneWidget);
 
     await tester.tap(tab('Lịch tháng'));
     await tester.pumpAndSettle();

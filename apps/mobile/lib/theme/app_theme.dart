@@ -159,6 +159,13 @@ abstract final class AppTheme {
           ),
         ),
       ),
+      // Bản mặc định của Android tự nghe cử chỉ Quay lại và đóng màn trên cùng,
+      // kể cả khi modal khoá phiên bản đang che nó: chữ đang gõ mất theo.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: <TargetPlatform, PageTransitionsBuilder>{
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        },
+      ),
       dividerTheme: DividerThemeData(color: border, space: 1, thickness: 1),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

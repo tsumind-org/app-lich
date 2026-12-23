@@ -76,6 +76,7 @@ class _SoTayViewState extends State<SoTayView> {
       MaterialPageRoute<KetQuaSua>(
         builder: (BuildContext context) => GhiChuSuaView(
           service: widget.service,
+          soTay: widget.soTay,
           ngayGoiY: widget.ngayMoMan ?? DateTime.now(),
         ),
       ),
@@ -90,8 +91,11 @@ class _SoTayViewState extends State<SoTayView> {
   Future<void> _sua(GhiChu ghiChu) async {
     final KetQuaSua? ketQua = await Navigator.of(context).push<KetQuaSua>(
       MaterialPageRoute<KetQuaSua>(
-        builder: (BuildContext context) =>
-            GhiChuSuaView(service: widget.service, dangSua: ghiChu),
+        builder: (BuildContext context) => GhiChuSuaView(
+          service: widget.service,
+          soTay: widget.soTay,
+          dangSua: ghiChu,
+        ),
       ),
     );
     if (ketQua == null) {
