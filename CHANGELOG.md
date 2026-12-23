@@ -21,6 +21,7 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Đổi
 
+- Website không còn dẫn tới GitHub: giấy phép MIT đọc ngay trên trang, báo lỗ hổng gửi qua email.
 - Ảnh app trên website và hồ sơ cửa hàng chụp lại theo màu nhấn đỏ thắm hiện tại.
 - Chính sách quyền riêng tư nói rõ **hai quyền** mà app xin và vì sao: hiện thông báo (cho phần
   nhắc việc) và chạy sau khi khởi động lại máy (để đặt lại lời nhắc). Cả hai đều không đọc dữ liệu
@@ -28,7 +29,7 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ### Thêm
 
-- Mã nguồn mở công khai tại https://github.com/tsumind-org/app-lich, giấy phép MIT. Nhánh chính
+- Mã nguồn mở, giấy phép MIT. Nhánh chính
   được bảo vệ: mọi thay đổi đi qua pull request có người duyệt và tám cổng kiểm tự động.
 - Cổng chặn wrapper Gradle không phải bản chính thức (`scripts/check-gradle-wrapper.sh`).
 - Cổng chặn ghim sai GitHub Action (`scripts/check-action-pins.sh`): mọi action phải ghim bằng mã

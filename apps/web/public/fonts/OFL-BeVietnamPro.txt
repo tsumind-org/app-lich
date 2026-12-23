@@ -5,8 +5,8 @@ Họ phông: Be Vietnam Pro
 Giấy phép: SIL Open Font License, Version 1.1 (bản nguyên văn ở dưới)
 Chủ sở hữu bản quyền: các tác giả của dự án Be Vietnam Pro
 
-Nguồn của tệp trong thư mục này: chép từ repo website chính của hệ sinh thái
-(`tsumind-org/tsumind`, `apps/frontend-main/public/fonts/`), nơi đã ghi nhận họ
+Nguồn của tệp trong thư mục này: chép từ website chính của TsuMIND
+(https://tsumind.com), nơi đã ghi nhận họ
 phông này dùng giấy phép SIL OFL 1.1 và cho phép tự lưu trữ lẫn nhúng.
 
 LƯU Ý trung thực về dòng bản quyền: máy dựng bộ tệp này không có mạng và tệp

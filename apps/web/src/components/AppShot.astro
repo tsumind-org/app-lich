@@ -1,4 +1,7 @@
 ---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
 /*
  * Ảnh chụp thật của app Android, đặt trong khung điện thoại vẽ bằng CSS.
  *
@@ -28,9 +31,14 @@ interface Props {
 
 const { name, alt, theme = 'auto', small = false, lazy = true } = Astro.props;
 
-const sang = `/anh/sang-${name}`;
-const toi = `/anh/toi-${name}`;
-const chinh = theme === 'toi' ? toi : sang;
+// Kèm mã băm nội dung vào địa chỉ ảnh: `public/_headers` cho đệm ảnh một tuần,
+// nên ảnh đổi mà địa chỉ giữ nguyên thì người xem còn thấy ảnh cũ.
+function anh(tep: string): string {
+  const noiDung = readFileSync(`public/anh/${tep}`);
+  return `/anh/${tep}?v=${createHash('sha256').update(noiDung).digest('hex').slice(0, 8)}`;
+}
+
+const chinh = theme === 'toi' ? 'toi' : 'sang';
 ---
 
 <div class:list={['phone', { 'phone--sm': small }]}>
@@ -38,14 +46,14 @@ const chinh = theme === 'toi' ? toi : sang;
     {
       theme === 'auto' && (
         <>
-          <source media="(prefers-color-scheme: dark)" type="image/webp" srcset={`${toi}.webp`} />
-          <source media="(prefers-color-scheme: dark)" type="image/png" srcset={`${toi}.png`} />
+          <source media="(prefers-color-scheme: dark)" type="image/webp" srcset={anh(`toi-${name}.webp`)} />
+          <source media="(prefers-color-scheme: dark)" type="image/png" srcset={anh(`toi-${name}.png`)} />
         </>
       )
     }
-    <source type="image/webp" srcset={`${chinh}.webp`} />
+    <source type="image/webp" srcset={anh(`${chinh}-${name}.webp`)} />
     <img
-      src={`${chinh}.png`}
+      src={anh(`${chinh}-${name}.png`)}
       width="540"
       height="1072"
       alt={alt}

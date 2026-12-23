@@ -368,6 +368,8 @@
    khi làm xong hai nhóm đó. Khởi động nguội vẫn chưa đo được (phải máy thật, điểm 22).
 
 26. 🟠 **ADR-0036 cấm nút tải trỏ tới GitHub - đổi thiết kế trang tải về trước khi vẽ nó.**
+   **23/12/2026: ba liên kết trên website đã bỏ**; dòng ở tệp phông là lời ghi nguồn của ta, không thuộc văn bản OFL,
+   nên sửa thẳng, không cần miễn trừ. Luật cho trang tải về vẫn còn.
    13.111.0 mang `PRODUCT_POLICY.md` mục 3.10 (chủ dự án 16/12/2026): bề mặt người dùng thấy, gồm
    **mọi** `*.tsumind.com`, `MUST NOT` có liên kết/nút/địa chỉ dạng chữ tới repo/Org GitHub của hệ -
    gồm cả nút "Releases", "Mã nguồn", "Báo lỗi trên GitHub". **Lớp máy giữ nguyên** (trường `url`
@@ -438,6 +440,9 @@
 > phiên (#7 tới #17), không nhánh phụ nào còn mở ngoài ba PR Dependabot có từ trước.
 
 ## Đã hoàn thành (mới nhất trên cùng)
+
+- 23/12/2026 - **Nâng Astro 7.5.2, material_ui 1.14.0** (thay PR #41, #43) và **bỏ liên kết GitHub trên website**
+  (👤 26). Không nâng TypeScript 7 (PR #42): `@astrojs/check` 0.9.12 chỉ nhận TypeScript 5 và 6.
 
 - 23/12/2026 - **Nâng công cụ theo ADR-0041** (`HD-0241`): Rust 1.97.1 lên 1.100.1, CI dùng Flutter 3.50.3,
   kèm `flutter-action` 2.24.0 và `codeql-action` 4.39.7 (thay PR #39, #40). Lõi: 134 test đạt ở cả debug và
