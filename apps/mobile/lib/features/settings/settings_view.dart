@@ -131,6 +131,17 @@ class SettingsView extends StatelessWidget {
               trailing: const Icon(Icons.open_in_new, size: 18),
               onTap: () => _moTrang(context, 'lich.tsumind.com'),
             ),
+            ListTile(
+              title: Text(strings.settingsLicenses),
+              subtitle: Text(strings.settingsLicensesSubtitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showLicensePage(
+                context: context,
+                applicationName: 'TsuLich',
+                applicationVersion: cong.phienBan,
+                applicationLegalese: '© 2026 TsuMIND',
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.all(Spacing.x4),
               child: Text(

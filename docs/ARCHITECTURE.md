@@ -329,7 +329,7 @@ phiên điều phối đối chiếu toàn hệ, và `MUST NOT` trùng bố cụ
 | Bố cục chữ ký | **Trình diễn** (`trinh-dien`) - sản phẩm tự là hình minh hoạ |
 | Thứ tự khối | hero (lịch + chi tiết ngày) → năm âm lịch hiện tại (Tết, tháng nhuận, số ngày, tiết khí) → làm được gì (4 khối xếp so le chữ - ảnh chụp app) → nền tảng (3 ảnh app, sáng và tối) → quyền riêng tư → câu hỏi thường gặp |
 | Điểm nhấn | Lịch dùng được **ngay, không cần bấm gì**, kể cả khi tắt JavaScript |
-| Trang | `/`, `/doi-ngay`, `/am-lich`, `/nhat-ky`, `/privacy`, `/terms`, `404`, `sitemap.xml` |
+| Trang | `/`, `/doi-ngay`, `/am-lich`, `/tai-ve`, `/nhat-ky`, `/privacy`, `/terms`, `404`, `sitemap.xml` |
 
 Cặp `trinh-dien` + `vong-dong-tam` chưa sản phẩm nào trong hệ dùng (đã đối chiếu 15 tệp
 `.standards/tokens/products/`: `compass` dùng `do-luong` + `vong-dong-tam`, `cwico` và `lotus` và
@@ -481,7 +481,17 @@ Giấy phép của bản TsuLich: `apps/web/public/fonts/OFL-BeVietnamPro.txt` -
 chuỗi băm SHA-256 từng tệp và một ghi chú trung thực rằng dòng bản quyền của thượng nguồn chưa trích
 được trên máy không mạng.
 
-### 10.8. Việc còn mở của website
+### 10.8. Trang tải về `/tai-ve`
+
+- `apps/web/scripts/lay-ban-phat-hanh.mjs` hỏi GitHub bản chính thức mới nhất lúc **triển khai**
+  (`LAY_BAN_PHAT_HANH=1`), đối chiếu mã băm trong `SHA256SUMS.txt` với mã GitHub tự tính, rồi ghi số liệu cho trang.
+  Lệch hay thiếu thì lượt triển khai dừng, trang cũ còn nguyên. Dựng ở máy và ở CI không gọi mạng: trang hiện trạng
+  thái chưa có bản.
+- Nút dẫn `/tai/<thẻ>/<tệp>` trên miền này; `public/_redirects` (sinh ra, không commit) chuyển đúng từng tệp
+  của mọi bản chính thức tới nơi lưu.
+- Phát hành xong thì chạy tay `trien-khai-web.yml`, không thì chờ lượt dựng hằng đêm.
+
+### 10.9. Việc còn mở của website
 
 1. **Video giới thiệu 30-90 giây** (`PRODUCT_POLICY.md` mục 5). Chưa làm được: máy không có `ffmpeg`
    nên không xuất được bản WebM cạnh MP4, và video `MUST` tự lưu trữ trên R2 hoặc GitHub Release -
@@ -897,6 +907,10 @@ Phần cài đặt và mở lại dựa trên mã của Lotus Share, TsuScan và
 TsuMIND, nên phần dùng lại ở đây được cấp theo **AGPL-3.0-only** như toàn bộ repo (ADR-0046 của bộ quy ước). Lotus Share là
 bản fork, nhưng các tệp dùng lại đều do TsuMIND viết mới, đã đối chiếu lịch sử git ngày 23/12/2026. Phụ thuộc mới của lõi chỉ
 gồm giấy phép đã có trong danh sách cho phép của `deny.toml`.
+
+Màn "Giấy phép phần mềm" dùng `showLicensePage` của Flutter. Flutter tự gom gói Dart; TsuLich, thư viện Rust và thư
+viện Android do `scripts/sinh-giay-phep-app.py` sinh vào `apps/mobile/assets/giay-phep/`, CI đỏ khi tệp cũ. Danh sách
+Android khai tay trong script: thêm plugin Flutter thì `MUST` rà lại.
 
 ### 12.7. Nghiệm thu trên thiết bị (23/12/2026)
 

@@ -368,6 +368,10 @@ jobs:
       # `prebuild` dựng lõi sang WebAssembly và sinh dữ liệu tháng dựng sẵn.
       - name: Dựng website
         working-directory: apps/web
+        env:
+          # Chỉ lượt triển khai mới hỏi GitHub bản chính thức mới nhất, cho trang /tai-ve.
+          LAY_BAN_PHAT_HANH: '1'
+          GH_TOKEN: ${{ github.token }}
         run: npm run build
 
       # Cổng chạy TRƯỚC khi đẩy lên: một bản dựng vượt ngân sách hoặc có mã nội

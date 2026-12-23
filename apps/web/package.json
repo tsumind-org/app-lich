@@ -11,7 +11,8 @@
   "scripts": {
     "build:wasm": "bash ../../scripts/build-wasm.sh",
     "build:data": "bash ../../scripts/build-web-data.sh",
-    "prebuild": "npm run build:wasm && npm run build:data",
+    "prebuild": "npm run build:wasm && npm run build:data && node scripts/lay-ban-phat-hanh.mjs",
+    "test": "node --test \"scripts/*.test.mjs\"",
     "build": "astro build",
     "dev": "astro dev",
     "preview": "astro preview",

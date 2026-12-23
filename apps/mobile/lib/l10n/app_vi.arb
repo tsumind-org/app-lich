@@ -333,6 +333,14 @@
   "@settingsWebsite": {
     "description": "Nhãn dòng mở website"
   },
+  "settingsLicenses": "Giấy phép phần mềm",
+  "@settingsLicenses": {
+    "description": "Nhãn dòng mở màn giấy phép của TsuLich và thư viện"
+  },
+  "settingsLicensesSubtitle": "TsuLich và các thư viện bên thứ ba",
+  "@settingsLicensesSubtitle": {
+    "description": "Giải thích dòng giấy phép"
+  },
   "leaveAppTitle": "Mở trình duyệt?",
   "@leaveAppTitle": {
     "description": "Tiêu đề modal xác nhận trước khi ra ngoài app"

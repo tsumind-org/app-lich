@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 import 'models/ghi_chu.dart';
 import 'services/cong_phien_ban.dart';
+import 'services/giay_phep.dart';
 import 'services/kho_ghi_chu.dart';
 import 'services/nhac_viec.dart';
 import 'services/rust_calendar_service.dart';
@@ -22,10 +23,11 @@ import 'settings/reminder_settings.dart';
 /// thêm một phụ thuộc vào chuỗi cung ứng mà không đổi được gì
 /// (`PRODUCT_POLICY.md` mục 5.1 điểm 6 - gọn gàng, tối giản). Cổng chặn lệch:
 /// `test/version_khop_pubspec_test.dart`.
-const String appVersion = '26.12.2304-beta.1';
+const String appVersion = '26.12.2305';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  dangKyGiayPhep();
 
   final DisplaySettings settings = DisplaySettings();
   final ReminderSettings reminders = ReminderSettings();

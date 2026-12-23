@@ -17,7 +17,7 @@ và ngày nhuận khớp với lịch dùng ở Việt Nam - không phải lịc
 
 ## Tính năng
 
-Lõi lịch và website đã chạy được; app Android đang làm. Phạm vi từng phase: xem
+Lõi lịch, website và app Android đã chạy được. Phạm vi từng phase: xem
 [`docs/PLAN.md`](docs/PLAN.md).
 
 - Lịch tháng âm dương, đổi ngày hai chiều trong dải **1900-2100** (có tháng nhuận)
@@ -33,8 +33,8 @@ Lõi lịch và website đã chạy được; app Android đang làm. Phạm vi 
 
 ## Cài đặt
 
-Chưa phát hành. Kênh phát hành dự kiến: Google Play và trang Releases của repo này, kèm SHA-256
-công bố để người dùng kiểm chứng.
+Tải gói cài Android ở https://lich.tsumind.com/tai-ve, kèm mã SHA-256 và cách kiểm tệp. App tự báo khi có bản
+mới. Google Play: dự kiến ở phase P10.
 
 ## Sử dụng
 
@@ -93,7 +93,7 @@ and the website (via WebAssembly), so the two platforms can never disagree.
 | | |
 | --- | --- |
 | Website | https://lich.tsumind.com |
-| Android | 7.0 or newer (`minSdk 24`); not released yet |
+| Android | 7.0 or newer (`minSdk 24`); download at https://lich.tsumind.com/tai-ve |
 | Date range | 1900-2100, leap months included |
 | License | [AGPL-3.0-only](LICENSE), see [NOTICE](NOTICE) |
 | Security policy | [SECURITY.md](SECURITY.md) - private vulnerability reporting is enabled |

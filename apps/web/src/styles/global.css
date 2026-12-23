@@ -576,6 +576,21 @@ select {
   gap: 0.75rem;
 }
 
+/* ---------- Trang tải về ---------- */
+
+/* Mã băm dài 64 ký tự: cho xuống dòng để không tràn ngang trên điện thoại. */
+.ma-bam {
+  overflow-wrap: anywhere;
+}
+
+.lenh {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-surface);
+}
+
 /* ---------- Khối tính năng xếp so le chữ - ảnh ---------- */
 
 /* `PRODUCT_POLICY.md` mục 5: mỗi tính năng chính một ảnh, bố cục so le để cuộn

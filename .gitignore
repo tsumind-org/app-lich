@@ -336,3 +336,6 @@ apps/web/build/
 # Phiên của trình biên dịch Kotlin, sinh ra lúc dựng app Android.
 # Gradle 8.10+ đặt ở đây thay vì build/; là tệp tạm của máy, không phải mã nguồn.
 apps/mobile/android/.kotlin/
+
+# Sinh bởi apps/web/scripts/lay-ban-phat-hanh.mjs khi triển khai.
+apps/web/public/_redirects
