@@ -4,7 +4,7 @@
   "private": true,
   "description": "Công cụ triển khai lich.tsumind.com lên Cloudflare Pages. Tách khỏi apps/web để 133 gói của wrangler không nằm trong cây dựng website.",
   "type": "module",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "engines": {
     "node": ">=26.15.0"
   },

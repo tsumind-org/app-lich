@@ -4,7 +4,7 @@
   "private": true,
   "description": "Website sản phẩm lich.tsumind.com - xem lịch âm dương Việt Nam ngay trên trang.",
   "type": "module",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "engines": {
     "node": ">=26.15.0"
   },

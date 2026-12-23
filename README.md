@@ -4,7 +4,7 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/tsumind-org/app-lich/badge)](https://scorecard.dev/viewer/?uri=github.com/tsumind-org/app-lich)
 [![CI](https://github.com/tsumind-org/app-lich/actions/workflows/ci.yml/badge.svg)](https://github.com/tsumind-org/app-lich/actions/workflows/ci.yml)
-[![Giấy phép: MIT](https://img.shields.io/badge/Gi%E1%BA%A5y%20ph%C3%A9p-MIT-blue.svg)](LICENSE)
+[![Giấy phép: AGPL-3.0](https://img.shields.io/badge/Gi%E1%BA%A5y%20ph%C3%A9p-AGPL--3.0-blue.svg)](LICENSE)
 
 ## Giới thiệu
 
@@ -95,7 +95,7 @@ and the website (via WebAssembly), so the two platforms can never disagree.
 | Website | https://lich.tsumind.com |
 | Android | 7.0 or newer (`minSdk 24`); not released yet |
 | Date range | 1900-2100, leap months included |
-| License | [MIT](LICENSE) |
+| License | [AGPL-3.0-only](LICENSE), see [NOTICE](NOTICE) |
 | Security policy | [SECURITY.md](SECURITY.md) - private vulnerability reporting is enabled |
 | Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
@@ -113,7 +113,7 @@ for the four gates every change must pass.
 
 ## Giấy phép
 
-[MIT](LICENSE).
+[AGPL-3.0-only](LICENSE). Các bản tới hết `26.12.2304-beta.1` phát hành theo MIT, xem [NOTICE](NOTICE).
 
 ---
 © TsuMIND. Thuộc hệ sinh thái TsuMIND.

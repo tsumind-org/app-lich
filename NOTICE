@@ -1,3 +1,21 @@
+TsuLich
+Copyright (c) 2026 TsuMIND
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License version 3 as published by the Free Software Foundation (AGPL-3.0-only).
+See the LICENSE file.
+
+Versions up to and including 26.12.2304-beta.1 were released under the MIT License and remain available under it.
+Portions carried over from those versions keep the notice reproduced at the end of this file.
+
+The name "TsuMIND", the name "TsuLich" and their logos are not licensed under the AGPL and may not be used to
+endorse or promote derived products without prior written permission.
+
+Third-party material (fonts, vendored tools, libraries) keeps its own license.
+
+----------------------------------------------------------------------
+Notice for portions first released in versions up to and including 26.12.2304-beta.1:
+
 MIT License
 
 Copyright (c) 2026 TsuMIND (https://tsumind.com)

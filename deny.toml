@@ -25,8 +25,8 @@ unmaintained = "all"
 
 [licenses]
 version = 2
-# Dự án dùng giấy phép MIT (`.tsu/project.json`). Chỉ nhận các giấy phép dễ dãi,
-# tương thích MIT và không ràng buộc phát hành mã nguồn phía người dùng.
+# Dự án dùng AGPL-3.0-only (`.tsu/project.json`). Chỉ nhận phụ thuộc có giấy phép
+# dễ dãi, tương thích AGPL-3.0: giữ cho TsuMIND quyền cấp lại giấy phép cho mã mình.
 allow = [
     "MIT",
     "Apache-2.0",
@@ -38,6 +38,13 @@ allow = [
     "Zlib",
 ]
 confidence-threshold = 0.93
+# Chỉ crate của chính repo được AGPL-3.0; phụ thuộc bên ngoài vẫn theo `allow`.
+exceptions = [
+    { allow = ["AGPL-3.0-only"], crate = "tsulich-core" },
+    { allow = ["AGPL-3.0-only"], crate = "tsulich-integrity" },
+    { allow = ["AGPL-3.0-only"], crate = "tsulich-wasm" },
+    { allow = ["AGPL-3.0-only"], crate = "tsulich_ffi" },
+]
 
 [bans]
 # Hai phiên bản của cùng một crate là dấu hiệu cây phụ thuộc đang trôi.

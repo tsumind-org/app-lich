@@ -91,5 +91,5 @@ helps). That shape of report can be turned into a reproducing test immediately.
 
 ## Giấy phép
 
-Mã của bạn gửi vào đây được phát hành dưới [giấy phép MIT](LICENSE) như phần còn
-lại của dự án.
+Dự án dùng giấy phép [AGPL-3.0-only](LICENSE); thông báo bản quyền ở [NOTICE](NOTICE). Mã của người ngoài chỉ
+được gộp khi đã có thoả thuận bằng văn bản cho TsuMIND cấp lại giấy phép, nên hãy trao đổi trước khi viết mã.
