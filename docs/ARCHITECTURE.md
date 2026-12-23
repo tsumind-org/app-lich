@@ -487,7 +487,8 @@ chuỗi băm SHA-256 từng tệp và một ghi chú trung thực rằng dòng b
   (`LAY_BAN_PHAT_HANH=1`), đối chiếu mã băm trong `SHA256SUMS.txt` với mã GitHub tự tính, rồi ghi số liệu cho trang.
   Lệch hay thiếu thì lượt triển khai dừng, trang cũ còn nguyên. Dựng ở máy và ở CI không gọi mạng: trang hiện trạng
   thái chưa có bản.
-- Nút dẫn `/tai/<thẻ>/<tệp>` trên miền này; `public/_redirects` (sinh ra, không commit) chuyển đúng ba tệp tới nơi lưu.
+- Nút dẫn `/tai/<thẻ>/<tệp>` trên miền này; `public/_redirects` (sinh ra, không commit) chuyển đúng từng tệp
+  của mọi bản chính thức tới nơi lưu.
 - Phát hành xong thì chạy tay `trien-khai-web.yml`, không thì chờ lượt dựng hằng đêm.
 
 ### 10.9. Việc còn mở của website

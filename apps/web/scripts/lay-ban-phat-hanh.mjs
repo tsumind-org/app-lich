@@ -14,15 +14,16 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const REPO = 'tsumind-org/app-lich';
-const API = `https://api.github.com/repos/${REPO}/releases/latest`; // GHLINK-MAY: gọi lúc dựng, không hiển thị
+const API = `https://api.github.com/repos/${REPO}/releases?per_page=100`; // GHLINK-MAY: gọi lúc dựng, không hiển thị
 const GOC_TAI = `https://github.com/${REPO}/releases/download`; // GHLINK-MAY: đích chuyển hướng, không hiển thị
 
 const LOAI = ['arm64', 'universal'];
+const KHUON_THE = /^v\d{2}\.\d{1,2}\.\d{4}$/;
 
 /** Dựng số liệu trang từ câu trả lời của API và nội dung SHA256SUMS.txt. */
 export function dungBan(release, sums, vanTay) {
   const the = release.tag_name;
-  if (release.draft || release.prerelease || !/^v\d{2}\.\d{1,2}\.\d{4}$/.test(the)) {
+  if (release.draft || release.prerelease || !KHUON_THE.test(the)) {
     throw new Error(`Release ${the} không phải bản chính thức`);
   }
   if (!/^[0-9a-f]{64}$/.test(vanTay)) {
@@ -58,45 +59,82 @@ export function dungBan(release, sums, vanTay) {
   return { phienBan, ngay, vanTay, tep, sums: `/tai/${the}/SHA256SUMS.txt` };
 }
 
-/** Các dòng `_redirects`: đúng từng tệp, không có mẫu mở. */
-export function dungChuyenHuong(ban) {
-  return [...ban.tep.map((t) => t.url), ban.sums]
-    .map((url) => `${url} ${GOC_TAI}${url.slice('/tai'.length)} 302\n`)
+/**
+ * Bản chính thức, mới nhất trước. Bỏ qua bản thử, bản nháp và Release mang thẻ
+ * lạ: có người từng bấm nhầm "Create release" cho một thẻ `-beta`.
+ */
+export function locBanChinhThuc(releases) {
+  const so = (r) => r.tag_name.slice(1).split('.').map(Number);
+  return releases
+    .filter((r) => !r.draft && !r.prerelease && KHUON_THE.test(r.tag_name))
+    .sort((a, b) => {
+      const [x, y] = [so(a), so(b)];
+      return y[0] - x[0] || y[1] - x[1] || y[2] - x[2];
+    });
+}
+
+/**
+ * Các dòng `_redirects`: đúng từng tệp, không có mẫu mở. Gồm cả bản cũ để liên
+ * kết đã chia sẻ không chết khi ra bản mới.
+ */
+export function dungChuyenHuong(releases) {
+  return releases
+    .flatMap((r) =>
+      r.assets
+        .map((a) => a.name)
+        .filter((ten) => ten === 'SHA256SUMS.txt' || /^tsulich_[\w.-]+\.apk$/.test(ten))
+        .map((ten) => `/${r.tag_name}/${ten}`),
+    )
+    .map((duong) => `/tai${duong} ${GOC_TAI}${duong} 302\n`)
     .join('');
 }
 
+/** Tải, thử lại khi mạng hoặc máy chủ trục trặc thoáng qua. */
 async function lay(url, headers = {}) {
-  const dap = await fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
-  if (dap.status === 404) return null;
-  if (!dap.ok) throw new Error(`${url} trả ${dap.status}`);
-  return dap;
+  for (let lan = 1; ; lan += 1) {
+    let loi;
+    try {
+      const dap = await fetch(url, { headers, signal: AbortSignal.timeout(20_000) });
+      if (dap.ok) return dap;
+      loi = new Error(`${url} trả ${dap.status}`);
+    } catch (e) {
+      loi = e;
+    }
+    if (lan === 3) throw loi;
+    await new Promise((xong) => setTimeout(xong, lan * 5_000));
+  }
 }
 
-async function banMoiNhat() {
+async function docGitHub() {
   const token = process.env.GH_TOKEN;
   const dap = await lay(API, {
     Accept: 'application/vnd.github+json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   });
-  // 404 là repo chưa có Release chính thức nào.
-  if (!dap) return null;
-  const release = await dap.json();
-  const sums = await lay(`${GOC_TAI}/${release.tag_name}/SHA256SUMS.txt`);
-  if (!sums) throw new Error('Release không có SHA256SUMS.txt');
+  const releases = locBanChinhThuc(await dap.json());
+  const [moiNhat] = releases;
+  if (!moiNhat) return { ban: null, chuyenHuong: '' };
+  const sums = await lay(`${GOC_TAI}/${moiNhat.tag_name}/SHA256SUMS.txt`);
   const vanTay = readFileSync(
     new URL('../../../data/android/apk-signing-cert.sha256', import.meta.url),
     'utf8',
   );
-  return dungBan(release, await sums.text(), vanTay.trim());
+  return {
+    ban: dungBan(moiNhat, await sums.text(), vanTay.trim()),
+    chuyenHuong: dungChuyenHuong(releases),
+  };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const ban = process.env.LAY_BAN_PHAT_HANH === '1' ? await banMoiNhat() : null;
+  const { ban, chuyenHuong } =
+    process.env.LAY_BAN_PHAT_HANH === '1'
+      ? await docGitHub()
+      : { ban: null, chuyenHuong: '' };
   const data = new URL('../build/data/', import.meta.url);
-  const chuyenHuong = new URL('../public/_redirects', import.meta.url);
+  const tepChuyenHuong = new URL('../public/_redirects', import.meta.url);
   mkdirSync(data, { recursive: true });
   writeFileSync(new URL('ban-phat-hanh.json', data), `${JSON.stringify(ban, null, 2)}\n`);
-  if (ban) writeFileSync(chuyenHuong, dungChuyenHuong(ban));
-  else rmSync(chuyenHuong, { force: true });
+  if (ban) writeFileSync(tepChuyenHuong, chuyenHuong);
+  else rmSync(tepChuyenHuong, { force: true });
   console.log(ban ? `Trang tải về: bản ${ban.phienBan}` : 'Trang tải về: chưa có bản chính thức');
 }

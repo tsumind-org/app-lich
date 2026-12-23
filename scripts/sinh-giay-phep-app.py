@@ -44,6 +44,13 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER I
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."""
 
 
+# Ghi công của gói không kèm văn bản, lấy ở kho gốc.
+CHU = {
+    "flutter_rust_bridge": "2021 fzyzcjy",
+    "flutter_rust_bridge_macros": "2021 fzyzcjy",
+}
+
+
 def crate_trong_app():
     """Mọi crate ngoài repo mà lõi của app phụ thuộc, gộp ba kiến trúc."""
     tim = {}
@@ -81,14 +88,19 @@ def van_ban(p):
 
 
 def sinh_rust():
-    nhom, thieu = {}, []
+    # Thư viện chuẩn được liên kết tĩnh vào lõi nhưng không phải crate trong Cargo.lock.
+    nhom = {f"MIT License\n\nCopyright (c) The Rust Project Contributors\n\n{MIT}": ["Rust standard library"]}
+    thieu = []
     for p in crate_trong_app():
         chu = van_ban(p)
         if chu is None:
             if "MIT" not in (p["license"] or ""):
                 sys.exit(f"ĐỎ: {p['name']} ({p['license']}) không kèm văn bản giấy phép - thêm tay.")
             thieu.append(p["name"])
-            chu = f"MIT License\n\nCopyright (c) {', '.join(p['authors']) or 'các tác giả ' + p['name']}\n\n{MIT}"
+            chu = f"MIT License\n\nCopyright (c) {CHU.get(p['name']) or ', '.join(p['authors']) or 'các tác giả ' + p['name']}\n\n{MIT}"
+        # `giay_phep.dart` tách mục theo dòng ngăn này.
+        if NGAN in chu:
+            sys.exit(f"ĐỎ: văn bản của {p['name']} chứa dòng ngăn mục - đổi NGAN ở cả hai nơi.")
         nhom.setdefault(chu, []).append(p["name"])
     if thieu:
         print("LƯU Ý: gói không kèm văn bản, dùng mẫu MIT và tên tác giả khai báo: " + ", ".join(thieu), file=sys.stderr)

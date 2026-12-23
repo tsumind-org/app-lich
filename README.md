@@ -17,7 +17,7 @@ và ngày nhuận khớp với lịch dùng ở Việt Nam - không phải lịc
 
 ## Tính năng
 
-Lõi lịch và website đã chạy được; app Android đang làm. Phạm vi từng phase: xem
+Lõi lịch, website và app Android đã chạy được. Phạm vi từng phase: xem
 [`docs/PLAN.md`](docs/PLAN.md).
 
 - Lịch tháng âm dương, đổi ngày hai chiều trong dải **1900-2100** (có tháng nhuận)

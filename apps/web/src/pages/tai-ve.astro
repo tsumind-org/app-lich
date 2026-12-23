@@ -92,10 +92,13 @@ const description =
           </p>
 
           <h2>Kiểm tệp trước khi cài</h2>
-          <p>So mã SHA-256 của tệp đã tải với mã ở trên. Trên máy tính Windows:</p>
-          <pre class="lenh" tabindex="0"><code>{`Get-FileHash ${ban.tep[0]?.ten} -Algorithm SHA256`}</code></pre>
+          <p>
+            So mã SHA-256 của tệp đã tải với mã ở trên, không phân biệt chữ hoa hay chữ thường. Lệnh
+            dưới đây dùng tên bản arm64; tải bản đa năng thì thay tên tệp. Trên máy tính Windows:
+          </p>
+          <pre class="lenh" tabindex="0" role="region" aria-label="Lệnh kiểm trên Windows"><code>{`Get-FileHash ${ban.tep[0]?.ten} -Algorithm SHA256`}</code></pre>
           <p>Trên Linux hoặc macOS:</p>
-          <pre class="lenh" tabindex="0"><code>{`shasum -a 256 ${ban.tep[0]?.ten}`}</code></pre>
+          <pre class="lenh" tabindex="0" role="region" aria-label="Lệnh kiểm trên Linux và macOS"><code>{`shasum -a 256 ${ban.tep[0]?.ten}`}</code></pre>
           <p>
             Mã của mọi tệp cũng nằm trong <a href={ban.sums}>SHA256SUMS.txt</a>. Vân tay SHA-256 của
             chứng thư ký, đối chiếu bằng <code>apksigner verify --print-certs</code>:
