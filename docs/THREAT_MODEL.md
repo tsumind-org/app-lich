@@ -76,7 +76,7 @@ Không có máy chủ ⇒ không có DoS phía dịch vụ.
 | Deep link `tsulich://` dẫn tới hành vi ngoài ý muốn | Vừa | Kiểm tham số bằng lược đồ; danh sách trắng hành động; không bao giờ nhận đường dẫn tệp tuỳ ý từ deep link |
 | Mở liên kết ra ngoài app | Thấp | Modal xác nhận + danh sách trắng URL (`PRODUCT_POLICY.md` 3.9) |
 
-**Quyền Android:** `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` (nhắc việc), `INTERNET` (kiểm
+**Quyền Android:** `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` (nhắc việc; quyền đầu còn để báo "chạm để mở lại" sau cập nhật), `INTERNET` (kiểm
 phiên bản, tải gói) và `REQUEST_INSTALL_PACKAGES` (cài gói đã kiểm, chỉ kênh tải trực tiếp). **Không** xin quyền lịch hệ thống, danh bạ, vị trí, bộ nhớ.
 
 ## 7. Điều đã quyết để giảm đe doạ từ gốc

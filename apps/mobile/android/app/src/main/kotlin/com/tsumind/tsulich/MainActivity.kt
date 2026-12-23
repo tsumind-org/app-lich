@@ -170,8 +170,8 @@ class MainActivity : FlutterActivity() {
     /**
      * Xin quyền hiện thông báo của Android 13 trở lên.
      *
-     * Bản Android cũ hơn không có quyền này nên trả `true` ngay. Hệ chỉ hiện
-     * hộp thoại **một lần**; từ lần sau nó trả kết quả cũ mà không hỏi lại, nên
+     * Bản Android cũ hơn không có quyền này nên trả `true` ngay. Bị từ
+     * chối hai lần thì hệ thôi hiện hộp thoại và trả ngay kết quả cũ, nên
      * giao diện `MUST` nói rõ người dùng vào Cài đặt của hệ để bật lại.
      */
     private fun xinQuyenThongBao(tra_loi: MethodChannel.Result) {
@@ -186,6 +186,8 @@ class MainActivity : FlutterActivity() {
             return
         }
 
+        // Lời gọi trước còn treo thì trả lời luôn, nếu không bên gọi chờ mãi.
+        choQuyenThongBao?.success(false)
         choQuyenThongBao = tra_loi
         ActivityCompat.requestPermissions(this, arrayOf(quyen), MA_XIN_QUYEN)
     }

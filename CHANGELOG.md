@@ -4,6 +4,13 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ## [Chưa phát hành]
 
+## [26.12.2304-beta.1] - 23/12/2026
+
+### Đổi
+
+- Bản để thử cập nhật từ `26.12.2303-beta.1`. Thông báo "chạm để mở lại" chỉ hiện khi bạn cho phép TsuLich gửi
+  thông báo, và có tác dụng từ lần cập nhật kế tiếp sau `26.12.2303-beta.1`.
+
 ## [26.12.2303-beta.1] - 23/12/2026
 
 ### Sửa

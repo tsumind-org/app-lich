@@ -15,8 +15,9 @@
     -->
     <!--
       POST_NOTIFICATIONS (Android 13+): hiện lời nhắc ngày rằm, mùng 1 và ngày
-      lễ. App xin quyền khi người dùng BẬT tính năng, không xin lúc khởi động.
-      Từ chối thì chỉ phần nhắc việc không hoạt động, phần còn lại nguyên vẹn.
+      lễ, và thông báo "chạm để mở lại" sau cập nhật. App xin quyền khi người
+      dùng BẬT nhắc việc hoặc bấm cập nhật, không xin lúc khởi động. Từ chối
+      thì chỉ không có thông báo, phần còn lại nguyên vẹn.
 
       RECEIVE_BOOT_COMPLETED: báo thức của AlarmManager mất hết khi máy tắt
       nguồn; đây là cách duy nhất đặt lại chúng mà không bắt người dùng mở app.
