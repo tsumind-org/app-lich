@@ -7,7 +7,7 @@
  "criteria": {
   "description_good": [
    "Met",
-   "README.md has an English summary describing what TsuLich is: a Vietnamese lunisolar calendar that works offline, with no account, no network and no advertising, computed by a single Rust core shared by the Android app and the website: https://github.com/tsumind-org/app-lich#english-summary"
+   "README.md has an English summary describing what TsuLich is: a Vietnamese lunisolar calendar that works offline, with no account, no advertising and no telemetry, computed by a single Rust core shared by the Android app and the website: https://github.com/tsumind-org/app-lich#english-summary"
   ],
   "interact": [
    "Met",

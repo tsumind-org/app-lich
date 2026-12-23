@@ -37,6 +37,10 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
     private var soLanHuy = 0
 
     private var choQuyenCai: (() -> Unit)? = null
+
+    @Volatile
+    private var tepGoi: File? = null
+
     private var choXuat: Pair<ByteArray, MethodChannel.Result>? = null
 
     init {
@@ -114,11 +118,14 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
         return { if (soLanHuy != luc) throw DaHuyException() }
     }
 
-    private fun tepGoi() = File(BoCaiDat.thuMucGoi(activity), "goi.apk")
+    /** Mỗi lượt tải một tên: lượt cũ dọn dẹp muộn không xoá nhầm gói lượt mới. */
+    private fun tepMoi() = File(BoCaiDat.thuMucGoi(activity), "goi-${System.nanoTime()}.apk")
 
     private fun taiGoi(goi: MethodCall, kiemHuy: () -> Unit) {
         val kichThuoc = goi.argument<Number>("kichThuoc")!!.toLong()
-        val dich = tepGoi()
+        tepGoi?.delete()
+        val dich = tepMoi()
+        tepGoi = dich
         dich.parentFile!!.mkdirs()
         // Gói nằm hai lần trên máy lúc cài: tệp tải về và bản chép trong phiên.
         if (activity.cacheDir.usableSpace < 2 * kichThuoc) throw HetBoNhoException()
@@ -144,13 +151,14 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
      * Quay lại từ màn cài đặt của hệ thì cài tiếp, hoặc báo chưa được phép.
      */
     private fun xinQuyenRoiCai(sha256: String, traLoi: MethodChannel.Result) {
+        val tep = tepGoi ?: return traLoi.error(BoCaiDat.LOI_KHAC, null, null)
         val tiepTuc = {
             if (duocCai()) {
-                BoCaiDat.cai(activity, tepGoi(), sha256) { loi ->
+                BoCaiDat.cai(activity, tep, sha256) { loi ->
                     if (loi == null) traLoi.success(null) else traLoi.error(loi, null, null)
                 }
             } else {
-                tepGoi().delete()
+                tep.delete()
                 traLoi.error(LOI_CHUA_CHO_PHEP, null, null)
             }
         }
@@ -240,7 +248,13 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
 
     private fun boTepRong(dich: Uri) {
         luongMang.execute {
-            runCatching { DocumentsContract.deleteDocument(activity.contentResolver, dich) }
+            runCatching {
+                val kho = activity.contentResolver
+                // Bộ chọn cho chọn đè một tệp có sẵn mà không cắt nội dung: đó có thể
+                // là bản sao lưu tốt duy nhất. Chỉ xoá khi đọc được và thật sự rỗng.
+                val rong = kho.openInputStream(dich)?.use { it.read() == -1 } ?: false
+                if (rong) DocumentsContract.deleteDocument(kho, dich)
+            }
         }
         Toast.makeText(activity, R.string.xuat_do_dang, Toast.LENGTH_LONG).show()
     }

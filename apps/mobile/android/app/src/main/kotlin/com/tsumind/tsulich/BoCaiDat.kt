@@ -37,7 +37,7 @@ object BoCaiDat {
     const val LOI_KHAC = "LOI_CAI"
 
     /** Một lượt cài. [traLoi] nhận `null` khi hệ báo đã cài, ngược lại là mã lỗi. */
-    private class Luot(val context: Context, val traLoi: (String?) -> Unit) {
+    private class Luot(val context: Context, val tep: File, val traLoi: (String?) -> Unit) {
         /** Có giá trị sau khi phiên đã `commit`. */
         var phien: Int? = null
 
@@ -87,10 +87,9 @@ object BoCaiDat {
                 return
             }
             // Màn xác nhận bị bỏ dở: bấm lại phải thay được phiên đang chờ.
-            // Tệp gói lúc này đã là của lượt mới, không được xoá.
-            xong(cu, LOI_HUY, xoaGoi = false)
+            xong(cu, LOI_HUY)
         }
-        val moi = Luot(context.applicationContext, traLoi)
+        val moi = Luot(context.applicationContext, tep, traLoi)
         luot = moi
         Thread {
             val loi = try {
@@ -264,13 +263,13 @@ object BoCaiDat {
     }
 
     /** Kết quả của lượt đã bị thay không được rơi vào lượt mới. */
-    private fun xong(dang: Luot, loi: String?, xoaGoi: Boolean = true) {
+    private fun xong(dang: Luot, loi: String?) {
         if (luot !== dang) return
         luot = null
         luongChinh.removeCallbacks(hetGio)
         if (loi != null) {
             MoLai.thoiCho(dang.context)
-            if (xoaGoi) thuMucGoi(dang.context).deleteRecursively()
+            dang.tep.delete()
         }
         dang.traLoi(loi)
     }

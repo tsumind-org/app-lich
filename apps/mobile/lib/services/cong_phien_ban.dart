@@ -380,10 +380,11 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
   // chữ đang gõ.
   @override
   Future<bool> didPopRoute() async {
-    if (khoa) {
+    final bool dangKhoa = khoa;
+    if (dangKhoa) {
       await cau.xuongNen();
     }
-    return khoa;
+    return dangKhoa;
   }
 
   @override

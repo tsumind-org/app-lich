@@ -919,7 +919,7 @@ trên máy dựng), vân tay chứng thư debug. Mã sản phẩm không có đ�
 | Bản kê thật ở `https://tsumind.com` | Tải qua HTTPS, chữ ký khớp khoá ghim, lưu bản đệm |
 | Phím và cử chỉ Quay lại khi đang khoá | App xuống nền, mở lại vẫn khoá, chữ đang gõ còn đủ (`APP_INTEGRITY.md` mục 2.2) |
 | Như trên, ép đi đường `onBackPressed` của Android 15 trở xuống | Như trên |
-| Hệ huỷ app lúc đang chọn nơi lưu tệp xuất | Xoá tệp rỗng, báo "Chưa lưu được dữ liệu" |
+| Hệ huỷ app lúc đang chọn nơi lưu tệp xuất | Xoá tệp rỗng, báo "Chưa lưu được dữ liệu"; chọn đè bản sao lưu cũ thì bản đó còn nguyên |
 
 Hai bẫy của Flutter đã gặp ở phím Quay lại, đều làm mất chữ đang gõ, nay có test giữ:
 
