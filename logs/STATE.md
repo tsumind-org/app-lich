@@ -337,10 +337,11 @@
    repo ở **`targetSdk = 36`**, nên dòng đó áp **đủ**, không phải "sẽ áp" như điểm 17 viết.
    Máy này **không có cả `adb`**. Chi tiết: phiếu `BG-TQ5WN` mục 3.2.
 
-23. 🟠 **Bản kê chưa có mục `tsulich`, chờ `XD-0089`** (23/12/2026). Máy chủ tsumind.com gọi GitHub API ẩn danh nên
-   luôn hết lượt, trả `409 download_unverified`. Bản sửa ở `tsumind` #760; 👤 tạo token chỉ đọc và đặt `GITHUB_READ_TOKEN`
-   ở Render. Xong thì `gh workflow run kenh-phat-hanh.yml`. Trước đó đừng chạy tay liên tục. Còn vướng thì app chưa thấy
-   bản mới, nên chưa thử được cập nhật một chạm bằng bản ký thật.
+23. ✅ **Bản kê đã có `tsulich`** (23/12/2026, lượt 51300851290), sau khi `XD-0089` xong. Máy chủ dùng
+   `GITHUB_READ_TOKEN` ở Render: 👤 token hết hạn thì bản thử lại không nâng được, thay trước hạn.
+   **Đã thử trên Galaxy M32** (Android 13) với bản ký thật: cập nhật trọn vẹn, nhưng hệ chặn tự mở lại và app không báo gì.
+   Sửa ở `26.12.2303-beta.1`: xin quyền thông báo trước khi cài. **Còn phải thử** bằng một lượt 2303 lên 2304, rồi mới ra
+   bản chính thức. Nối điện thoại: `adb.exe` của Windows, vì WSL không thấy USB.
 
 24. ✅ **Workflow phát hành đã chạy trọn lần đầu** (23/12/2026, lượt 51275958127). `v26.12.2301-beta.1` đã công bố.
    Chữ ký APK, chữ ký mô tả gói, mã băm và chứng thực nguồn gốc đã kiểm lại độc lập trên tệp tải về. APK universal

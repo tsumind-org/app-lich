@@ -126,7 +126,7 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
-        <!-- Báo "đã cập nhật" khi Android 15+ không cho app tự mở lại. -->
+        <!-- Báo "đã cập nhật" khi Android không cho app tự mở lại. -->
         <receiver
             android:name=".DaThayGoiReceiver"
             android:exported="false">

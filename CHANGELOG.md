@@ -4,6 +4,13 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ## [Chưa phát hành]
 
+## [26.12.2303-beta.1] - 23/12/2026
+
+### Sửa
+
+- Cập nhật xong app không tự mở lại trên nhiều máy mà cũng không báo gì. Nay app xin quyền thông báo lúc bấm
+  cập nhật, và cài xong có thông báo để chạm mở lại.
+
 ## [26.12.2302-beta.1] - 23/12/2026
 
 ### Đổi

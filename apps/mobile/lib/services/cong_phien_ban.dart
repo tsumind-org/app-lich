@@ -271,6 +271,8 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
     _buoc = BuocCapNhat.cai;
     _bao();
     await _luuTruocKhiCai();
+    // Từ chối quyền thì vẫn cài: người dùng tự mở lại từ màn hình chính.
+    await cau.xinQuyenBaoMoLai();
     // Cài đè thì Android dừng tiến trình trước khi lời gọi này kịp trả về.
     await cau.caiGoi(goi.sha256);
   }

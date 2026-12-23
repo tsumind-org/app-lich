@@ -733,7 +733,7 @@ Ngưỡng 12 giờ để máy tắt nguồn vài ngày rồi bật lại không 
 
 | Quyền | Vì sao |
 | --- | --- |
-| `POST_NOTIFICATIONS` | Android 13+ bắt buộc để hiện thông báo. App xin khi người dùng **bật** tính năng, không xin lúc khởi động |
+| `POST_NOTIFICATIONS` | Android 13+ bắt buộc để hiện thông báo. App xin khi người dùng **bật** tính năng nhắc việc hoặc bấm cập nhật (mục 12.3), không xin lúc khởi động |
 | `RECEIVE_BOOT_COMPLETED` | báo thức của `AlarmManager` mất hết khi tắt nguồn; đây là cách duy nhất đặt lại mà không bắt người dùng mở app |
 | ~~`SCHEDULE_EXACT_ALARM`~~ | **không xin**: lời nhắc mức ngày không cần chính xác tới phút. Dùng `setWindow` cửa sổ 15 phút - đỡ hao pin và không phải khai riêng với Google Play, nơi quyền này bị gỡ khỏi app không có lý do chính đáng |
 
@@ -872,8 +872,9 @@ người dùng phải gỡ app và mất sổ tay.
 4. Lưu bản nháp ghi chú và tab đang mở, vì Android dừng tiến trình khi cài đè. Không lưu được ⇒ dừng,
    trừ khi người dùng đã xuất bản nháp đó ra tệp. Kho đang đọc hỏng thì không bao giờ tự ghi đè.
 5. Băm lại trên chính luồng ghi vào phiên `PackageInstaller`, rồi `commit`.
-6. Mở lại: Android 14 trở xuống tự mở; Android 15 trở lên chặn mở màn hình từ nền nên hiện thông báo
-   "chạm để mở lại". Chưa cấp quyền thông báo thì không có gì hiện ra, nên câu ở bước cài đã dặn trước.
+6. Mở lại: app thử tự mở, nhưng Android 13 và 16 đều đã đo là chặn mở màn hình từ nền, nên đường thật là thông
+   báo "chạm để mở lại". App xin quyền thông báo ngay trước bước 5; từ chối thì vẫn cài, và câu ở bước cài đã dặn
+   mở lại từ màn hình chính.
 
 Lỗi ở bất kỳ bước nào ⇒ xoá gói, về modal, bản đang dùng còn nguyên.
 
@@ -930,7 +931,19 @@ Hai bẫy của Flutter đã gặp ở phím Quay lại, đều làm mất chữ
 
 **Dung lượng** bản release: `arm64` 22,1 MB, `x86_64` 23,5 MB (trước P9: 21,6 và 23,0).
 
-**Chưa thử**: Android 14 trở xuống trên máy thật (nhánh tự mở lại).
+**Máy thật, bản ký thật** (23/12/2026, Galaxy M32, Android 13, arm64): `26.12.2301-beta.1` lên `26.12.2302-beta.1`.
+
+| Ca | Kết quả |
+| --- | --- |
+| Có mạng / không mạng | Khoá đúng / không khoá |
+| Cập nhật thật, có sẵn một ghi chú | Lên bản mới, ghi chú còn đủ |
+| Google Play Protect | Lần đầu gặp gói lạ thì chen màn "Nên quét ứng dụng"; quét xong báo có vẻ an toàn, cài tiếp được |
+| Tự mở lại, hai lượt | **Bị chặn** (`Background activity start`), về màn hình chính |
+| Như trên, đã cấp quyền thông báo | Thông báo "chạm để mở lại" hiện và mở được |
+
+Tài liệu trước đây ghi Android 14 trở xuống tự mở được. Phép đo này bác bỏ điều đó với Android 13; Android 14 chưa đo.
+
+Cùng ngày, máy ảo Android 16 với bản ký thật: cập nhật trọn vẹn, cài đặt giữ nguyên.
 
 ### 12.8. Phát hành
 
