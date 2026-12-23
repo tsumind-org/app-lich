@@ -21,4 +21,5 @@
     <string name="cap_nhat_kenh_ten">Cập nhật ứng dụng</string>
     <string name="cap_nhat_xong_tieu_de">Đã cập nhật TsuLich</string>
     <string name="cap_nhat_xong_noi_dung">Đã cập nhật - chạm để mở lại</string>
+    <string name="xuat_do_dang">Chưa lưu được dữ liệu. Hãy bấm Xuất dữ liệu lần nữa.</string>
 </resources>

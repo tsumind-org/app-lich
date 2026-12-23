@@ -26,6 +26,9 @@ enum MaLoiCapNhat {
   /// Người dùng chưa cho phép app cài bản cập nhật.
   chuaChoPhep,
 
+  /// Chữ đang gõ trong sổ tay chưa lưu được nên chưa dám cài.
+  luuNhap,
+
   /// Mọi lỗi khác của trình cài.
   khac,
 }
@@ -82,6 +85,9 @@ abstract interface class CauCapNhat {
 
   /// Mở một trang của hệ TsuMIND trong trình duyệt.
   Future<bool> moLienKet(String diaChi);
+
+  /// Đưa app xuống nền, giữ nguyên các màn đang mở.
+  Future<void> xuongNen();
 }
 
 /// Bản cài đặt thật qua kênh `/cap_nhat`. Tên phải khớp `KenhCapNhat.TEN`.
@@ -175,6 +181,15 @@ class CauCapNhatKenh implements CauCapNhat {
       return await _goi<bool>('moLienKet', diaChi) ?? false;
     } on LoiCapNhat {
       return false;
+    }
+  }
+
+  @override
+  Future<void> xuongNen() async {
+    try {
+      await _goi<void>('xuongNen');
+    } on LoiCapNhat {
+      // Người dùng vẫn còn nút Home.
     }
   }
 

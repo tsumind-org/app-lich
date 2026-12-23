@@ -2,6 +2,9 @@
 /// thức" (`APP_INTEGRITY.md` mục 2.2, 2.3, 2.7).
 library;
 
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/chuoi_tsulich.dart';
@@ -20,7 +23,7 @@ const String trangTai = 'lich.tsumind.com';
 /// Đặt ở `MaterialApp.builder`, tức là phía trên `Navigator` gốc: mọi màn và hộp
 /// thoại đang mở đều nằm dưới. Phần bên dưới vẫn sống để không mất chữ đang gõ,
 /// nhưng bị loại khỏi tiêu điểm và cây ngữ nghĩa.
-class LopKhoaCapNhat extends StatelessWidget {
+class LopKhoaCapNhat extends StatefulWidget {
   /// Tạo lớp phủ.
   const LopKhoaCapNhat({required this.cong, required this.child, super.key});
 
@@ -31,7 +34,50 @@ class LopKhoaCapNhat extends StatelessWidget {
   final Widget child;
 
   @override
+  State<LopKhoaCapNhat> createState() => _LopKhoaCapNhatState();
+}
+
+class _LopKhoaCapNhatState extends State<LopKhoaCapNhat> {
+  bool _khoa = false;
+
+  /// Điều các màn của app báo gần nhất: còn màn để lùi hay không.
+  bool _appLuiDuoc = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.cong.addListener(_doiKhoa);
+    _doiKhoa();
+  }
+
+  @override
+  void dispose() {
+    widget.cong.removeListener(_doiKhoa);
+    super.dispose();
+  }
+
+  void _doiKhoa() {
+    if (_khoa != widget.cong.khoa) {
+      _khoa = widget.cong.khoa;
+      _baoHe();
+    }
+  }
+
+  // Khi khoá phải luôn nhận phím Quay lại. Để hệ tự xử lý thì app mở từ widget
+  // hay thông báo bị huỷ activity, mất chữ đang gõ.
+  void _baoHe() => unawaited(SystemNavigator.setFrameworkHandlesBack(_khoa || _appLuiDuoc));
+
+  bool _nhanBao(NavigationNotification bao, {required bool cuaApp}) {
+    if (cuaApp) {
+      _appLuiDuoc = bao.canHandlePop;
+    }
+    // Chặn tại đây khi khoá, kể cả báo "không lùi được" của Navigator modal.
+    return _khoa || !cuaApp;
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final CongPhienBan cong = widget.cong;
     return ListenableBuilder(
       listenable: cong,
       builder: (BuildContext context, Widget? child) {
@@ -45,11 +91,14 @@ class LopKhoaCapNhat extends StatelessWidget {
             if (khoa)
               Positioned.fill(
                 // Navigator riêng để hộp thoại xác nhận mở được PHÍA TRÊN modal.
-                child: ScaffoldMessenger(
-                  child: HeroControllerScope.none(
-                    child: Navigator(
-                      onGenerateRoute: (RouteSettings settings) => PageRouteBuilder<void>(
-                        pageBuilder: (_, _, _) => _ModalKhoa(cong: cong),
+                child: NotificationListener<NavigationNotification>(
+                  onNotification: (NavigationNotification bao) => _nhanBao(bao, cuaApp: false),
+                  child: ScaffoldMessenger(
+                    child: HeroControllerScope.none(
+                      child: Navigator(
+                        onGenerateRoute: (RouteSettings settings) => PageRouteBuilder<void>(
+                          pageBuilder: (_, _, _) => _ModalKhoa(cong: cong),
+                        ),
                       ),
                     ),
                   ),
@@ -58,7 +107,10 @@ class LopKhoaCapNhat extends StatelessWidget {
           ],
         );
       },
-      child: child,
+      child: NotificationListener<NavigationNotification>(
+        onNotification: (NavigationNotification bao) => _nhanBao(bao, cuaApp: true),
+        child: widget.child,
+      ),
     );
   }
 }
@@ -85,6 +137,7 @@ class _ModalKhoa extends StatelessWidget {
     final String? cau = switch (await cong.xuatDuLieu()) {
       KetQuaXuat.xong => strings.xuatXong,
       KetQuaXuat.trong => strings.xuatTrong,
+      KetQuaXuat.thieu => strings.xuatThieu,
       KetQuaXuat.loi => strings.xuatLoi,
       KetQuaXuat.boQua => null,
     };
@@ -234,6 +287,7 @@ class _ModalKhoa extends StatelessWidget {
                 MaLoiCapNhat.saiGoi => strings.capNhatLoiGoi,
                 MaLoiCapNhat.boNho => strings.capNhatLoiBoNho,
                 MaLoiCapNhat.chuaChoPhep => strings.capNhatLoiQuyen,
+                MaLoiCapNhat.luuNhap => strings.capNhatLoiLuuNhap,
                 _ => strings.capNhatLoiKhac,
               },
               textAlign: TextAlign.center,

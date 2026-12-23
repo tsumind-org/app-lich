@@ -87,7 +87,8 @@ object BoCaiDat {
                 return
             }
             // Màn xác nhận bị bỏ dở: bấm lại phải thay được phiên đang chờ.
-            xong(cu, LOI_HUY)
+            // Tệp gói lúc này đã là của lượt mới, không được xoá.
+            xong(cu, LOI_HUY, xoaGoi = false)
         }
         val moi = Luot(context.applicationContext, traLoi)
         luot = moi
@@ -263,11 +264,14 @@ object BoCaiDat {
     }
 
     /** Kết quả của lượt đã bị thay không được rơi vào lượt mới. */
-    private fun xong(dang: Luot, loi: String?) {
+    private fun xong(dang: Luot, loi: String?, xoaGoi: Boolean = true) {
         if (luot !== dang) return
         luot = null
         luongChinh.removeCallbacks(hetGio)
-        if (loi != null) MoLai.thoiCho(dang.context)
+        if (loi != null) {
+            MoLai.thoiCho(dang.context)
+            if (xoaGoi) thuMucGoi(dang.context).deleteRecursively()
+        }
         dang.traLoi(loi)
     }
 }

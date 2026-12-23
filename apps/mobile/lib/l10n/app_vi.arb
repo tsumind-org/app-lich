@@ -537,7 +537,7 @@
   "@capNhatDangChuanBi": {
     "description": "Trước khi biết kích thước gói"
   },
-  "capNhatDangCai": "Đang cài đặt. Hãy xác nhận khi Android hỏi.",
+  "capNhatDangCai": "Đang cài đặt. Hãy xác nhận khi Android hỏi. Cài xong, nếu TsuLich không tự mở, hãy mở lại từ màn hình chính.",
   "@capNhatDangCai": {
     "description": "Đã giao gói cho hệ điều hành"
   },
@@ -600,5 +600,13 @@
   "moLienKetLoi": "Không mở được trình duyệt.",
   "@moLienKetLoi": {
     "description": "Mở liên kết ngoài lỗi"
+  },
+  "xuatThieu": "Đã lưu chữ đang gõ. Ghi chú cũ không đọc được nên không có trong tệp.",
+  "@xuatThieu": {
+    "description": "Kho sổ tay hỏng, chỉ xuất được bản nháp"
+  },
+  "capNhatLoiLuuNhap": "Chưa lưu được ghi chú đang gõ nên chưa cập nhật. Hãy bấm Xuất dữ liệu để giữ lại, rồi thử lại.",
+  "@capNhatLoiLuuNhap": {
+    "description": "Dừng cập nhật để không mất bản nháp"
   }
 }

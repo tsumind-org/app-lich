@@ -119,6 +119,9 @@ class CauGia implements CauCapNhat {
   }
 
   @override
+  Future<void> xuongNen() async => goi.add('xuongNen');
+
+  @override
   Future<bool> moLienKet(String diaChi) async {
     goi.add('moLienKet $diaChi');
     return true;

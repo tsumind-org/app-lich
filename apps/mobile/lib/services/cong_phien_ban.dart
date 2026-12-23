@@ -42,6 +42,9 @@ enum KetQuaXuat {
   /// Sổ tay không có gì.
   trong,
 
+  /// Đã ghi chữ đang gõ, nhưng ghi chú cũ không đọc được nên không có trong tệp.
+  thieu,
+
   /// Không ghi được.
   loi,
 }
@@ -101,6 +104,9 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Đổi mỗi lần bắt đầu hoặc huỷ, để lượt cũ biết mình đã bị bỏ.
   int _luot = 0;
+
+  /// Bản nháp đã nằm trong tệp xuất: cài tiếp được dù kho không ghi được.
+  bool _nhapDaXuat = false;
 
   Timer? _hen;
   DateTime? _vaoNen;
@@ -192,6 +198,7 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
     if (_dangCapNhat || (moi.canLen == _canLen && moi.soBanCham == _soBanCham)) {
       return;
     }
+    _nhapDaXuat = false;
     _canLen = moi.canLen;
     _soBanCham = moi.soBanCham;
     _bao();
@@ -285,13 +292,22 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Lưu mọi ghi chú ra một tệp JSON ở nơi người dùng chọn.
   Future<KetQuaXuat> xuatDuLieu() async {
-    if (!soTay.daNap) {
-      await soTay.nap();
+    if (!soTay.daNap || soTay.docHong) {
+      try {
+        await soTay.nap();
+      } on Object {
+        return KetQuaXuat.loi;
+      }
     }
-    await soTay.luuBanNhap();
-    final List<GhiChu> ghiChu = soTay.danhSach;
+    // Ghép bản nháp từ bộ nhớ, không ghi kho: xuất tệp chỉ được đọc.
+    final GhiChu? nhap = soTay.banNhap?.call();
+    final List<GhiChu> ghiChu = <GhiChu>[
+      for (final GhiChu g in soTay.danhSach)
+        if (g.id != nhap?.id) g,
+      ?nhap,
+    ];
     if (ghiChu.isEmpty) {
-      return soTay.loi == null ? KetQuaXuat.trong : KetQuaXuat.loi;
+      return soTay.docHong ? KetQuaXuat.loi : KetQuaXuat.trong;
     }
     final DateTime luc = dongHo();
     String hai(int so) => so.toString().padLeft(2, '0');
@@ -305,14 +321,20 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
           'ghiChu': <Map<String, Object?>>[for (final GhiChu g in ghiChu) g.toJson()],
         }),
       );
-      return daLuu ? KetQuaXuat.xong : KetQuaXuat.boQua;
+      if (!daLuu) {
+        return KetQuaXuat.boQua;
+      }
+      _nhapDaXuat = true;
+      return soTay.docHong ? KetQuaXuat.thieu : KetQuaXuat.xong;
     } on LoiCapNhat {
       return KetQuaXuat.loi;
     }
   }
 
   Future<void> _luuTruocKhiCai() async {
-    await soTay.luuBanNhap();
+    if (!await soTay.luuBanNhap() && !_nhapDaXuat) {
+      throw const LoiCapNhat(MaLoiCapNhat.luuNhap);
+    }
     final int? tab = tabDangMo;
     if (tab != null) {
       await (await SharedPreferences.getInstance()).setInt(_khoaTab, tab);
@@ -353,13 +375,22 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  // Trả `true` là "đã xử lý": khi khoá, nút và cử chỉ Quay lại không tới được
-  // các màn nằm dưới modal.
+  // Khi khoá, Quay lại đưa app xuống nền (`APP_INTEGRITY.md` mục 2.2) thay vì
+  // đóng dần các màn nằm dưới modal. Không để hệ tự đóng: activity bị huỷ là mất
+  // chữ đang gõ.
   @override
-  Future<bool> didPopRoute() async => khoa;
+  Future<bool> didPopRoute() async {
+    if (khoa) {
+      await cau.xuongNen();
+    }
+    return khoa;
+  }
 
   @override
   bool handleStartBackGesture(PredictiveBackEvent backEvent) => khoa;
+
+  @override
+  void handleCommitBackGesture() => unawaited(cau.xuongNen());
 
   @override
   void dispose() {

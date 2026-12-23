@@ -30,6 +30,8 @@ while :; do
   echo "Cần đường dẫn tuyệt đối, đuôi .age, chưa tồn tại, ngoài repo, thư mục đã có và không nằm trong RAM (/tmp, /dev/shm)."
 done
 (umask 077; tar -C "$bm" -cf - . | age -p -o "$tep")
+# Ghi hẳn xuống ổ trước khi có thể xoá bản rõ: ổ rời rút sớm là mất cả hai.
+sync "$tep" "$(dirname "$tep")"
 echo "Giải mã thử (nhập lại cụm mật khẩu) để chắc chắn tệp đọc lại được..."
 tam="$(mktemp -d /dev/shm/tsulich-kiem.XXXXXX)"
 trap 'rm -rf "$tam"' EXIT

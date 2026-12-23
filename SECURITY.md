@@ -19,7 +19,8 @@ cả trong lịch sử git, đó là **sự cố**: báo ngay theo mục 3.
 
 - App **không có tài khoản, không telemetry, không báo lỗi qua mạng**. App chỉ gọi mạng cho hai
   việc: đọc bản kê phiên bản đã ký và tải gói cập nhật đã ký. Đường mạng được phép khai ở [`network-egress.json`](network-egress.json) và có cổng CI kiểm.
-- Mọi phép tính lịch chạy **trong thiết bị**; dữ liệu không rời máy người dùng.
+- Mọi phép tính lịch chạy **trong thiết bị**; dữ liệu không rời máy người dùng, trừ khi chính họ
+  xuất ra tệp.
 - App xin đúng **bốn** quyền Android (hiện thông báo, chạy lại sau khi khởi động máy, mạng, cài bản
   cập nhật), có cổng CI chặn quyền thừa.
 - Bản cập nhật chỉ được cài khi qua đủ năm lớp: chữ ký Ed25519 của bản kê, chữ ký Ed25519 của mô tả

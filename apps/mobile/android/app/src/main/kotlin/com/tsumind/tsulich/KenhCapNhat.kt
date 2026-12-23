@@ -7,8 +7,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.util.AtomicFile
+import android.widget.Toast
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -57,9 +59,10 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
 
             "taiBanKe" -> nen(traLoi) {
                 val phienBan = goi.argument<String>("phienBan")!!
+                val han = TaiVe.hanBanKe()
                 listOf(
-                    TaiVe.banKe(TaiVe.BAN_KE, phienBan, TOI_DA_BAN_KE),
-                    TaiVe.banKe("${TaiVe.BAN_KE}.sig", phienBan, TOI_DA_CHU_KY),
+                    TaiVe.banKe(TaiVe.BAN_KE, phienBan, TOI_DA_BAN_KE, han),
+                    TaiVe.banKe("${TaiVe.BAN_KE}.sig", phienBan, TOI_DA_CHU_KY, han),
                 )
             }
 
@@ -97,6 +100,8 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
             "caiGoi" -> xinQuyenRoiCai(goi.argument<String>("sha256")!!, traLoi)
 
             "xuatDuLieu" -> xuat(goi, traLoi)
+
+            "xuongNen" -> traLoi.success(activity.moveTaskToBack(true))
 
             "moLienKet" -> traLoi.success(moLienKet(goi.arguments as String))
 
@@ -145,6 +150,7 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
                     if (loi == null) traLoi.success(null) else traLoi.error(loi, null, null)
                 }
             } else {
+                tepGoi().delete()
                 traLoi.error(LOI_CHUA_CHO_PHEP, null, null)
             }
         }
@@ -205,9 +211,16 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
             }
 
             MA_XUAT -> {
-                val (noiDung, traLoi) = choXuat ?: return true
-                choXuat = null
                 val dich = duLieu?.data
+                val cho = choXuat
+                if (cho == null) {
+                    // Hệ huỷ tiến trình lúc bộ chọn tệp đang mở: tệp vừa tạo còn
+                    // rỗng. Để lại thì người dùng tưởng đã sao lưu xong.
+                    if (ketQua == Activity.RESULT_OK && dich != null) boTepRong(dich)
+                    return true
+                }
+                val (noiDung, traLoi) = cho
+                choXuat = null
                 if (ketQua != Activity.RESULT_OK || dich == null) {
                     traLoi.success(false)
                 } else {
@@ -223,6 +236,13 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
             else -> return false
         }
         return true
+    }
+
+    private fun boTepRong(dich: Uri) {
+        luongMang.execute {
+            runCatching { DocumentsContract.deleteDocument(activity.contentResolver, dich) }
+        }
+        Toast.makeText(activity, R.string.xuat_do_dang, Toast.LENGTH_LONG).show()
     }
 
     private fun moLienKet(diaChi: String): Boolean {

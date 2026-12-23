@@ -98,7 +98,10 @@ class _GhiChuSuaViewState extends State<GhiChuSuaView> {
 
   @override
   void dispose() {
-    widget.soTay?.banNhap = null;
+    // Màn này có thể đóng sau khi màn sửa kế tiếp đã đặt hàm của nó.
+    if (widget.soTay?.banNhap == _banNhap) {
+      widget.soTay?.banNhap = null;
+    }
     _tieuDe.dispose();
     _noiDung.dispose();
     super.dispose();

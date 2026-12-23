@@ -869,10 +869,11 @@ người dùng phải gỡ app và mất sổ tay.
    mới hơn bản đang chạy.
 2. Kotlin tải gói, dừng khi vượt kích thước khai, so SHA-256.
 3. Đọc APK vừa tải: đúng tên gói, `versionCode` lớn hơn, đúng chứng thư ghim.
-4. Lưu bản nháp ghi chú và tab đang mở, vì Android dừng tiến trình khi cài đè.
+4. Lưu bản nháp ghi chú và tab đang mở, vì Android dừng tiến trình khi cài đè. Không lưu được ⇒ dừng,
+   trừ khi người dùng đã xuất bản nháp đó ra tệp. Kho đang đọc hỏng thì không bao giờ tự ghi đè.
 5. Băm lại trên chính luồng ghi vào phiên `PackageInstaller`, rồi `commit`.
 6. Mở lại: Android 14 trở xuống tự mở; Android 15 trở lên chặn mở màn hình từ nền nên hiện thông báo
-   "chạm để mở lại".
+   "chạm để mở lại". Chưa cấp quyền thông báo thì không có gì hiện ra, nên câu ở bước cài đã dặn trước.
 
 Lỗi ở bất kỳ bước nào ⇒ xoá gói, về modal, bản đang dùng còn nguyên.
 
@@ -916,7 +917,16 @@ trên máy dựng), vân tay chứng thư debug. Mã sản phẩm không có đ�
 | Mở lại | Android 16 chặn tự mở; thông báo "chạm để mở lại" hiện và mở được |
 | Bản release đúng từ repo, ký debug | "Phiên bản không chính thức", đúng hai nút |
 | Bản kê thật ở `https://tsumind.com` | Tải qua HTTPS, chữ ký khớp khoá ghim, lưu bản đệm |
-| Phím Quay lại khi đang khoá | App xuống nền, mở lại vẫn khoá (`APP_INTEGRITY.md` mục 2.2) |
+| Phím và cử chỉ Quay lại khi đang khoá | App xuống nền, mở lại vẫn khoá, chữ đang gõ còn đủ (`APP_INTEGRITY.md` mục 2.2) |
+| Như trên, ép đi đường `onBackPressed` của Android 15 trở xuống | Như trên |
+| Hệ huỷ app lúc đang chọn nơi lưu tệp xuất | Xoá tệp rỗng, báo "Chưa lưu được dữ liệu" |
+
+Hai bẫy của Flutter đã gặp ở phím Quay lại, đều làm mất chữ đang gõ, nay có test giữ:
+
+- `Navigator` riêng của modal báo cho hệ là app không cần xử lý Quay lại. App mở từ widget hay thông báo
+  khi đó bị huỷ activity. `LopKhoaCapNhat` chặn báo hiệu đó.
+- Cử chỉ vuốt được đưa cho **mọi** quan sát viên, nên hiệu ứng chuyển màn mặc định của Android đóng luôn màn
+  dưới modal. `app_theme.dart` vì vậy dùng `FadeForwardsPageTransitionsBuilder`.
 
 **Dung lượng** bản release: `arm64` 22,1 MB, `x86_64` 23,5 MB (trước P9: 21,6 và 23,0).
 

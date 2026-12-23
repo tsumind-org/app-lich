@@ -41,10 +41,17 @@ object TaiVe {
     private const val HAN_GOI_MS = 20_000
     private const val TOI_DA_CHUYEN_HUONG = 3
 
-    /** Tải một tệp của bản kê. Không theo chuyển hướng, cả lượt tối đa 5 giây. */
-    fun banKe(diaChi: String, phienBan: String, toiDa: Int): ByteArray {
-        val han = System.nanoTime() + HAN_BAN_KE_MS * 1_000_000L
-        val noi = mo(diaChi, MAY_CHU_BAN_KE, HAN_BAN_KE_MS, phienBan)
+    /** Hạn chót chung cho cả bản kê lẫn chữ ký của một lượt kiểm. */
+    fun hanBanKe(): Long = System.nanoTime() + HAN_BAN_KE_MS * 1_000_000L
+
+    /**
+     * Tải một tệp của bản kê, không theo chuyển hướng. Quá [han] là dừng; một
+     * lần đọc đang chờ chỉ kéo thêm được tối đa phần thời gian còn lại lúc mở.
+     */
+    fun banKe(diaChi: String, phienBan: String, toiDa: Int, han: Long): ByteArray {
+        val conLai = ((han - System.nanoTime()) / 1_000_000L).toInt()
+        if (conLai <= 0) throw IOException("quá hạn")
+        val noi = mo(diaChi, MAY_CHU_BAN_KE, conLai, phienBan)
         try {
             noi.setRequestProperty("X-Tsu-App", "tsulich/$phienBan/github/android")
             noi.useCaches = false
@@ -116,7 +123,11 @@ object TaiVe {
                 daNhan += n
                 if (daNhan > kichThuoc) throw SaiGoiException()
                 bam.update(dem, 0, n)
-                ra.write(dem, 0, n)
+                try {
+                    ra.write(dem, 0, n)
+                } catch (_: IOException) {
+                    throw HetBoNhoException()
+                }
                 tienTrinh(daNhan)
             }
         }

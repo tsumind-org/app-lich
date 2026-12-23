@@ -8,6 +8,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -119,13 +120,50 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Chưa có trạng thái vòng đời thì Flutter không báo gì cho hệ.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final List<Object?> heXuLy = <Object?>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+        MethodCall goi,
+      ) async {
+        if (goi.method == 'SystemNavigator.setFrameworkHandlesBack') {
+          heXuLy.add(goi.arguments);
+        }
+        return null;
+      });
+
       cau.mayChu = tep(1);
       await cong.kiem();
       await tester.pumpAndSettle();
+      // Báo `false` là hệ tự xử lý Quay lại và có thể huỷ activity.
+      expect(heXuLy.last, isTrue);
       expect(await tester.binding.handlePopRoute(), isTrue);
+      expect(cau.goi.last, 'xuongNen');
       await tester.pumpAndSettle();
       expect(find.text('Cần cập nhật ứng dụng'), findsOneWidget);
       expect(find.text('màn con'), findsOneWidget);
+
+      // Cử chỉ vuốt đi đường khác: Flutter hỏi MỌI quan sát viên, nên hiệu ứng
+      // chuyển màn có thể tự đóng màn con dù cổng đã nhận cử chỉ.
+      cau.goi.clear();
+      Future<void> cuChi(MethodCall goi) => tester.binding.defaultBinaryMessenger
+          .handlePlatformMessage(
+            'flutter/backgesture',
+            const StandardMethodCodec().encodeMethodCall(goi),
+            (_) {},
+          );
+      await cuChi(
+        const MethodCall('startBackGesture', <String, Object?>{
+          'touchOffset': <double>[5, 300],
+          'progress': 0.0,
+          'swipeEdge': 0,
+        }),
+      );
+      await tester.pump();
+      await cuChi(const MethodCall('commitBackGesture'));
+      await tester.pumpAndSettle();
+      expect(cau.goi, <String>['xuongNen']);
+      expect(goc.canPop(), isTrue);
     });
 
     testWidgets('không biết thì không khoá', (WidgetTester tester) async {
@@ -291,6 +329,59 @@ void main() {
       await tester.pumpAndSettle();
       expect(cong.buoc, BuocCapNhat.cho);
       expect(await CongPhienBan.layTabMoLai(), isNull);
+    });
+  });
+
+  group('không làm mất ghi chú', () {
+    testWidgets('kho đọc hỏng: xuất và cập nhật đều không ghi đè kho', (
+      WidgetTester tester,
+    ) async {
+      final KhoGhiChuBoNho kho = KhoGhiChuBoNho(<GhiChu>[ghiChu('cu', 'Giỗ ông')])..hong = true;
+      final SoTay soTay = SoTay(kho);
+      final (CongPhienBan cong, CauGia cau, _) = await dungKhoa(tester, soTay: soTay);
+      await soTay.nap();
+      soTay.banNhap = () => ghiChu('nhap', 'Đang gõ');
+
+      await tester.tap(nut('Cập nhật ngay'));
+      await tester.pumpAndSettle();
+      expect(cong.loi, MaLoiCapNhat.luuNhap);
+      expect(cau.goi.where((String g) => g.startsWith('caiGoi')), isEmpty);
+      expect(find.textContaining('Chưa lưu được ghi chú đang gõ'), findsOneWidget);
+
+      await tester.tap(nutVien('Xuất dữ liệu'));
+      await tester.pumpAndSettle();
+      expect(cau.daXuat, contains('Đang gõ'));
+      expect(find.textContaining('Ghi chú cũ không đọc được'), findsOneWidget);
+      expect(kho.trongKho.single.id, 'cu');
+
+      // Bản nháp đã ra tệp thì không giữ người dùng lại nữa.
+      await cong.capNhat();
+      expect(cau.goi.last, 'caiGoi bam');
+      expect(kho.trongKho.single.id, 'cu');
+      await tester.pump();
+    });
+
+    testWidgets('kho đọc lại được thì lưu nháp cạnh ghi chú cũ', (WidgetTester tester) async {
+      final KhoGhiChuBoNho kho = KhoGhiChuBoNho(<GhiChu>[ghiChu('cu', 'Giỗ ông')])..hong = true;
+      final SoTay soTay = SoTay(kho);
+      await soTay.nap();
+      kho.hong = false;
+      soTay.banNhap = () => ghiChu('nhap', 'Đang gõ');
+      expect(await soTay.luuBanNhap(), isTrue);
+      expect(kho.trongKho.map((GhiChu g) => g.id), unorderedEquals(<String>['cu', 'nhap']));
+    });
+
+    testWidgets('ghi kho lỗi: dừng trước khi cài, xuất vẫn đủ', (WidgetTester tester) async {
+      final KhoGhiChuBoNho kho = KhoGhiChuBoNho(<GhiChu>[ghiChu('cu', 'Giỗ ông')]);
+      final SoTay soTay = SoTay(kho);
+      final (CongPhienBan cong, CauGia cau, _) = await dungKhoa(tester, soTay: soTay);
+      kho.hongGhi = true;
+      soTay.banNhap = () => ghiChu('nhap', 'Đang gõ');
+      await tester.tap(nut('Cập nhật ngay'));
+      await tester.pumpAndSettle();
+      expect(cong.loi, MaLoiCapNhat.luuNhap);
+      expect(await cong.xuatDuLieu(), KetQuaXuat.xong);
+      expect(cau.daXuat, allOf(contains('Giỗ ông'), contains('Đang gõ')));
     });
   });
 

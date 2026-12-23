@@ -33,14 +33,21 @@ class SoTay extends ChangeNotifier {
   /// `MUST` hiện câu này chứ không im lặng cho qua.
   String? get loi => _loi;
 
+  bool _docHong = false;
+
+  /// Lượt đọc gần nhất hỏng: kho trên đĩa còn dữ liệu mà bộ nhớ thì rỗng.
+  bool get docHong => _docHong;
+
   /// Đọc kho. Gọi một lần lúc khởi động; gọi lại sẽ đọc lại.
   Future<void> nap() async {
     try {
       _danhSach = _sapXep(await _kho.doc());
       _loi = null;
+      _docHong = false;
     } on KhoHongException catch (loi) {
       _danhSach = <GhiChu>[];
       _loi = loi.message;
+      _docHong = true;
     }
     _daNap = true;
     notifyListeners();
@@ -53,11 +60,23 @@ class SoTay extends ChangeNotifier {
   ///
   /// Gọi ngay trước khi giao gói cập nhật cho hệ điều hành: cài đè sẽ dừng tiến
   /// trình mà không hỏi, chữ chưa lưu là mất (`APP_INTEGRITY.md` mục 2.7).
-  Future<void> luuBanNhap() async {
+  ///
+  /// Trả `false` khi có bản nháp mà chưa lưu được. Kho đang đọc hỏng thì không
+  /// ghi: lượt ghi nào cũng thay cả tệp, tức là xoá nốt dữ liệu cũ mà người
+  /// dùng không hề yêu cầu.
+  Future<bool> luuBanNhap() async {
     final GhiChu? nhap = banNhap?.call();
-    if (nhap != null) {
-      await them(nhap);
+    if (nhap == null) {
+      return true;
     }
+    if (!_daNap || _docHong) {
+      await nap();
+    }
+    if (_docHong) {
+      return false;
+    }
+    await them(nhap);
+    return _loi == null;
   }
 
   /// Thêm một ghi chú mới; đã có id đó thì thay chứ không nhân đôi.
@@ -87,6 +106,7 @@ class SoTay extends ChangeNotifier {
     await _kho.xoa();
     _danhSach = <GhiChu>[];
     _loi = null;
+    _docHong = false;
     notifyListeners();
   }
 
@@ -114,6 +134,7 @@ class SoTay extends ChangeNotifier {
       await _kho.ghi(sapXep);
       _danhSach = sapXep;
       _loi = null;
+      _docHong = false;
     } on KhoHongException catch (loi) {
       _loi = loi.message;
     }
