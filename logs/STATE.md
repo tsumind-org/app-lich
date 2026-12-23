@@ -81,7 +81,7 @@
    `date MMDDhhmmYYYY.ss` để đẩy đồng hồ máy ảo qua mốc, rồi
    `am broadcast -a com.tsumind.tsulich.NHAC_VIEC -n com.tsumind.tsulich/.NhacViecReceiver`.
    Nhớ trả `auto_time 1` sau khi xong.
-5. ~~Khoá ký phát hành~~ - **xong 23/12/2026**, agent tạo theo uỷ quyền của chủ dự án. Còn việc sao lưu, điểm 32.
+5. ~~Khoá ký phát hành~~ - **xong 23/12/2026**, agent tạo theo uỷ quyền của chủ dự án. Sao lưu: điểm 32.
 6. ~~Hai secret Cloudflare~~ - **xong 13/12/2026**: `CLOUDFLARE_API_TOKEN` và
    `CLOUDFLARE_ACCOUNT_ID` đã nằm trong Environment `production` của repo (chủ dự án đặt bằng tài
    khoản `nguyentrangtinhsu`).
@@ -419,10 +419,8 @@
    `docs/THREAT_MODEL.md` mục 8. Lỗ hổng `domutils` đã vá (#53). **Chưa quét** `cargo audit` (máy thiếu
    `cargo-audit`; `cargo-deny` có chạy) và tsuguard (chưa phát hành).
 
-32. 🔴 **[OWNER] Sao lưu hai khoá ký - hiện CHƯA có bản nào ngoài máy này (23/12/2026).** Chạy
-   `./scripts/sao-luu-khoa-ky.sh` trong terminal thật, ổ USB đã cắm: script mã hoá bằng mật khẩu bạn tự đặt, kiểm giải
-   mã được, rồi xoá bản rõ tạm. Agent không làm thay được vì mật khẩu phải do bạn gõ. **Mất khoá ký APK là không cập
-   nhật được nữa cho mọi máy đã cài.** Làm trước Release đầu tiên.
+32. ✅ ~~**[OWNER] Sao lưu hai khoá ký**~~ - **khép 23/12/2026**. Chủ dự án đã chạy `scripts/sao-luu-khoa-ky.sh`, giải
+   mã thử đạt, có bản mã hoá ngoài máy. Nơi cất không ghi ở đây vì repo công khai.
 
 ## Đang thực hiện
 

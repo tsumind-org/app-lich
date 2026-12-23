@@ -4,7 +4,7 @@
   "channels": ["github"],
   "platforms": ["android"],
   "update_gate": {
-    "since": "0.1.0",
+    "since": "26.12.2301-beta.1",
     "test": "apps/mobile/test/features/cap_nhat_test.dart",
     "badge": {
       "icons": "apps/mobile/assets/update-badge",

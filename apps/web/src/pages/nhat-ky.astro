@@ -12,7 +12,7 @@ import { docNhatKy, boMaNoiDong } from '../lib/nhat-ky';
 
 const releases = docNhatKy(changelog);
 const daPhatHanh = releases.filter((ban) => !ban.unreleased);
-const chuaPhatHanh = releases.find((ban) => ban.unreleased);
+const chuaPhatHanh = releases.find((ban) => ban.unreleased && ban.groups.length > 0);
 
 const description =
   'Nhật ký phiên bản TsuLich: những gì đã làm xong, những gì đang làm, và ngày của từng bản ' +
@@ -43,7 +43,7 @@ const description =
           <div class="release">
             <div class="release__head">
               <h2>Đang làm, chưa phát hành</h2>
-              <p class="note">Đã xong trong mã nguồn, sẽ nằm trong bản phát hành đầu tiên.</p>
+              <p class="note">Đã xong trong mã nguồn, sẽ nằm trong bản phát hành kế tiếp.</p>
             </div>
             <div class="release__body">
               {chuaPhatHanh.groups.map((nhom) => (
