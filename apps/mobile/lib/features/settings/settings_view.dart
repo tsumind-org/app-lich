@@ -125,12 +125,14 @@ class SettingsView extends StatelessWidget {
               trailing: const Icon(Icons.open_in_new, size: 18),
               onTap: () => _moTrang(context, 'lich.tsumind.com/privacy'),
             ),
-            ListTile(
-              title: Text(strings.settingsWebsite),
-              subtitle: const Text('lich.tsumind.com'),
-              trailing: const Icon(Icons.open_in_new, size: 18),
-              onTap: () => _moTrang(context, 'lich.tsumind.com'),
-            ),
+            // Trang chủ có nút tải APK: bản Google Play không được dẫn tới đó.
+            if (!cong.quaCuaHang)
+              ListTile(
+                title: Text(strings.settingsWebsite),
+                subtitle: const Text('lich.tsumind.com'),
+                trailing: const Icon(Icons.open_in_new, size: 18),
+                onTap: () => _moTrang(context, 'lich.tsumind.com'),
+              ),
             ListTile(
               title: Text(strings.settingsLicenses),
               subtitle: Text(strings.settingsLicensesSubtitle),

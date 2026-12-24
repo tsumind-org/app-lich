@@ -1007,7 +1007,7 @@ cùng một mã, cùng tên gói `com.tsumind.tsulich` và cùng khoá ký:
 | Phát ở | `lich.tsumind.com/tai-ve` | Google Play |
 | Dựng | `flutter build apk` | `flutter build appbundle --flavor play` |
 | Nút "Cập nhật ngay" | Tải gói đã ký, kiểm, giao cho trình cài | Lưu chữ đang gõ rồi mở trang TsuLich trong Google Play |
-| `REQUEST_INSTALL_PACKAGES`, `PackageInstaller`, máy chủ tải gói | Có | **Không có trong gói** |
+| `REQUEST_INSTALL_PACKAGES`, mã tải và cài gói | Có | **Không có trong gói** |
 | Kênh trong bản kê | `github` | `play` |
 | Đường mạng | Bản kê và gói cập nhật | Chỉ bản kê |
 
@@ -1019,8 +1019,11 @@ dịch được. Phía Dart đọc `appFlavor` một lần ở `main.dart`.
 khi chưa có bản để cập nhật. Bản kê chưa có kênh `play` thì bản Play không bị khoá.
 
 **Không dùng thư viện In-App Updates của Google**, dù `APP_INTEGRITY.md` mục 2.7 gợi ý `IMMEDIATE`: đó là thư viện
-đóng, app theo AGPL-3.0 và không nhận SDK bên thứ ba (ADR-0008). Mở trang trong Play tốn thêm một chạm. Bản Play không
-có nút nào dẫn tới APK ngoài Play.
+đóng, app theo AGPL-3.0 và không nhận SDK bên thứ ba (ADR-0008). Mở trang trong Play tốn thêm một chạm.
+
+**Bản Play không mời người dùng tải APK ngoài Play**: không có "Tải thủ công", không có mục Website trong Cài đặt, và
+modal "Phiên bản không chính thức" chỉ về Play. Liên kết Quyền riêng tư phải giữ; trang đó dùng menu chung của website nên
+vẫn đi tiếp tới trang Tải về được. Khi `XD-0098` xong thì trỏ sang `tsumind.com/privacy/tsulich`.
 
 **Khoá ký trên Play.** App so chứng thư của chính nó với vân tay ghim (mục 12.2). Khi bật Play App Signing `MUST` chọn
 dùng khoá ký có sẵn của TsuLich, không để Google tạo khoá mới: khoá mới làm mọi máy cài từ Play hiện "Phiên bản

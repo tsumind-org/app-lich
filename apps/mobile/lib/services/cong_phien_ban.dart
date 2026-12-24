@@ -210,11 +210,12 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Mở trang của app trong Google Play để người dùng cập nhật ở đó.
   ///
-  /// Play dừng tiến trình khi cài đè nên phải lưu bản nháp trước. Sổ tay hỏng thì
-  /// `luuBanNhap` không ghi được, nhưng bản không chính thức vẫn phải ra được Play.
+  /// Play dừng tiến trình khi cài đè nên phải lưu bản nháp trước. Lưu hỏng thì dừng,
+  /// trừ bản không chính thức: Play là lối ra duy nhất của nó.
   Future<void> moCuaHang() async {
     MaLoiCapNhat? ma;
-    if (!_khongChinhThuc && !await soTay.luuBanNhap() && !_nhapDaXuat) {
+    final bool daLuu = await soTay.luuBanNhap() || _nhapDaXuat;
+    if (!daLuu && !_khongChinhThuc) {
       ma = MaLoiCapNhat.luuNhap;
     } else if (!await cau.moCuaHang()) {
       ma = MaLoiCapNhat.cuaHang;

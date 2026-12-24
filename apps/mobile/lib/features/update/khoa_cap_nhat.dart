@@ -204,7 +204,9 @@ class _ModalKhoa extends StatelessWidget {
                         const SizedBox(height: Spacing.x3),
                         Text(
                           khongChinhThuc
-                              ? strings.khongChinhThucThan
+                              ? (cong.quaCuaHang
+                                    ? strings.khongChinhThucThanPlay
+                                    : strings.khongChinhThucThan)
                               : strings.capNhatThan(cong.canLen ?? '', cong.phienBan),
                           textAlign: TextAlign.center,
                         ),

@@ -30,7 +30,9 @@ Thứ tự bám ADR-0009: **website trước Android**. Không đảo.
 `MUST NOT` thao tác Play Console trước 26/12/2026; quy trình ở `STORE_SUBMISSION.md` mục 4.1.1.
 
 - [ ] `https://tsumind.com/privacy/tsulich` trả 200 (phiếu `XD-0098`, repo website chính).
-- [ ] Có một lượt phát hành sau khi biến thể `play` vào `main`: lấy gói ở artifact `google-play` của lượt đó.
+- [ ] Bản Play trỏ liên kết Quyền riêng tư sang địa chỉ trên, vì menu của `lich.tsumind.com` có trang Tải về.
+- [ ] Một lượt phát hành **bản thử** sau khi biến thể `play` vào `main`: bước ký `.aab` chưa chạy thật lần nào, hỏng thì cả lượt
+  dừng. Gói ở artifact `google-play` của lượt đó.
 - [ ] Đối chiếu `docs/store/google-play.md` với trang chính sách của Google, ghi ngày đối chiếu.
 - [ ] 👤 Đăng nhập Play Console, bật Play App Signing bằng **khoá có sẵn**, tự tải khoá lên.
 - [ ] Agent điền hồ sơ, 👤 xác nhận trước khi gửi duyệt.

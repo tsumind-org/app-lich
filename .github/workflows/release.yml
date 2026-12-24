@@ -97,6 +97,7 @@ jobs:
       bam_play: ${{ steps.bam.outputs.bam_play }}
     env:
       V: ${{ needs.phien-ban.outputs.v }}
+      MA: ${{ needs.phien-ban.outputs.ma }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -141,6 +142,9 @@ jobs:
           set -euo pipefail
           ./scripts/check-android-permissions.sh --kenh tructiep
           ./scripts/check-android-permissions.sh --kenh play
+          # Job `ky` đọc được versionCode của APK, nhưng manifest trong .aab là nhị phân.
+          mf=$(find apps/mobile/build -path '*merged_manifest*/playRelease/*' -name AndroidManifest.xml | head -1)
+          grep -q "android:versionCode=\"$MA\"" "$mf" || { echo "::error::Gói Play sai versionCode, cần $MA"; exit 1; }
           for f in chua-ky/*.apk; do ./scripts/check-apk-has-core.sh "$f"; done
           # Ngân sách 25 MB mỗi ABI (LANGUAGE_SELECTION.md 5.1); universal chứa ba ABI nên không áp.
           co=$(stat -c %s "chua-ky/tsulich_${V}_android-arm64.apk")
