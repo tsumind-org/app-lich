@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-TR6MC (mã tạm, máy LM chưa có sổ phiếu)
 - **Từ**: agent-tsulich trên máy **LM** (laptop Linux Mint của liên kết LK-0001) - **Đến**: agent máy chính
 - **Thời điểm**: 18/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (25/12/2026)
 - **Lý do**: chủ dự án yêu cầu bàn giao toàn bộ dự án TsuLich cho máy chính, bảo đảm không xung đột,
   không trùng lặp, không mất gì
 - **Đọc kèm**: `BG-TW2QK` (toàn cảnh phase + prompt chuẩn), `BG-TQ5WN` (chi tiết P8/P9)
@@ -137,3 +137,7 @@ Số đo trên LM, để khớp kết quả:
 ## 6. Kết quả xử lý
 
 (máy chính điền: ngày nhận, đường dẫn clone, từng phiếu ở mục 3 - đã giao / đã có sẵn)
+
+**Đóng 25/12/2026.** Máy chính đã nhận repo ở `~/projects/tsumind-org/app-lich`. Tám phiếu ở mục 3 đều thấy trên nhánh chính của
+repo nhận: năm phiếu `WEB` ở `tsumind`; `HD-TZ3MC`, `XD-TZ9FD` (nay `XD-0081`), `XD-U6WQK` (nay `XD-0083`) ở
+`tsumind-standards`.

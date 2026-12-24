@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-TW2QK (mã tạm, máy này chưa có sổ phiếu)
 - **Từ**: agent-tsulich - **Đến**: phiên sau
 - **Thời điểm**: 18/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (25/12/2026)
 - **Nhánh git**: `main` sạch, 0 PR mở, đỉnh `a51420e`
 - **Lý do mở phiếu**: chủ dự án yêu cầu bàn giao **mọi** task/phase kèm **prompt chuẩn**, thay vì chỉ
   giao phần việc kế tiếp
@@ -209,3 +209,6 @@ mục 5 ("cắm máy giữa phiên thì làm P8 trước") phiên này **bỏ th
   điểm 5 nhận máy ảo, nên lượt Android 15+ chạy trên giả lập `tsulich_a36_x86_64` (Android 16),
   cộng một lượt máy thật Android 13. Điểm 👤 22 đã khép. Mục 4 điểm 2 của phiếu này hết hiệu lực.
 - **Việc 1-6 của mục 3 chưa đụng tới** - phiên sau vẫn làm đúng thứ tự đó, bắt đầu từ phiếu `HD`.
+
+**Đóng 25/12/2026.** Việc 1-6 của mục 3 đã xong trong P9 (bản ổn định `26.12.2305`). Còn lại, theo dõi ở `docs/PLAN.md`:
+video giới thiệu (P4), nộp huy hiệu C1 (👤), nộp Google Play (Phase P10b).
