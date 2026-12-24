@@ -451,7 +451,7 @@
 
 - 25/12/2026 - **P10 phần mã: hai biến thể phân phối.** `tructiep` giữ nguyên cập nhật một chạm; `play` không có quyền và mã
   cài gói, nút cập nhật mở Google Play, nghe kênh `play` của bản kê. Workflow phát hành ký thêm gói `.aab`. Đóng `HD-0248`,
-  `XD-TR8NK`; sửa trường tác giả trong `Cargo.toml` theo `HD-0243`. Gộp PR #67, #69.
+  `XD-TR8NK`; sửa trường tác giả trong `Cargo.toml` theo `HD-0243`. Gộp PR #67, #68, #69.
   CI có thêm job dựng `.aab` bản release: R8 ở máy này hết bộ nhớ khi chạy cùng phiên khác, `MUST` để CI dựng. **Chưa
   chạy lần nào**: bước ký `.aab` bằng khoá thật, nên lượt phát hành kế phải là bản thử. Đóng `BG-0025`, `BG-TW2QK`,
   `BG-TQ5WN`, `BG-U5HTN`, `BG-TR6MC`.
