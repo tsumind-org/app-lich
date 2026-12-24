@@ -7,7 +7,7 @@ Mỗi `Met` có bằng chứng kiểm được trên `main`; chỗ chưa đạt 
 
 _English: self-certification answers for the OpenSSF Best Practices passing level; every `Met` links to evidence on `main`._
 
-- Hồ sơ: **chưa tạo** - 👤 chủ dự án đăng nhập bestpractices.dev bằng GitHub `tsumind-tsudev` rồi thêm dự án
+- Hồ sơ: **chưa tạo** - 👤 chủ dự án đăng nhập bestpractices.dev bằng GitHub `tsumind-dev` rồi thêm dự án
   `https://github.com/tsumind-org/app-lich`, sau đó điền bằng `openssf-best-practices.json`
 - Đối chiếu: 13/12/2026, bộ quy ước `13.89.0`, `main` tại bản gộp PR #8
 - **Kết quả**: chưa nộp

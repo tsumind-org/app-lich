@@ -21,7 +21,11 @@ MOI_TRUONG="release"
 BI_MAT="TSULICH_UPDATER_KEY"
 KID="tsulich-updater-2026"
 JWKS="data/updater/jwks.json"
-TAI_KHOAN="${TAI_KHOAN:-tsumind-tsudev}"  # TMNC-EXCEPTION: tên tài khoản GitHub thật
+# Nhãn gh của tài khoản quản trị org: tên mới trước, nhãn cũ cho máy chưa đăng nhập lại.
+if [[ -z "${TAI_KHOAN:-}" ]]; then
+  TAI_KHOAN=tsumind-dev
+  command gh auth token --user "$TAI_KHOAN" >/dev/null 2>&1 || TAI_KHOAN=tsumind-tsudev  # TMNC-EXCEPTION: nhãn gh cũ
+fi
 NGUOI_DUYET="${NGUOI_DUYET:-nguyentrangtinhsu}"
 
 dung() { echo "DỪNG: $*" >&2; exit 1; }
