@@ -143,7 +143,7 @@
   ],
   "test_invocation": [
    "Met",
-   "Each suite is a standard command: cargo test --workspace (and cargo test --release --workspace), flutter test, and ./gradlew :app:testDebugUnitTest; the full list is the CI workflow: https://github.com/tsumind-org/app-lich/blob/main/.github/workflows/ci.yml"
+   "Each suite is a standard command: cargo test --workspace (and cargo test --release --workspace), flutter test, and ./gradlew :app:testTructiepDebugUnitTest; the full list is the CI workflow: https://github.com/tsumind-org/app-lich/blob/main/.github/workflows/ci.yml"
   ],
   "test_most": [
    "Met",

@@ -34,7 +34,7 @@ Lõi lịch, website và app Android đã chạy được. Phạm vi từng phas
 ## Cài đặt
 
 Tải gói cài Android ở https://lich.tsumind.com/tai-ve, kèm mã SHA-256 và cách kiểm tệp. App tự báo khi có bản
-mới. Google Play: dự kiến ở phase P10.
+mới. Google Play: chưa phát hành.
 
 ## Sử dụng
 

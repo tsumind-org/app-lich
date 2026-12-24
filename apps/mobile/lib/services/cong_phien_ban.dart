@@ -63,6 +63,7 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
     this.luat = const LuatPhienBanRust(),
     this.sanSang,
     this.dongHo = DateTime.now,
+    this.quaCuaHang = false,
   });
 
   /// Kiểm lại định kỳ khi app đang chạy.
@@ -90,6 +91,9 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Đồng hồ, test thay được.
   final DateTime Function() dongHo;
+
+  /// Bản Google Play: cập nhật là mở trang của app trong Play, không tự tải.
+  final bool quaCuaHang;
 
   /// Tab đang mở, `HomeShell` cập nhật; mở lại đúng tab này sau khi cập nhật.
   int? tabDangMo;
@@ -204,10 +208,31 @@ class CongPhienBan extends ChangeNotifier with WidgetsBindingObserver {
     _bao();
   }
 
+  /// Mở trang của app trong Google Play để người dùng cập nhật ở đó.
+  ///
+  /// Play dừng tiến trình khi cài đè nên phải lưu bản nháp trước. Lưu hỏng thì dừng,
+  /// trừ bản không chính thức: Play là lối ra duy nhất của nó.
+  Future<void> moCuaHang() async {
+    MaLoiCapNhat? ma;
+    final bool daLuu = await soTay.luuBanNhap() || _nhapDaXuat;
+    if (!daLuu && !_khongChinhThuc) {
+      ma = MaLoiCapNhat.luuNhap;
+    } else if (!await cau.moCuaHang()) {
+      ma = MaLoiCapNhat.cuaHang;
+    }
+    _loi = ma;
+    _buoc = ma == null ? BuocCapNhat.cho : BuocCapNhat.loi;
+    _bao();
+  }
+
   /// Tải, kiểm, giao cho Android cài. Không hỏi lại (`PRODUCT_POLICY.md` 3.9).
   Future<void> capNhat() async {
     final String? dich = _canLen;
     if (dich == null || _dangCapNhat) {
+      return;
+    }
+    if (quaCuaHang) {
+      await moCuaHang();
       return;
     }
     final int luot = ++_luot;

@@ -274,7 +274,8 @@ dựng** (nó biên dịch lõi Rust trong lúc Gradle dựng APK), và mã củ
 `sh.rustup.rs` để tự cài Rust khi máy dựng chưa có. Hai địa chỉ đó là đường mạng của **máy dựng**,
 không phải của sản phẩm: không một byte nào của `build_tool/` đi vào APK.
 
-Từ P9 APK có quyền `INTERNET`. Mọi lời gọi mạng nằm trong một tệp, `TaiVe.kt`; chi tiết ở mục 12.
+Từ P9 APK có quyền `INTERNET`. Mọi lời gọi mạng nằm trong hai tệp Kotlin: `TaiVe.kt` đọc bản kê, `TaiGoi.kt` tải gói cập nhật (chỉ bản tải trực
+tiếp). Chi tiết ở mục 12 và 13.
 
 **Chặn sao lưu của hệ điều hành** (ADR-0008 mục 2.2): manifest đặt `allowBackup="false"` và
 `fullBackupContent="false"`; Android 12 trở lên đọc
@@ -848,7 +849,7 @@ Theo `.standards/docs/APP_INTEGRITY.md` mục 2 và 8.1.
 | Lớp | Việc | Tệp |
 | --- | --- | --- |
 | Rust | Kiểm chữ ký, hạn, chống phát lại, so phiên bản, đếm số bản chậm, kiểm mô tả gói. Thuần, không I/O | `crates/tsulich-integrity/`, qua `crates/tsulich-ffi/src/api/update.rs` |
-| Kotlin | Tải byte, đệm bản kê, tính SHA-256, tự kiểm chứng thư, giao gói cho Android, mở lại app | `TaiVe.kt`, `ChungThu.kt`, `BoCaiDat.kt`, `MoLai.kt`, `LuatCapNhat.kt`, `KenhCapNhat.kt` |
+| Kotlin | Tải byte, đệm bản kê, tính SHA-256, tự kiểm chứng thư, giao gói cho Android, mở lại app | `TaiVe.kt`, `TaiGoi.kt`, `PhanPhoi.kt`, `ChungThu.kt`, `BoCaiDat.kt`, `MoLai.kt`, `LuatCapNhat.kt`, `KenhCapNhat.kt` |
 | Dart | Lịch kiểm, trạng thái, modal, huy hiệu | `lib/services/cong_phien_ban.dart`, `lib/features/update/` |
 
 **Vì sao tải bằng `HttpsURLConnection` chứ không bằng `reqwest` trong Rust**: một bộ TLS thứ hai làm
@@ -995,3 +996,39 @@ gói có mã lớn hơn. Phát hành `26.12.2401-beta.1` rồi `26.12.2401` là 
 
 Bản thử ghi đủ hậu tố trong mã (`26.12.2401-beta.1`), để cổng phiên bản biết mình là bản thử
 (`APP_INTEGRITY.md` mục 2.1.4).
+
+## 13. Hai biến thể phân phối (P10)
+
+Google Play cấm app tự cập nhật ngoài cơ chế của Play, nên app dựng thành hai biến thể (product flavor) từ
+cùng một mã, cùng tên gói `com.tsumind.tsulich` và cùng khoá ký:
+
+| | `tructiep` (mặc định) | `play` |
+| --- | --- | --- |
+| Phát ở | `lich.tsumind.com/tai-ve` | Google Play |
+| Dựng | `flutter build apk` | `flutter build appbundle --flavor play` |
+| Nút "Cập nhật ngay" | Tải gói đã ký, kiểm, giao cho trình cài | Lưu chữ đang gõ rồi mở trang TsuLich trong Google Play |
+| `REQUEST_INSTALL_PACKAGES`, mã tải và cài gói | Có | **Không có trong gói** |
+| Kênh trong bản kê | `github` | `play` |
+| Đường mạng | Bản kê và gói cập nhật | Chỉ bản kê |
+
+Mã khác nhau nằm ở `android/app/src/tructiep/` và `src/play/`, mỗi bên một lớp `PhanPhoi` cùng các hàm công khai.
+Phần dùng chung ở `src/main/` không được nhắc tới `BoCaiDat`, `MoLai`, `TaiGoi`: làm vậy thì bản `play` không biên
+dịch được. Phía Dart đọc `appFlavor` một lần ở `main.dart`.
+
+**Mỗi kênh một `latest`.** Bản Play chờ Google duyệt nên thường ra sau. Lấy số của kênh kia là khoá người dùng Play
+khi chưa có bản để cập nhật. Bản kê chưa có kênh `play` thì bản Play không bị khoá.
+
+**Không dùng thư viện In-App Updates của Google**, dù `APP_INTEGRITY.md` mục 2.7 gợi ý `IMMEDIATE`: đó là thư viện
+đóng, app theo AGPL-3.0 và không nhận SDK bên thứ ba (ADR-0008). Mở trang trong Play tốn thêm một chạm.
+
+**Bản Play không mời người dùng tải APK ngoài Play**: không có "Tải thủ công", không có mục Website trong Cài đặt, và
+modal "Phiên bản không chính thức" chỉ về Play. Liên kết Quyền riêng tư phải giữ; trang đó dùng menu chung của website nên
+vẫn đi tiếp tới trang Tải về được. Khi `XD-0098` xong thì trỏ sang `tsumind.com/privacy/tsulich`.
+
+**Khoá ký trên Play.** App so chứng thư của chính nó với vân tay ghim (mục 12.2). Khi bật Play App Signing `MUST` chọn
+dùng khoá ký có sẵn của TsuLich, không để Google tạo khoá mới: khoá mới làm mọi máy cài từ Play hiện "Phiên bản
+không chính thức", và người dùng không chuyển qua lại được giữa hai kênh.
+
+Cổng giữ ranh giới: `check-android-permissions.sh --kenh play` trong CI, và `packaging/tools/kiem_aab.py` soi manifest cùng
+mã dex của đúng gói sắp ký. Workflow phát hành ký gói `.aab` ở job `ky`, để ở artifact `google-play` của lượt chạy
+trong 30 ngày, không đưa vào Release.

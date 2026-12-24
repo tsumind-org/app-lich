@@ -3,12 +3,9 @@ package com.tsumind.tsulich
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.Process
 import android.provider.DocumentsContract
-import android.provider.Settings
 import android.util.AtomicFile
 import android.widget.Toast
 import io.flutter.plugin.common.MethodCall
@@ -21,7 +18,8 @@ import java.util.concurrent.Executors
  * Kênh `/cap_nhat`: tay chân của cổng phiên bản, không có quyết định nào.
  *
  * Dart (`lib/services/cau_cap_nhat.dart`) điều phối, lõi Rust kiểm chữ ký, lớp
- * này tải byte, đệm bản kê, giao gói cho [BoCaiDat], xuất tệp và mở liên kết.
+ * này tải và đệm bản kê, xuất tệp và mở liên kết. Cách đưa bản mới tới máy khác
+ * nhau theo kênh phân phối nên nằm ở [PhanPhoi], mỗi biến thể một lớp.
  */
 class KenhCapNhat(private val activity: Activity, private val kenh: MethodChannel) {
     private val luongChinh = Handler(Looper.getMainLooper())
@@ -29,17 +27,7 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
     /** Tách khỏi luồng của sổ tay: tải 25 MB không được chặn lượt lưu ghi chú. */
     private val luongMang = Executors.newSingleThreadExecutor()
 
-    /**
-     * Tăng một mỗi lần huỷ. Lượt tải giữ số lúc nó bắt đầu, lệch là dừng. Cờ
-     * đúng/sai không đủ: lượt tải lại sẽ gỡ cờ và làm lượt cũ sống dậy.
-     */
-    @Volatile
-    private var soLanHuy = 0
-
-    private var choQuyenCai: (() -> Unit)? = null
-
-    @Volatile
-    private var tepGoi: File? = null
+    private val phanPhoi = PhanPhoi(activity, kenh, ::nen)
 
     private var choXuat: Pair<ByteArray, MethodChannel.Result>? = null
 
@@ -48,7 +36,7 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
     }
 
     fun dong() {
-        soLanHuy++
+        phanPhoi.dong()
         kenh.setMethodCallHandler(null)
         luongMang.shutdown()
     }
@@ -56,10 +44,6 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
     private fun xuLy(goi: MethodCall, traLoi: MethodChannel.Result) {
         when (goi.method) {
             "banChinhThuc" -> nen(traLoi) { ChungThu.banChinhThuc(activity) }
-
-            "kienTruc" -> traLoi.success(
-                LuatCapNhat.kienTruc(Build.SUPPORTED_ABIS.toList(), Process.is64Bit()),
-            )
 
             "taiBanKe" -> nen(traLoi) {
                 val phienBan = goi.argument<String>("phienBan")!!
@@ -77,121 +61,20 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
                 null
             }
 
-            "taiMoTa" -> {
-                val kiemHuy = kiemHuyTuLucNay()
-                nen(traLoi) {
-                    val phienBan = goi.argument<String>("phienBan")!!
-                    listOf(
-                        TaiVe.tepNho(goi.argument<String>("moTa")!!, phienBan, TOI_DA_MO_TA, kiemHuy),
-                        TaiVe.tepNho(goi.argument<String>("chuKy")!!, phienBan, TOI_DA_CHU_KY, kiemHuy),
-                    )
-                }
-            }
-
-            "taiGoi" -> {
-                val kiemHuy = kiemHuyTuLucNay()
-                nen(traLoi) {
-                    taiGoi(goi, kiemHuy)
-                    null
-                }
-            }
-
-            "huyTai" -> {
-                soLanHuy++
-                traLoi.success(null)
-            }
-
-            "caiGoi" -> xinQuyenRoiCai(goi.argument<String>("sha256")!!, traLoi)
-
             "xuatDuLieu" -> xuat(goi, traLoi)
 
             "xuongNen" -> traLoi.success(activity.moveTaskToBack(true))
 
             "moLienKet" -> traLoi.success(moLienKet(goi.arguments as String))
 
-            else -> traLoi.notImplemented()
+            else -> if (!phanPhoi.xuLy(goi, traLoi)) traLoi.notImplemented()
         }
     }
-
-    private fun kiemHuyTuLucNay(): () -> Unit {
-        val luc = soLanHuy
-        return { if (soLanHuy != luc) throw DaHuyException() }
-    }
-
-    /** Mỗi lượt tải một tên: lượt cũ dọn dẹp muộn không xoá nhầm gói lượt mới. */
-    private fun tepMoi() = File(BoCaiDat.thuMucGoi(activity), "goi-${System.nanoTime()}.apk")
-
-    private fun taiGoi(goi: MethodCall, kiemHuy: () -> Unit) {
-        val kichThuoc = goi.argument<Number>("kichThuoc")!!.toLong()
-        tepGoi?.delete()
-        val dich = tepMoi()
-        tepGoi = dich
-        dich.parentFile!!.mkdirs()
-        // Gói nằm hai lần trên máy lúc cài: tệp tải về và bản chép trong phiên.
-        if (activity.cacheDir.usableSpace < 2 * kichThuoc) throw HetBoNhoException()
-        var phanTramCu = -1L
-        TaiVe.goi(
-            diaChi = goi.argument<String>("diaChi")!!,
-            phienBan = goi.argument<String>("phienBan")!!,
-            dich = dich,
-            kichThuoc = kichThuoc,
-            sha256 = goi.argument<String>("sha256")!!,
-            kiemHuy = kiemHuy,
-        ) { daNhan ->
-            val phanTram = daNhan * 100 / kichThuoc
-            if (phanTram != phanTramCu) {
-                phanTramCu = phanTram
-                luongChinh.post { kenh.invokeMethod("tienTrinh", daNhan) }
-            }
-        }
-    }
-
-    /**
-     * Android 8 trở lên đòi người dùng cho phép app này cài ứng dụng, một lần.
-     * Quay lại từ màn cài đặt của hệ thì cài tiếp, hoặc báo chưa được phép.
-     */
-    private fun xinQuyenRoiCai(sha256: String, traLoi: MethodChannel.Result) {
-        val tep = tepGoi ?: return traLoi.error(BoCaiDat.LOI_KHAC, null, null)
-        val tiepTuc = {
-            if (duocCai()) {
-                BoCaiDat.cai(activity, tep, sha256) { loi ->
-                    if (loi == null) traLoi.success(null) else traLoi.error(loi, null, null)
-                }
-            } else {
-                tep.delete()
-                traLoi.error(LOI_CHUA_CHO_PHEP, null, null)
-            }
-        }
-        if (duocCai()) {
-            tiepTuc()
-            return
-        }
-        if (choQuyenCai != null) {
-            traLoi.error(BoCaiDat.LOI_BAN, null, null)
-            return
-        }
-        choQuyenCai = tiepTuc
-        try {
-            activity.startActivityForResult(
-                Intent(
-                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:${activity.packageName}"),
-                ),
-                MA_QUYEN_CAI,
-            )
-        } catch (_: RuntimeException) {
-            choQuyenCai = null
-            traLoi.error(LOI_CHUA_CHO_PHEP, null, null)
-        }
-    }
-
-    private fun duocCai(): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || activity.packageManager.canRequestPackageInstalls()
 
     /** Người dùng tự chọn nơi lưu qua bộ chọn tệp của hệ; app không xin quyền tệp nào. */
     private fun xuat(goi: MethodCall, traLoi: MethodChannel.Result) {
         if (choXuat != null) {
-            traLoi.error(BoCaiDat.LOI_BAN, null, null)
+            traLoi.error(MaLoi.BAN, null, null)
             return
         }
         choXuat = goi.argument<String>("noiDung")!!.toByteArray() to traLoi
@@ -205,19 +88,13 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
             )
         } catch (_: RuntimeException) {
             choXuat = null
-            traLoi.error(BoCaiDat.LOI_KHAC, null, null)
+            traLoi.error(MaLoi.KHAC, null, null)
         }
     }
 
     /** Trả `true` khi mã yêu cầu thuộc về lớp này. */
     fun ketQuaActivity(ma: Int, ketQua: Int, duLieu: Intent?): Boolean {
         when (ma) {
-            MA_QUYEN_CAI -> {
-                val tiepTuc = choQuyenCai
-                choQuyenCai = null
-                tiepTuc?.invoke()
-            }
-
             MA_XUAT -> {
                 val dich = duLieu?.data
                 val cho = choXuat
@@ -241,7 +118,7 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
                 }
             }
 
-            else -> return false
+            else -> return phanPhoi.ketQuaActivity(ma)
         }
         return true
     }
@@ -306,15 +183,15 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
             val (ma, ketQua) = try {
                 null to viec()
             } catch (_: DaHuyException) {
-                BoCaiDat.LOI_HUY to null
+                MaLoi.HUY to null
             } catch (_: SaiGoiException) {
-                BoCaiDat.LOI_SAI_GOI to null
+                MaLoi.SAI_GOI to null
             } catch (_: HetBoNhoException) {
-                BoCaiDat.LOI_BO_NHO to null
+                MaLoi.BO_NHO to null
             } catch (_: IOException) {
-                LOI_MANG to null
+                MaLoi.MANG to null
             } catch (_: RuntimeException) {
-                BoCaiDat.LOI_KHAC to null
+                MaLoi.KHAC to null
             }
             luongChinh.post {
                 if (ma == null) traLoi.success(ketQua) else traLoi.error(ma, null, null)
@@ -326,15 +203,10 @@ class KenhCapNhat(private val activity: Activity, private val kenh: MethodChanne
         /** Phải khớp `lib/services/cau_cap_nhat.dart`. */
         const val TEN = "com.tsumind.tsulich/cap_nhat"
 
-        private const val LOI_MANG = "MANG"
-        private const val LOI_CHUA_CHO_PHEP = "CHUA_CHO_PHEP"
-
-        private const val MA_QUYEN_CAI = 201
         private const val MA_XUAT = 202
 
         // Lõi Rust kiểm lại các giới hạn này; ở đây để không đọc vô hạn vào bộ nhớ.
         private const val TOI_DA_BAN_KE = 256 * 1024
-        private const val TOI_DA_MO_TA = 4 * 1024
         private const val TOI_DA_CHU_KY = 1024
     }
 }

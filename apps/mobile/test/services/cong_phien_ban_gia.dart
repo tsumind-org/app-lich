@@ -114,6 +114,15 @@ class CauGia implements CauCapNhat {
     }
   }
 
+  /// Mở được Google Play hay không.
+  bool coCuaHang = true;
+
+  @override
+  Future<bool> moCuaHang() async {
+    goi.add('moCuaHang');
+    return coCuaHang;
+  }
+
   @override
   Future<bool> xuatDuLieu({required String tenTep, required String noiDung}) async {
     goi.add('xuatDuLieu $tenTep');
@@ -175,8 +184,15 @@ class LuatGia implements LuatPhienBan {
 }
 
 /// Cổng dùng bản giả ở mọi biên.
-CongPhienBan congGia({CauGia? cau, LuatGia? luat, SoTay? soTay, DateTime Function()? dongHo}) =>
+CongPhienBan congGia({
+  CauGia? cau,
+  LuatGia? luat,
+  SoTay? soTay,
+  DateTime Function()? dongHo,
+  bool quaCuaHang = false,
+}) =>
     CongPhienBan(
+      quaCuaHang: quaCuaHang,
       phienBan: banCu,
       soTay: soTay ?? SoTay(KhoGhiChuBoNho()),
       cau: cau ?? CauGia(),

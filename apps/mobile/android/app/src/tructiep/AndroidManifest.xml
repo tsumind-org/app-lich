@@ -1,0 +1,35 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Phần chỉ có ở bản tải trực tiếp từ website. Google Play cấm app tự cập nhật
+      ngoài cơ chế của Play nên biến thể `play` không được có gì ở tệp này.
+
+      REQUEST_INSTALL_PACKAGES: giao gói cập nhật ĐÃ KIỂM CHỮ KÝ của chính app
+      cho trình cài của hệ; người dùng vẫn phải xác nhận.
+      Chi tiết: docs/ARCHITECTURE.md mục 12 và 13.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <!-- Lặp lại `allowBackup` của manifest chính: cổng mạng đọc từng tệp nguồn. -->
+    <application android:allowBackup="false">
+        <!--
+          Nhận kết quả phiên cài bản cập nhật. `exported="false"`: chỉ
+          PendingIntent do chính app tạo mở được nó.
+        -->
+        <activity
+            android:name=".KetQuaCaiActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Báo "đã cập nhật" khi Android không cho app tự mở lại. -->
+        <receiver
+            android:name=".DaThayGoiReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

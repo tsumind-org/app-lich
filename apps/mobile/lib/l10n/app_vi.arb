@@ -589,6 +589,10 @@
   "@khongChinhThucThan": {
     "description": "Nguyên văn APP_INTEGRITY 2.3"
   },
+  "khongChinhThucThanPlay": "Ứng dụng này đã bị sửa đổi hoặc không được tải từ nguồn chính thức nên không thể kết nối với hệ thống TsuMIND. Hãy cài lại TsuLich từ Google Play.",
+  "@khongChinhThucThanPlay": {
+    "description": "Như khongChinhThucThan, cho bản Google Play: không dẫn ra ngoài Play."
+  },
   "khongChinhThucTai": "Tải bản chính thức",
   "@khongChinhThucTai": {
     "description": "Nút chính của modal không chính thức"
@@ -612,6 +616,10 @@
   "xuatThieu": "Đã lưu chữ đang gõ. Ghi chú cũ không đọc được nên không có trong tệp.",
   "@xuatThieu": {
     "description": "Kho sổ tay hỏng, chỉ xuất được bản nháp"
+  },
+  "capNhatLoiCuaHang": "Không mở được Google Play. Hãy mở Google Play rồi tìm TsuLich để cập nhật.",
+  "@capNhatLoiCuaHang": {
+    "description": "Bản Google Play: bấm cập nhật mà không mở được Play."
   },
   "capNhatLoiLuuNhap": "Chưa lưu được ghi chú đang gõ nên chưa cập nhật. Hãy bấm Xuất dữ liệu để giữ lại, rồi thử lại.",
   "@capNhatLoiLuuNhap": {

@@ -186,7 +186,7 @@ jobs:
       # Bộ test này chạy trên JVM, không cần thiết bị hay giả lập.
       - name: Test đơn vị Kotlin
         working-directory: apps/mobile/android
-        run: ./gradlew :app:testDebugUnitTest --console=plain
+        run: ./gradlew :app:testTructiepDebugUnitTest :app:testPlayDebugUnitTest --console=plain
 
       # Chạy TRƯỚC khi dựng: cổng này trả lời trong một giây, còn cổng APK ở
       # dưới chỉ trả lời sau cả lượt dựng. Cả hai bắt cùng một lỗi (tên gói Rust
@@ -201,10 +201,65 @@ jobs:
         run: flutter build apk --debug
 
       - name: Quyền Android đúng như đã khai
-        run: ./scripts/check-android-permissions.sh
+        run: ./scripts/check-android-permissions.sh --kenh tructiep
 
       # `flutter build apk` thoát 0 ngay cả khi lõi Rust không được chép vào
       # APK; lúc đó app sập ở lần gọi lõi đầu tiên. Cổng này là chỗ duy nhất
       # bắt được, vì CI không chạy app trên thiết bị.
       - name: APK có chứa lõi Rust
         run: ./scripts/check-apk-has-core.sh
+
+  # Job riêng để chạy song song với job trên. Đây cũng là lượt dựng RELEASE duy nhất ở PR:
+  # R8 chỉ chạy ở bản release, nên lỗi của nó không lộ ra ở APK debug.
+  google-play:
+    name: Gói Google Play - dựng release và soi gói
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Cache Gradle của `setup-java` (TESTING_QUALITY.md mục 6.1): không cache
+      # thì runner tải lại toàn bộ plugin Gradle mỗi lượt và dễ bị Maven Central
+      # trả 429, lộ ra thành lỗi khó hiểu về `dev.flutter.flutter-plugin-loader`.
+      - name: JDK 21 (Temurin) + cache Gradle
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            apps/mobile/android/**/*.gradle*
+            apps/mobile/android/gradle.properties
+            apps/mobile/android/gradle/wrapper/gradle-wrapper.properties
+            apps/mobile/pubspec.lock
+
+      - name: Flutter (phiên bản ghim ở apps/mobile/pubspec.yaml)
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Bộ công cụ Rust (lõi đi vào app qua flutter_rust_bridge)
+        run: rustup show
+
+      - name: Cài phụ thuộc Dart
+        working-directory: apps/mobile
+        run: flutter pub get
+
+      - name: Dựng .aab biến thể play
+        working-directory: apps/mobile
+        run: flutter build appbundle --release --flavor play
+
+      - name: Không có quyền cài gói
+        run: ./scripts/check-android-permissions.sh --kenh play
+
+      # Cùng cách gỡ chữ ký debug và cùng script soi như workflow phát hành.
+      - name: Soi nội dung gói
+        run: |
+          set -euo pipefail
+          aab="$RUNNER_TEMP/play.aab"
+          cp apps/mobile/build/app/outputs/bundle/playRelease/app-play-release.aab "$aab"
+          zip -qd "$aab" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/MANIFEST.MF'
+          v=$(sed -nE 's/^version: ([^+]+)\+.*/\1/p' apps/mobile/pubspec.yaml)
+          python3 -I packaging/tools/kiem_aab.py "$aab" --version "$v"

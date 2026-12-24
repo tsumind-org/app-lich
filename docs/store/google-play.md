@@ -4,8 +4,11 @@ Tệp này là **bản soạn trước** của mọi trường trong Play Consol
 `.standards/docs/STORE_SUBMISSION.md` mục 2 điểm 1: mỗi trường một dòng, có **nguồn trong repo**
 chứng minh giá trị đó đúng. Phiên nộp duyệt đi lần lượt theo bảng này, không nghĩ lại từ đầu.
 
-> **Chưa nộp.** Phase P10. Nộp được khi: (a) có bản release đã ký (P9), (b) đo xong ngân sách trên
-> máy thật (P8), (c) `lich.tsumind.com` đã triển khai để URL chính sách quyền riêng tư trỏ được.
+> **Chưa nộp.** Phase P10. `MUST NOT` thao tác trên Play Console trước **26/12/2026** (`STORE_SUBMISSION.md` mục 4.1.1).
+> Gói nộp là artifact `google-play` của lượt phát hành, biến thể `play` (`docs/ARCHITECTURE.md` mục 13).
+>
+> **Khoá ký**: ở bước Play App Signing chọn **dùng khoá có sẵn**, 👤 tự tải khoá lên. Để Google tạo khoá mới thì app cài từ
+> Play tự báo "Phiên bản không chính thức".
 >
 > **Ngày đối chiếu chính sách Play**: chưa đối chiếu. Phiên nộp `MUST` mở lại trang chính sách của
 > Google, đối chiếu từng dòng và ghi ngày vào cột cuối trước khi điền.
@@ -74,7 +77,7 @@ Nguồn từng con số: `docs/ARCHITECTURE.md` mục 5 (múi giờ, các năm l
 
 | Câu hỏi | Trả lời | Bằng chứng |
 | --- | --- | --- |
-| App có thu thập hoặc chia sẻ dữ liệu người dùng không? | **Không** | `network-egress.json`; `check-network-egress.sh` xanh trong CI; app chỉ gọi mạng để đọc bản kê phiên bản và tải gói cập nhật (`TaiVe.kt`), không gửi dữ liệu người dùng |
+| App có thu thập hoặc chia sẻ dữ liệu người dùng không? | **Không** | `network-egress.json`; `check-network-egress.sh` xanh trong CI; bản Play chỉ gọi mạng để đọc bản kê phiên bản (`TaiVe.kt`), không gửi dữ liệu người dùng |
 | App có **lưu** dữ liệu người dùng tự tạo không? | **Có, chỉ trong thiết bị** - sổ tay ghi chú và lời nhắc tự đặt | `apps/mobile/lib/models/ghi_chu.dart`, `apps/mobile/lib/services/kho_ghi_chu.dart` |
 | Dữ liệu đó có được mã hoá khi lưu không? | **Có** - AES-256-GCM, khoá trong Android Keystore, không rời thiết bị | `apps/mobile/android/app/src/main/kotlin/com/tsumind/tsulich/KhoAnToan.kt` |
 | Dữ liệu có được mã hoá khi truyền không? | Có - mọi kết nối là HTTPS, và không mang dữ liệu người dùng | `usesCleartextTraffic="false"` trong `AndroidManifest.xml`; `LuatCapNhat.duocTai` chỉ nhận `https` |
@@ -107,7 +110,7 @@ Danh sách lấy từ **manifest đã gộp** của bản dựng, không phải 
 | `android.permission.RECEIVE_BOOT_COMPLETED` | Có | Báo thức của `AlarmManager` mất hết khi tắt nguồn; quyền này để đặt lại lời nhắc mà không bắt người dùng mở app |
 | `com.tsumind.tsulich.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Có | Quyền **tự khai của chính app** (tiền tố là `applicationId`), do `androidx.core` thêm. Không xin gì của hệ, **không hiện trên Play Console** |
 | `android.permission.INTERNET` | Có | Đọc bản kê phiên bản đã ký ở `tsumind.com`. Quyền thường, không phải khai biểu mẫu |
-| `android.permission.REQUEST_INSTALL_PACKAGES` | **Chỉ kênh tải trực tiếp** | Cập nhật một chạm. Google Play cấm app tự cập nhật ngoài cơ chế của Play ⇒ P10 `MUST` tách biến thể `play` không có quyền này, không có mã cài gói và không xin quyền thông báo lúc cập nhật |
+| `android.permission.REQUEST_INSTALL_PACKAGES` | **Không** | Chỉ bản tải trực tiếp có. Biến thể `play` không có quyền này và không có mã cài gói; cổng: `check-android-permissions.sh --kenh play`, `packaging/tools/kiem_aab.py` |
 
 **Không có quyền nhạy cảm nào** (`SCHEDULE_EXACT_ALARM`, vị trí, danh bạ, máy ảnh, bộ nhớ, SMS,
 nhật ký cuộc gọi), nên **không phải** điền biểu mẫu khai báo quyền nhạy cảm và không cần video
@@ -137,7 +140,7 @@ Chọn: "Toàn bộ hoặc một phần app bị hạn chế" ⇒ **Không**.
 
 ## 7. Những dòng `MUST` kiểm lại trước khi bấm gửi
 
-- [ ] Chạy `./scripts/check-android-permissions.sh` trên manifest của bản **release**, dán kết quả
+- [ ] Chạy `./scripts/check-android-permissions.sh --kenh play` trên manifest của bản **release**, dán kết quả
       vào `logs/store/google-play.md`. Bản nộp Play `MUST NOT` có `REQUEST_INSTALL_PACKAGES` - chứng
       minh bằng số đo, không bằng lời.
 - [ ] Ảnh chụp **không chứa dữ liệu thật của người dùng**: bộ ảnh hiện tại chụp trên giả lập sạch,

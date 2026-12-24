@@ -113,6 +113,7 @@ abstract class RustLibApi extends BaseApi {
     Uint8List? cachedSignature,
     required PlatformInt64 nowSeconds,
     required String currentVersion,
+    required String channelName,
   });
 
   String crateApiUpdateUpdatePackageJson({
@@ -340,6 +341,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     Uint8List? cachedSignature,
     required PlatformInt64 nowSeconds,
     required String currentVersion,
+    required String channelName,
   }) {
     return handler.executeSync(
       SyncTask(
@@ -351,6 +353,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_opt_list_prim_u_8_strict(cachedSignature, serializer);
           sse_encode_i_64(nowSeconds, serializer);
           sse_encode_String(currentVersion, serializer);
+          sse_encode_String(channelName, serializer);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
         },
         codec: SseCodec(
@@ -365,6 +368,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           cachedSignature,
           nowSeconds,
           currentVersion,
+          channelName,
         ],
         apiImpl: this,
       ),
@@ -381,6 +385,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "cachedSignature",
           "nowSeconds",
           "currentVersion",
+          "channelName",
         ],
       );
 
