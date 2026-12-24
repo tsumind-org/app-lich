@@ -101,3 +101,8 @@ Hướng 2 đúng với thực tế nhiều máy và không cần chờ nhau.
 - [ ] Sửa `cai_hook()` trong `ap-mau-quyen.py` (điểm 3) và `GOC_DA_BIET` (điểm 4).
 - [ ] Bổ sung quy tắc cấp mã `PRJ` cho nhiều máy vào `PROJECTS_LAYOUT.md` mục 4 (điểm 5), rồi hợp
       nhất `PRJ-0101` của `app-lich` theo quy tắc mới.
+
+**Đối chiếu 25/12/2026** với nhánh chính của bộ quy ước: điểm 1 và 4 đã sửa (`quyen-guard.py` có bản thay cho Python dưới
+3.13, `GOC_DA_BIET` theo ADR-0049); điểm 2 và 3 hết lý do khi điểm 1 đã sửa. **Còn mở điểm 5**: `PROJECTS_LAYOUT.md` vẫn
+cấp `PRJ-NNNN` tuần tự theo bản đồ của từng máy, chưa nói cách tránh trùng giữa các máy.
+Đã gửi điểm này cho bộ quy ước ở phiếu `XD-0100`.

@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-TQ5WN (mã tạm, máy này chưa có sổ phiếu)
 - **Từ**: agent-tsulich - **Đến**: phiên sau
 - **Thời điểm**: 16/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (25/12/2026)
 - **Nhánh git**: `main` sạch, 0 PR mở, đỉnh `fc90357`
 - **Lý do mở phiếu**: phiên đóng vì ngữ cảnh dài (`AGENT_PROTOCOL.md` mục 7.1 điểm 7). **Chủ dự án
   giao việc mới**: hoàn thiện app Android **trên web** để tải/cài được trên điện thoại.
@@ -359,3 +359,6 @@ bộ phân loại chặn một lượt.
 ## 9. Kết quả xử lý
 
 (phiên sau điền)
+
+**Đóng 25/12/2026.** Chín mắt xích ở mục 2 đã nối xong: `lich.tsumind.com/tai-ve` có bản ổn định `26.12.2305`. Lượt thử
+trên điện thoại ở `logs/STATE.md` điểm 33.

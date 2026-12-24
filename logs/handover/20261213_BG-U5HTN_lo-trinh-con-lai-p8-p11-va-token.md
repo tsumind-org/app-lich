@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-U5HTN (mã tạm, máy này chưa có sổ phiếu)
 - **Từ**: agent-tsulich (phiên P4c + P6 + P7) - **Đến**: phiên sau
 - **Thời điểm**: 02:00 13/12/2026
-- **Trạng thái**: MỞ - đây là phiếu **đường đi**, không phải phiếu báo cáo việc đã xong
+- **Trạng thái**: ĐÓNG (25/12/2026)
 - **Nhánh git**: `main` tại `2577548`, cây làm việc **sạch**, không nhánh phụ nào còn mở
 
 Phiếu việc đã làm: `BG-TZ8NQ` (P4c website) và `BG-U3PQW` (P6 + P7). Phiếu này trả lời **câu hỏi
@@ -267,3 +267,6 @@ source ~/.nvm/nvm.sh && nvm use      # trong apps/web, Node 26.15.0 ghim ở .nv
 ## 10. Kết quả xử lý (agent nhận điền sau khi thực hiện)
 
 -
+
+**Đóng 25/12/2026.** P8, P11 xong; P9 đã phát hành, còn thử bản chính thức trên điện thoại (`logs/STATE.md` điểm 33); lớp bản sắc tạm đã gỡ; đã nhìn một lời nhắc nổ thật; năm bài học đã ghi vào AKB.
+Còn: video giới thiệu (`docs/PLAN.md` P4), P10b, và đổi mã phiếu tạm sang mã chính thức (`logs/STATE.md` điểm 20).

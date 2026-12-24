@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0025
 - **Từ**: agent-tsulich, máy chính - **Đến**: phiên sau
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (25/12/2026)
 
 ## 1. Đã xong
 
@@ -54,3 +54,9 @@ HD-0242 coi như xong phần chuẩn bị: Environment `versions`, ruleset thẻ
 Đọc AGENTS.md, logs/STATE.md và phiếu BG-0025 trong logs/handover/. Kiểm việc đang chờ ở mục 2; xong rồi thì làm mục 3.
 Khoá file vào logs/LOCKS.md trước khi sửa. Trả lời bằng tiếng Việt.
 ```
+
+## 7. Kết quả
+
+**Đóng 25/12/2026.** Mục 3.1, 3.2, 3.4 xong 23/12/2026. Mục 3.5 xong phần mã ở PR #69, phần nộp ở `docs/PLAN.md` "Phase P10b".
+Mục 3.3 xong 23/12/2026 trên Android 13 (`docs/ARCHITECTURE.md` mục 12). Còn thử bản **chính thức** trên điện thoại,
+theo dõi ở `logs/STATE.md` điểm 33.
