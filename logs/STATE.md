@@ -455,6 +455,7 @@
   CI có thêm job dựng `.aab` bản release: R8 ở máy này hết bộ nhớ khi chạy cùng phiên khác, `MUST` để CI dựng. **Chưa
   chạy lần nào**: bước ký `.aab` bằng khoá thật, nên lượt phát hành kế phải là bản thử. Đóng `BG-0025`, `BG-TW2QK`,
   `BG-TQ5WN`, `BG-U5HTN`, `BG-TR6MC`.
+  Dọn build: 0 GB, còn ~1,8 GB dọn được vì công cụ giữ thư mục mới hơn 120 phút.
 - 23/12/2026 - **Công bố `26.12.2305`, bản chính thức đầu tiên**, chủ dự án cho phép. Bản kê: `latest` = `26.12.2305`.
   Website triển khai lại (lượt 51345018768), `/tai-ve` có nút tải. Tải cả hai APK và `SHA256SUMS.txt` qua
   `lich.tsumind.com`: mã băm khớp. Vân tay ký và chứng thực nguồn gốc đạt. Phiếu `WEB-0047` đã gửi website chính.
