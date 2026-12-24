@@ -22,7 +22,11 @@ cd "$(dirname "$0")/.."
 
 REPO="tsumind-org/app-lich"
 MOI_TRUONG="release"
-TAI_KHOAN="${TAI_KHOAN:-tsumind-tsudev}"  # TMNC-EXCEPTION: tên tài khoản GitHub thật
+# Nhãn gh của tài khoản quản trị org: tên mới trước, nhãn cũ cho máy chưa đăng nhập lại.
+if [[ -z "${TAI_KHOAN:-}" ]]; then
+  TAI_KHOAN=tsumind-dev
+  command gh auth token --user "$TAI_KHOAN" >/dev/null 2>&1 || TAI_KHOAN=tsumind-tsudev  # TMNC-EXCEPTION: nhãn gh cũ
+fi
 
 dung() { echo "DỪNG: $*" >&2; exit 1; }
 # Đích sao lưu: tuyệt đối, .age, chưa tồn tại, ngoài repo, thư mục có sẵn và không phải RAM (tmpfs mất khi khởi động lại).
