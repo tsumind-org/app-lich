@@ -4,6 +4,10 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Chuẩn bị bản cho Google Play: bản này cập nhật qua Google Play, không có quyền cài ứng dụng.
+
 ## [26.12.2305] - 23/12/2026
 
 Bản chính thức đầu tiên của app Android.

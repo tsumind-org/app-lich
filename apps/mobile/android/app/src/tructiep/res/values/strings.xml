@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thông báo sau khi app tự cập nhật; biến thể play không tự cập nhật. -->
+<resources>
+    <string name="cap_nhat_kenh_ten">Cập nhật ứng dụng</string>
+    <string name="cap_nhat_xong_tieu_de">Đã cập nhật TsuLich</string>
+    <string name="cap_nhat_xong_noi_dung">Đã cập nhật - chạm để mở lại</string>
+</resources>

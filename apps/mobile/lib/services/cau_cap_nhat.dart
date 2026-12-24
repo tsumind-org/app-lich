@@ -31,6 +31,9 @@ enum MaLoiCapNhat {
   /// Chữ đang gõ trong sổ tay chưa lưu được nên chưa dám cài.
   luuNhap,
 
+  /// Không mở được Google Play.
+  cuaHang,
+
   /// Mọi lỗi khác của trình cài.
   khac,
 }
@@ -87,6 +90,10 @@ abstract interface class CauCapNhat {
 
   /// Giao gói đã tải cho trình cài của Android.
   Future<void> caiGoi(String sha256);
+
+  /// Mở trang của app trong Google Play. Chỉ biến thể `play` có; `false` là
+  /// không mở được.
+  Future<bool> moCuaHang();
 
   /// Lưu [noiDung] vào nơi người dùng chọn. Trả `false` khi họ bỏ ngang.
   Future<bool> xuatDuLieu({required String tenTep, required String noiDung});
@@ -177,6 +184,15 @@ class CauCapNhatKenh implements CauCapNhat {
   @override
   Future<void> caiGoi(String sha256) =>
       _goi<void>('caiGoi', <String, Object>{'sha256': sha256});
+
+  @override
+  Future<bool> moCuaHang() async {
+    try {
+      return await _goi<bool>('moCuaHang') ?? false;
+    } on LoiCapNhat {
+      return false;
+    }
+  }
 
   @override
   Future<bool> xuatDuLieu({required String tenTep, required String noiDung}) async =>

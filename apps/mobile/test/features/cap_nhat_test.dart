@@ -197,6 +197,79 @@ void main() {
     });
   });
 
+  group('bản Google Play', () {
+    Future<(CongPhienBan, CauGia)> dung(
+      WidgetTester tester, {
+      SoTay? soTay,
+      bool chinhThuc = true,
+    }) async {
+      final CauGia cau = CauGia()..chinhThuc = chinhThuc;
+      final CongPhienBan cong = congGia(
+        cau: cau,
+        luat: LuatGia(canLen: chinhThuc ? banMoi : null, soBanCham: 1),
+        soTay: soTay,
+        quaCuaHang: true,
+      );
+      await dungApp(tester, cong);
+      await cong.batDau();
+      await tester.pumpAndSettle();
+      cau.goi.clear();
+      return (cong, cau);
+    }
+
+    testWidgets('lưu chữ đang gõ rồi mở Play, không tải và không cài gì', (
+      WidgetTester tester,
+    ) async {
+      final SoTay soTay = SoTay(KhoGhiChuBoNho());
+      final (CongPhienBan cong, CauGia cau) = await dung(tester, soTay: soTay);
+      soTay.banNhap = () => ghiChu('nhap', 'Đang gõ');
+      await tester.tap(nut('Cập nhật ngay'));
+      await tester.pumpAndSettle();
+      expect(cau.goi, <String>['moCuaHang']);
+      expect(soTay.danhSach.single.id, 'nhap');
+      expect(cong.khoa, isTrue);
+      expect(nut('Cập nhật ngay'), findsOneWidget);
+    });
+
+    testWidgets('không mở được Play: báo rõ, không dẫn tới APK ngoài Play', (
+      WidgetTester tester,
+    ) async {
+      final (_, CauGia cau) = await dung(tester);
+      cau.coCuaHang = false;
+      await tester.tap(nut('Cập nhật ngay'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Không mở được Google Play'), findsOneWidget);
+      expect(find.text('Tải thủ công'), findsNothing);
+
+      cau.coCuaHang = true;
+      await tester.tap(nut('Thử lại'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Không mở được Google Play'), findsNothing);
+    });
+
+    testWidgets('Cài đặt không có mục Website, vẫn có Quyền riêng tư', (
+      WidgetTester tester,
+    ) async {
+      await dungApp(tester, congGia(quaCuaHang: true), tabDau: 4);
+      expect(find.text('lich.tsumind.com'), findsNothing);
+      expect(find.text('Quyền riêng tư'), findsOneWidget);
+    });
+
+    testWidgets('bản không chính thức: chữ và nút đều dẫn tới Play, giữ chữ đang gõ', (
+      WidgetTester tester,
+    ) async {
+      final SoTay soTay = SoTay(KhoGhiChuBoNho());
+      final (_, CauGia cau) = await dung(tester, soTay: soTay, chinhThuc: false);
+      soTay.banNhap = () => ghiChu('nhap', 'Đang gõ');
+      expect(find.textContaining('từ Google Play'), findsOneWidget);
+      expect(find.textContaining('tsumind.com'), findsNothing);
+      await tester.tap(find.byType(FilledButton).hitTestable());
+      await tester.pumpAndSettle();
+      expect(cau.goi, <String>['moCuaHang']);
+      expect(soTay.danhSach.single.id, 'nhap');
+    });
+  });
+
   group('huy hiệu bản cũ', () {
     for (final (int cham, String? ten, String? nhan) in <(int, String?, String?)>[
       (0, null, null),

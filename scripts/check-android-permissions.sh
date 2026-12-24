@@ -12,6 +12,7 @@
 #
 # Cách dùng:
 #   ./scripts/check-android-permissions.sh                    # tìm manifest đã gộp mới nhất
+#   ./scripts/check-android-permissions.sh --kenh <tructiep|play>  # manifest mới nhất của một biến thể
 #   ./scripts/check-android-permissions.sh <tệp manifest>     # chỉ định tệp
 #   ./scripts/check-android-permissions.sh --apk <tệp apk>    # đọc từ APK
 #
@@ -44,6 +45,10 @@ QUYEN_CHO_PHEP=(
   "android.permission.REQUEST_INSTALL_PACKAGES"
 )
 
+# Thêm vào danh sách cấm khi nguồn là biến thể `play`: Google Play cấm app tự
+# cập nhật ngoài cơ chế của Play (docs/ARCHITECTURE.md mục 13).
+QUYEN_CAM_PLAY=("android.permission.REQUEST_INSTALL_PACKAGES")
+
 # Quyền TUYỆT ĐỐI KHÔNG được xuất hiện, kể cả khi một gói bên thứ ba chèn vào.
 # SCHEDULE_EXACT_ALARM và USE_EXACT_ALARM phải khai riêng với Google Play và hệ
 # gỡ chúng khỏi app không có lý do chính đáng; lời nhắc mức ngày của TsuLich
@@ -58,7 +63,7 @@ QUYEN_CAM=(
 QUYEN_CHO_PHEP_DEBUG=()
 
 in_cach_dung() {
-  sed -n '3,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  sed -n '3,21p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
 }
 
 doc_quyen_tu_manifest() {
@@ -80,13 +85,24 @@ PY
 
 tim_manifest_da_gop() {
   # Gradle đặt manifest đã gộp ở đây; lấy bản mới nhất.
-  find apps/mobile/build -path '*merged_manifest*' -name 'AndroidManifest.xml' \
+  find apps/mobile/build -path "*merged_manifest*/${1:-}*" -name 'AndroidManifest.xml' \
     -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-
 }
 
 nguon=""
 
 case "${1:-}" in
+  --kenh)
+    if [[ "${2:-}" != "tructiep" && "${2:-}" != "play" ]]; then
+      echo "--kenh nhận tructiep hoặc play." >&2
+      exit 2
+    fi
+    nguon="$(tim_manifest_da_gop "$2")"
+    if [[ -z "$nguon" ]]; then
+      echo "Không thấy manifest đã gộp của biến thể $2: dựng với --flavor $2 trước." >&2
+      exit 3
+    fi
+    ;;
   "")
     nguon="$(tim_manifest_da_gop)"
     if [[ -z "$nguon" ]]; then
@@ -133,8 +149,14 @@ fi
 
 # Manifest của bản debug nằm dưới .../debug/...; nhận ra để áp đúng danh sách.
 la_debug=0
-if [[ "$nguon" == *debug* ]]; then
+if [[ "$nguon" == *[dD]ebug* ]]; then
   la_debug=1
+fi
+
+# Theo đường dẫn: .../playRelease/... hoặc app-play-release.apk.
+if [[ "$nguon" =~ /play(Release|Debug|Profile)/|-play- ]]; then
+  QUYEN_CAM+=("${QUYEN_CAM_PLAY[@]}")
+  echo "Biến thể: play"
 fi
 
 echo "Nguồn: $nguon"

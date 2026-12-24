@@ -123,6 +123,14 @@ class _ModalKhoa extends StatelessWidget {
   Future<void> _moTrangTai(BuildContext context) async {
     final ChuoiTsuLich strings = ChuoiTsuLich.of(context);
     final ScaffoldMessengerState thongBao = ScaffoldMessenger.of(context);
+    // Bản Play không được dẫn người dùng tới APK ngoài Play.
+    if (cong.quaCuaHang) {
+      await cong.moCuaHang();
+      if (cong.loi == MaLoiCapNhat.cuaHang) {
+        thongBao.showSnackBar(SnackBar(content: Text(strings.capNhatLoiCuaHang)));
+      }
+      return;
+    }
     if (!await showLeaveAppDialog(context, address: trangTai)) {
       return;
     }
@@ -196,7 +204,9 @@ class _ModalKhoa extends StatelessWidget {
                         const SizedBox(height: Spacing.x3),
                         Text(
                           khongChinhThuc
-                              ? strings.khongChinhThucThan
+                              ? (cong.quaCuaHang
+                                    ? strings.khongChinhThucThanPlay
+                                    : strings.khongChinhThucThan)
                               : strings.capNhatThan(cong.canLen ?? '', cong.phienBan),
                           textAlign: TextAlign.center,
                         ),
@@ -288,6 +298,7 @@ class _ModalKhoa extends StatelessWidget {
                 MaLoiCapNhat.boNho => strings.capNhatLoiBoNho,
                 MaLoiCapNhat.chuaChoPhep => strings.capNhatLoiQuyen,
                 MaLoiCapNhat.luuNhap => strings.capNhatLoiLuuNhap,
+                MaLoiCapNhat.cuaHang => strings.capNhatLoiCuaHang,
                 _ => strings.capNhatLoiKhac,
               },
               textAlign: TextAlign.center,
@@ -301,11 +312,13 @@ class _ModalKhoa extends StatelessWidget {
             child: Text(strings.buttonRetry),
           ),
           cach,
-          TextButton(
-            onPressed: () => _moTrangTai(context),
-            child: Text(strings.capNhatTaiThuCong),
-          ),
-          cach,
+          if (!cong.quaCuaHang) ...<Widget>[
+            TextButton(
+              onPressed: () => _moTrangTai(context),
+              child: Text(strings.capNhatTaiThuCong),
+            ),
+            cach,
+          ],
           _nutXuat(context, strings),
         ];
     }

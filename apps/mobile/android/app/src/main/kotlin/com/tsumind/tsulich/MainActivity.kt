@@ -48,17 +48,16 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        MoLai.daMo(this)
-        BoCaiDat.donPhienCu(this)
+        PhanPhoi.khiMo(this)
     }
 
     override fun onResume() {
         super.onResume()
-        BoCaiDat.khiHien()
+        PhanPhoi.khiHien()
     }
 
     override fun onPause() {
-        BoCaiDat.khiAn()
+        PhanPhoi.khiAn()
         super.onPause()
     }
 

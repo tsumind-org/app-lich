@@ -29,13 +29,6 @@ import java.security.MessageDigest
  * Theo mẫu lotus-share `UpdateInstaller.kt` và tsutmylink `UpdateBridge.kt`.
  */
 object BoCaiDat {
-    // Mã lỗi là hợp đồng với `lib/services/cau_cap_nhat.dart`.
-    const val LOI_BAN = "BAN"
-    const val LOI_SAI_GOI = "SAI_GOI"
-    const val LOI_HUY = "HUY"
-    const val LOI_BO_NHO = "BO_NHO"
-    const val LOI_KHAC = "LOI_CAI"
-
     /** Một lượt cài. [traLoi] nhận `null` khi hệ báo đã cài, ngược lại là mã lỗi. */
     private class Luot(val context: Context, val tep: File, val traLoi: (String?) -> Unit) {
         /** Có giá trị sau khi phiên đã `commit`. */
@@ -83,11 +76,11 @@ object BoCaiDat {
     fun cai(context: Context, tep: File, sha256: String, traLoi: (String?) -> Unit) {
         luot?.let { cu ->
             if (cu.phien == null && cu.choQuayLai == null) {
-                traLoi(LOI_BAN)
+                traLoi(MaLoi.BAN)
                 return
             }
             // Màn xác nhận bị bỏ dở: bấm lại phải thay được phiên đang chờ.
-            xong(cu, LOI_HUY)
+            xong(cu, MaLoi.HUY)
         }
         val moi = Luot(context.applicationContext, tep, traLoi)
         luot = moi
@@ -95,11 +88,11 @@ object BoCaiDat {
             val loi = try {
                 boMoiPhien(moi.context)
                 val ma = ChungThu.maGoiDuocNhan(moi.context, tep)
-                if (ma == null) LOI_SAI_GOI else ghiPhien(moi, tep, sha256, ma)
+                if (ma == null) MaLoi.SAI_GOI else ghiPhien(moi, tep, sha256, ma)
             } catch (_: IOException) {
-                LOI_BO_NHO
+                MaLoi.BO_NHO
             } catch (_: RuntimeException) {
-                LOI_KHAC
+                MaLoi.KHAC
             }
             if (loi != null) luongChinh.post { xong(moi, loi) }
         }.start()
@@ -133,7 +126,7 @@ object BoCaiDat {
         } finally {
             if (!dung) runCatching { boCai.abandonSession(phien) }
         }
-        if (!dung) return LOI_SAI_GOI
+        if (!dung) return MaLoi.SAI_GOI
         luongChinh.post {
             if (this.luot === luot && !dangHien) {
                 luot.choQuayLai = phien to ma
@@ -169,7 +162,7 @@ object BoCaiDat {
             if (dangHien) henGio()
         } catch (_: Exception) {
             boPhien(luot)
-            xong(luot, LOI_KHAC)
+            xong(luot, MaLoi.KHAC)
         }
     }
 
@@ -201,9 +194,9 @@ object BoCaiDat {
         when (trangThai) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> hoiNguoiDung(activity, dang, intent)
             PackageInstaller.STATUS_SUCCESS -> xong(dang, null)
-            PackageInstaller.STATUS_FAILURE_ABORTED -> xong(dang, LOI_HUY)
-            PackageInstaller.STATUS_FAILURE_STORAGE -> xong(dang, LOI_BO_NHO)
-            else -> xong(dang, LOI_KHAC)
+            PackageInstaller.STATUS_FAILURE_ABORTED -> xong(dang, MaLoi.HUY)
+            PackageInstaller.STATUS_FAILURE_STORAGE -> xong(dang, MaLoi.BO_NHO)
+            else -> xong(dang, MaLoi.KHAC)
         }
     }
 
@@ -215,7 +208,7 @@ object BoCaiDat {
         val cuaHe = dich != null && dich.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM != 0
         if (hoi == null || dich == null || !cuaHe) {
             boPhien(dang)
-            xong(dang, LOI_KHAC)
+            xong(dang, MaLoi.KHAC)
             return
         }
         hoi.component = ComponentName(dich.packageName, dich.name)
@@ -224,7 +217,7 @@ object BoCaiDat {
             activity.startActivity(hoi)
         } catch (_: RuntimeException) {
             boPhien(dang)
-            xong(dang, LOI_KHAC)
+            xong(dang, MaLoi.KHAC)
         }
     }
 
@@ -246,7 +239,7 @@ object BoCaiDat {
             return
         }
         boPhien(dang)
-        xong(dang, LOI_HUY)
+        xong(dang, MaLoi.HUY)
     }
 
     private fun boPhien(dang: Luot) {

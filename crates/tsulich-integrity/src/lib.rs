@@ -24,11 +24,37 @@ pub mod version;
 /// Mã sản phẩm trong bản kê và trong mô tả gói. Khác tên repo (`app-lich`).
 pub const PRODUCT: &str = "tsulich";
 
-/// Kênh phân phối duy nhất có cập nhật trong app: APK tải từ website.
+/// Kênh phân phối của bản đang chạy, chốt lúc dựng app.
 ///
-/// Tên `github` là hợp đồng của bản kê (tệp nằm trên GitHub Releases), không
-/// phải chữ hiện cho người dùng.
-pub const CHANNEL: &str = "github";
+/// Mỗi kênh có `latest` riêng trong bản kê: bản Play chờ duyệt lâu hơn, lấy số
+/// của kênh kia là khoá người dùng khi chưa có bản để cập nhật.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Channel {
+    /// APK tải từ website. Tên `github` là hợp đồng của bản kê (tệp nằm trên
+    /// GitHub Releases), không phải chữ hiện cho người dùng.
+    Github,
+    /// Google Play.
+    Play,
+}
+
+impl Channel {
+    /// Tên trong bản kê.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Github => "github",
+            Self::Play => "play",
+        }
+    }
+
+    /// Đọc tên do lớp app truyền vào; tên lạ là `None`.
+    #[must_use]
+    pub fn parse(text: &str) -> Option<Self> {
+        [Self::Github, Self::Play]
+            .into_iter()
+            .find(|channel| channel.name() == text)
+    }
+}
 
 /// Nền tảng của app trong bản kê (mục 2.1.1).
 pub const PLATFORM: &str = "android";

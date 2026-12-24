@@ -13,7 +13,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 /// `{"required": string|null, "behind": int, "store_fresh": bool}`.
 ///
 /// `fresh_*` là bản kê vừa tải, `cached_*` là bản đệm; thiếu cái nào thì truyền
-/// `None`. Không bao giờ lỗi: không biết thì không khoá.
+/// `None`. `channel_name` là `github` hoặc `play`. Không bao giờ lỗi: không biết
+/// thì không khoá, kể cả tên kênh lạ.
 String updateDecisionJson({
   Uint8List? freshBody,
   Uint8List? freshSignature,
@@ -21,6 +22,7 @@ String updateDecisionJson({
   Uint8List? cachedSignature,
   required PlatformInt64 nowSeconds,
   required String currentVersion,
+  required String channelName,
 }) => RustLib.instance.api.crateApiUpdateUpdateDecisionJson(
   freshBody: freshBody,
   freshSignature: freshSignature,
@@ -28,6 +30,7 @@ String updateDecisionJson({
   cachedSignature: cachedSignature,
   nowSeconds: nowSeconds,
   currentVersion: currentVersion,
+  channelName: channelName,
 );
 
 /// Ba địa chỉ của bản `target_version`, dạng JSON

@@ -34,6 +34,7 @@ Không có đăng nhập ⇒ không có giả mạo danh tính người dùng.
 
 | Đe doạ | Mức | Giảm thiểu |
 | --- | --- | --- |
+| Bản Google Play lọt mã tự cài gói, hoặc bản gỡ lỗi bị ký nhầm | Vừa | Mã đó chỉ có ở biến thể `tructiep`; `kiem_aab.py` soi manifest và dex của đúng gói sắp ký, mã băm đi qua đầu ra của job (`ARCHITECTURE.md` mục 13) |
 | Gói cập nhật bị sửa trên đường truyền | **Cao** | Chỉ HTTPS, kiểm máy chủ ở từng chặng chuyển hướng; chữ ký mô tả gói + SHA-256 + chứng thư ghim kiểm trước khi cài |
 | Tệp gói bị tráo giữa lúc kiểm và lúc cài | Vừa | Tệp nằm trong vùng riêng của app; băm lại trên chính luồng ghi vào phiên cài, lệch thì huỷ phiên (`BoCaiDat.kt`) |
 | Ép cài bản cũ có lỗ hổng | **Cao** | Lõi từ chối mô tả gói không mới hơn bản đang chạy hoặc khác bản trong bản kê; Kotlin so `versionCode`; Android cũng chặn hạ cấp |

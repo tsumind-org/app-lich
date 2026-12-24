@@ -6,7 +6,7 @@ use serde_json::{Map, Value};
 
 use crate::keys::PinnedKey;
 use crate::version::Version;
-use crate::{CHANNEL, PLATFORM, PRODUCT, signature};
+use crate::{Channel, PLATFORM, PRODUCT, signature};
 
 /// Bản kê lớn nhất được nhận.
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
@@ -64,6 +64,7 @@ pub fn evaluate(
     cached: Option<Signed<'_>>,
     now: i64,
     current: &str,
+    channel: Channel,
     keys: &[PinnedKey],
 ) -> Outcome {
     let cached = cached.and_then(|signed| open(signed, keys));
@@ -76,14 +77,14 @@ pub fn evaluate(
 
     if let Some(envelope) = fresh {
         return Outcome {
-            decision: decide(&envelope.products, current),
+            decision: decide(&envelope.products, current, channel),
             store_fresh: true,
         };
     }
     Outcome {
         decision: cached
             .filter(|envelope| now < envelope.expires_at)
-            .map(|envelope| decide(&envelope.products, current))
+            .map(|envelope| decide(&envelope.products, current, channel))
             .unwrap_or_default(),
         store_fresh: false,
     }
@@ -105,13 +106,16 @@ fn open(signed: Signed<'_>, keys: &[PinnedKey]) -> Option<Envelope> {
 ///
 /// Đọc lỏng từng trường: mục lạ của sản phẩm khác hay trường mới của bản kê
 /// không được làm hỏng cổng.
-fn decide(products: &Map<String, Value>, current: &str) -> Decision {
-    decide_for(products, current).unwrap_or_default()
+fn decide(products: &Map<String, Value>, current: &str, channel: Channel) -> Decision {
+    decide_for(products, current, channel).unwrap_or_default()
 }
 
-fn decide_for(products: &Map<String, Value>, current: &str) -> Option<Decision> {
+fn decide_for(products: &Map<String, Value>, current: &str, channel: Channel) -> Option<Decision> {
     let running = Version::parse(current)?;
-    let channel = products.get(PRODUCT)?.get("channels")?.get(CHANNEL)?;
+    let channel = products
+        .get(PRODUCT)?
+        .get("channels")?
+        .get(channel.name())?;
     let platform = channel
         .get("platforms")
         .and_then(|platforms| platforms.get(PLATFORM))
