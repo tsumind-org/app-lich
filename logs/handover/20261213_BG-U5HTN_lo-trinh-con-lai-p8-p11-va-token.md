@@ -268,5 +268,5 @@ source ~/.nvm/nvm.sh && nvm use      # trong apps/web, Node 26.15.0 ghim ở .nv
 
 -
 
-**Đóng 25/12/2026.** P8, P9, P11 xong; lớp bản sắc tạm đã gỡ; đã nhìn một lời nhắc nổ thật; máy đã có `tsu-phieu` và `akb`.
-Còn video giới thiệu (`docs/PLAN.md` P4) và P10b.
+**Đóng 25/12/2026.** P8, P11 xong; P9 đã phát hành, còn thử bản chính thức trên điện thoại (`logs/STATE.md` điểm 33); lớp bản sắc tạm đã gỡ; đã nhìn một lời nhắc nổ thật; năm bài học đã ghi vào AKB.
+Còn: video giới thiệu (`docs/PLAN.md` P4), P10b, và đổi mã phiếu tạm sang mã chính thức (`logs/STATE.md` điểm 20).

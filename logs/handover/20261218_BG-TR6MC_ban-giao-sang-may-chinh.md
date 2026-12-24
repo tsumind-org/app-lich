@@ -139,5 +139,5 @@ Số đo trên LM, để khớp kết quả:
 (máy chính điền: ngày nhận, đường dẫn clone, từng phiếu ở mục 3 - đã giao / đã có sẵn)
 
 **Đóng 25/12/2026.** Máy chính đã nhận repo ở `~/projects/tsumind-org/app-lich`. Tám phiếu ở mục 3 đều thấy trên nhánh chính của
-repo nhận: năm phiếu `WEB` ở `tsumind`; `HD-TZ3MC`, `XD-TZ9FD` (nay `XD-0081`), `XD-U6WQK` (nay `XD-0083`) ở
+repo nhận: năm phiếu `WEB` ở `tsumind`; `HD-TZ3MC` (nay `HD-0239`), `XD-TZ9FD` (nay `XD-0081`), `XD-U6WQK` (nay `XD-0083`) ở
 `tsumind-standards`.

@@ -35,24 +35,9 @@
       Ghi lại một điều đáng biết: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút -
       đó là quãng Cloudflare cấp chứng thư, **không phải hỏng**. Đừng đi sửa gì trong quãng đó.
 
-> **18/12/2026: dự án đã BÀN GIAO SANG MÁY CHÍNH** - đọc
-> `logs/handover/20261218_BG-TR6MC_ban-giao-sang-may-chinh.md` đầu tiên: cách lấy mã, kiểm kê bí mật
-> (không có gì để chuyển), và **8 phiếu liên dự án chưa từng tới người nhận** cần giao. Phiên TsuLich
-> trên máy LM không mở nhánh/PR mới nữa trừ khi chủ dự án nói rõ.
-
-> **23/12/2026: đọc `logs/handover/20261223_BG-T9K4X_xong-anh-app-cong-cu-website-con-p9.md` trước tiên** -
-> việc đã xong, P9 đang chờ gì ở chủ dự án, và thứ tự làm tiếp.
-
-> **Phiên sau đọc `logs/handover/20261218_BG-TW2QK_ban-giao-toan-phase-va-prompt-phien-sau.md`
-> trước** - phiếu bàn giao toàn phase, và mục 1 của nó là **prompt chuẩn chép nguyên** để mở phiên.
-> Rồi đọc `logs/handover/20261216_BG-TQ5WN_p8-p9-apk-tai-duoc-tren-dien-thoai.md`.
-> Đó là phiếu mới nhất, và là phiếu **giao việc**: chủ dự án 16/12 giao hoàn thiện app Android trên
-> web để tải/cài được trên điện thoại = **P8 + P9 + khối tải về**. Ba thứ chờ chủ dự án (khoá ký,
-> máy thật, mục `tsulich` trong bản kê), nhưng **bốn nhóm việc lớn làm được ngay** - xem mục 4 của
-> phiếu, và `MUST` đọc mục 4.2 trước khi viết dòng mã đầu tiên của luồng cập nhật.
-> Phiếu `BG-TJ7RD` (cùng ngày) khép hai điểm 👤 cuối của lõi lịch và ghi ba bài học về cách đo.
-> Phiếu `BG-TN5HJ` vẫn đúng cho bản đồ cả máy, dòng `MUST` Android của P9 và vòng làm việc.
-> Phiếu `BG-TSQG3` vẫn đúng cho **17 dòng `MUST NOT`** của phần triển khai, đọc sau.
+> **Phiên sau bắt đầu từ đây (25/12/2026)**: `docs/PLAN.md` mục "Phase P10b", rồi điểm 33 và 34 bên dưới. Máy ghi chính là
+> `dell`. Các phiếu bàn giao cũ đã đóng, chỉ đọc khi cần tra: `BG-TQ5WN` mục 4.2 (luồng tự mở lại), `BG-TJ7RD` (cách đo lõi
+> lịch), `BG-TN5HJ` (dòng `MUST` Android), `BG-TSQG3` (17 dòng `MUST NOT` khi triển khai).
 
 👤 **Chờ chủ dự án** (không chặn việc đang làm):
 1. ~~Phiếu `BG-TM4VX` mục 2.1~~ - **XONG 13/12/2026**. Repo công khai
@@ -286,7 +271,9 @@
    tài liệu quy ước từ bản sao đó**), và `~/projects/tsudev` đứng trên nhánh từ 29/10 mà PR của nó
    đã gộp.
 
-20. ℹ️ **Đo lại 16/12/2026: bốn việc chờ công cụ của phiếu `BG-TN5HJ` vẫn chờ nguyên.** Để phiên
+20. 🔸 **Cập nhật 25/12/2026**: máy `dell` đã có `tsu-phieu` và `akb`, lớp bản sắc tạm đã gỡ. **Còn làm được ngay**: đổi các
+   phiếu mang mã tạm sang mã chính thức bằng `tsu-phieu chinh-thuc`, PR riêng. Số đo cũ giữ để tra:
+   **Đo lại 16/12/2026: bốn việc chờ công cụ của phiếu `BG-TN5HJ` vẫn chờ nguyên.** Để phiên
    sau khỏi quét lại. `tsu-phieu` **không có** trên máy (15 phiếu giữ mã tạm), `akb` **không có**,
    `grep -c tsulich .standards/tokens/products.css` vẫn **0** (chưa tới lượt - `MUST NOT` xoá lớp
    tạm), và ngưỡng thúc `WEB-U2KDN` là **20/12** nên hôm nay `MUST NOT` gửi. Chặn phase cũng y
@@ -432,7 +419,7 @@
 33. 👤 **Nối điện thoại ngày 24/12/2026** để thử `26.12.2305`: cập nhật từ `26.12.2304-beta.1`, và cài mới từ
    `lich.tsumind.com/tai-ve`. Bản này công bố khi **chưa quét VirusTotal** (thiếu `VT_API_KEY`, điểm 24).
 
-34. 🟠 **P10 phần mã xong 25/12/2026, việc còn lại ở `docs/PLAN.md` "Phase P10b"**. Chờ `XD-0098` (trang quyền riêng tư
+34. 🟠 **P10 phần mã xong 25/12/2026, việc còn lại ở `docs/PLAN.md` "Phase P10b"**. Chờ `XD-0099` (trang quyền riêng tư
    trên tsumind.com) và 👤 đăng nhập Play Console, sớm nhất 26/12/2026. Khi bật Play App Signing `MUST` chọn khoá có sẵn
    (`docs/ARCHITECTURE.md` mục 13).
 

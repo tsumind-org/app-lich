@@ -58,4 +58,5 @@ Khoá file vào logs/LOCKS.md trước khi sửa. Trả lời bằng tiếng Vi�
 ## 7. Kết quả
 
 **Đóng 25/12/2026.** Mục 3.1, 3.2, 3.4 xong 23/12/2026. Mục 3.5 xong phần mã ở PR #69, phần nộp ở `docs/PLAN.md` "Phase P10b".
-Mục 3.3 (thử trên điện thoại) **chưa làm**, theo dõi ở `logs/STATE.md` điểm 33.
+Mục 3.3 xong 23/12/2026 trên Android 13 (`docs/ARCHITECTURE.md` mục 12). Còn thử bản **chính thức** trên điện thoại,
+theo dõi ở `logs/STATE.md` điểm 33.

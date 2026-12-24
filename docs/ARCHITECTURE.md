@@ -1023,7 +1023,7 @@ khi chưa có bản để cập nhật. Bản kê chưa có kênh `play` thì b�
 
 **Bản Play không mời người dùng tải APK ngoài Play**: không có "Tải thủ công", không có mục Website trong Cài đặt, và
 modal "Phiên bản không chính thức" chỉ về Play. Liên kết Quyền riêng tư phải giữ; trang đó dùng menu chung của website nên
-vẫn đi tiếp tới trang Tải về được. Khi `XD-0098` xong thì trỏ sang `tsumind.com/privacy/tsulich`.
+vẫn đi tiếp tới trang Tải về được. Khi `XD-0099` xong thì trỏ sang `tsumind.com/privacy/tsulich`.
 
 **Khoá ký trên Play.** App so chứng thư của chính nó với vân tay ghim (mục 12.2). Khi bật Play App Signing `MUST` chọn
 dùng khoá ký có sẵn của TsuLich, không để Google tạo khoá mới: khoá mới làm mọi máy cài từ Play hiện "Phiên bản
