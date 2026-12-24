@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   standards:
+    permissions: { contents: read, pull-requests: read }
     name: Cổng kiểm quy ước
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -30,6 +31,8 @@ jobs:
 
       - name: Cổng kiểm quy ước
         run: ./scripts/check-standards.sh
+        env:
+          GH_TOKEN: ${{ github.token }} # đọc tiêu đề, mô tả PR (cổng dấu vết, HD-0017)
 
       # `--check` đối chiếu bản sao `.standards/` với ĐÚNG nhãn đang ghim trong
       # `.standards-version`, không phải với `main` của repo trung tâm
