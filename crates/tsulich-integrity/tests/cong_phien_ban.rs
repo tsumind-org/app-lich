@@ -6,6 +6,7 @@ use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use ed25519_dalek::{Signer, SigningKey};
 use serde_json::{Value, json};
+use tsulich_integrity::Channel;
 use tsulich_integrity::gate::{Decision, Outcome, Signed, evaluate};
 use tsulich_integrity::keys::{self, PinnedKey};
 use tsulich_integrity::package::{self, Arch, PackageError};
@@ -67,11 +68,22 @@ impl BanKe {
 }
 
 fn hoi(moi: Option<&BanKe>, dem: Option<&BanKe>, now: i64, dang_chay: &str) -> Outcome {
+    hoi_kenh(moi, dem, now, dang_chay, Channel::Github)
+}
+
+fn hoi_kenh(
+    moi: Option<&BanKe>,
+    dem: Option<&BanKe>,
+    now: i64,
+    dang_chay: &str,
+    kenh: Channel,
+) -> Outcome {
     evaluate(
         moi.map(BanKe::ky_ten),
         dem.map(BanKe::ky_ten),
         now,
         dang_chay,
+        kenh,
         &ghim(),
     )
 }
@@ -118,6 +130,16 @@ fn chot_chan_theo_kenh_va_nen_tang() {
     let play = BanKe::moi(T0, NGAY, &json!({ "play": { "latest": "27.1.0101" } }));
     let ra = hoi(Some(&play), None, T0, "26.12.2301").decision;
     assert_eq!(ra, Decision::default(), "kênh play không khoá bản tải web");
+    let ra = hoi_kenh(Some(&play), None, T0, "26.12.2301", Channel::Play).decision;
+    assert_eq!(ra, can("27.1.0101", 1), "kênh play khoá bản play cũ");
+
+    let web = BanKe::moi(T0, NGAY, &json!({ "github": { "latest": "27.1.0101" } }));
+    let ra = hoi_kenh(Some(&web), None, T0, "26.12.2301", Channel::Play).decision;
+    assert_eq!(ra, Decision::default(), "bản web mới không khoá bản play");
+
+    assert_eq!(Channel::parse("play"), Some(Channel::Play));
+    assert_eq!(Channel::parse("github"), Some(Channel::Github));
+    assert_eq!(Channel::parse("Play"), None);
 
     let khac =
         json!({ "latest": "26.12.2301", "platforms": { "windows": { "latest": "27.1.0101" } } });

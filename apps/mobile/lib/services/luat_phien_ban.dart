@@ -6,6 +6,12 @@ import 'dart:convert';
 import '../src/rust/api/update.dart' as rust;
 import 'cau_cap_nhat.dart';
 
+/// Kênh của bản tải từ website, tên theo hợp đồng của bản kê.
+const String kenhTrucTiep = 'github';
+
+/// Kênh của bản Google Play.
+const String kenhPlay = 'play';
+
 /// Quyết định cho bản đang chạy.
 typedef QuyetDinh = ({String? canLen, int soBanCham, bool luuBanMoi});
 
@@ -44,7 +50,10 @@ abstract interface class LuatPhienBan {
 /// Bản thật. Gọi sau khi `RustLib.init()` đã xong.
 class LuatPhienBanRust implements LuatPhienBan {
   /// Tạo bộ luật.
-  const LuatPhienBanRust();
+  const LuatPhienBanRust({this.kenh = kenhTrucTiep});
+
+  /// Kênh trong bản kê mà bản này nghe theo.
+  final String kenh;
 
   @override
   QuyetDinh quyetDinh({
@@ -61,6 +70,7 @@ class LuatPhienBanRust implements LuatPhienBan {
         cachedSignature: dem?.chuKy,
         nowSeconds: bayGio.millisecondsSinceEpoch ~/ 1000,
         currentVersion: phienBan,
+        channelName: kenh,
       ),
     );
     return (

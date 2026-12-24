@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
@@ -10,6 +11,7 @@ import 'models/ghi_chu.dart';
 import 'services/cong_phien_ban.dart';
 import 'services/giay_phep.dart';
 import 'services/kho_ghi_chu.dart';
+import 'services/luat_phien_ban.dart';
 import 'services/nhac_viec.dart';
 import 'services/rust_calendar_service.dart';
 import 'services/so_tay.dart';
@@ -41,10 +43,13 @@ Future<void> main() async {
   final RustCalendarService service = RustCalendarService();
 
   // `gan` trước `runApp`, xem lý do ở `CongPhienBan`.
+  const bool banPlay = appFlavor == 'play';
   final CongPhienBan cong = CongPhienBan(
     phienBan: appVersion,
     soTay: soTay,
     sanSang: service.ensureReady,
+    luat: const LuatPhienBanRust(kenh: banPlay ? kenhPlay : kenhTrucTiep),
+    quaCuaHang: banPlay,
   )..gan();
   final int? tabMoLai = await CongPhienBan.layTabMoLai();
 

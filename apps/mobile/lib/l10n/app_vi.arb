@@ -613,6 +613,10 @@
   "@xuatThieu": {
     "description": "Kho sổ tay hỏng, chỉ xuất được bản nháp"
   },
+  "capNhatLoiCuaHang": "Không mở được Google Play. Hãy mở Google Play rồi tìm TsuLich để cập nhật.",
+  "@capNhatLoiCuaHang": {
+    "description": "Bản Google Play: bấm cập nhật mà không mở được Play."
+  },
   "capNhatLoiLuuNhap": "Chưa lưu được ghi chú đang gõ nên chưa cập nhật. Hãy bấm Xuất dữ liệu để giữ lại, rồi thử lại.",
   "@capNhatLoiLuuNhap": {
     "description": "Dừng cập nhật để không mất bản nháp"

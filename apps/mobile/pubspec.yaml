@@ -33,6 +33,9 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # `flutter build apk` không kèm --flavor là bản tải trực tiếp. Bản Google Play:
+  # `flutter build appbundle --flavor play` (docs/ARCHITECTURE.md mục 13).
+  default-flavor: tructiep
   generate: true
   assets:
     # Huy hiệu bản cũ, chép từ .standards/templates/update-badge/png/.

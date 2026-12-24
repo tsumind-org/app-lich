@@ -94,6 +94,7 @@ jobs:
     timeout-minutes: 60
     outputs:
       bam: ${{ steps.bam.outputs.bam }}
+      bam_play: ${{ steps.bam.outputs.bam_play }}
     env:
       V: ${{ needs.phien-ban.outputs.v }}
     steps:
@@ -115,25 +116,31 @@ jobs:
 
       # Hai lượt riêng, cùng versionCode. `--split-per-abi` cộng số vào versionCode nên bị
       # cấm cho kênh tự cập nhật (VERSIONING.md 2.2.1).
-      - name: Dựng arm64 và universal
+      - name: Dựng arm64, universal và gói Google Play
         working-directory: apps/mobile
         run: |
           set -euo pipefail
-          mkdir -p "$GITHUB_WORKSPACE/chua-ky"
+          mkdir -p "$GITHUB_WORKSPACE/chua-ky" "$GITHUB_WORKSPACE/chua-ky-play"
           # Không có dòng này thì lõi lịch dựng bằng bản Rust tình cờ có sẵn trên runner.
           CARGOKIT_TOOLCHAIN=$(sed -nE 's/^channel = "([0-9.]+)"$/\1/p' ../../rust-toolchain.toml)
           [ -n "$CARGOKIT_TOOLCHAIN" ] || { echo "::error::Không đọc được bản Rust ghim"; exit 1; }
           export CARGOKIT_TOOLCHAIN
           flutter pub get --enforce-lockfile
-          flutter build apk --release --target-platform android-arm64
-          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/chua-ky/tsulich_${V}_android-arm64.apk"
-          flutter build apk --release --target-platform android-arm,android-arm64,android-x64
-          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/chua-ky/tsulich_${V}_android-universal.apk"
+          flutter build apk --release --flavor tructiep --target-platform android-arm64
+          cp build/app/outputs/flutter-apk/app-tructiep-release.apk "$GITHUB_WORKSPACE/chua-ky/tsulich_${V}_android-arm64.apk"
+          flutter build apk --release --flavor tructiep --target-platform android-arm,android-arm64,android-x64
+          cp build/app/outputs/flutter-apk/app-tructiep-release.apk "$GITHUB_WORKSPACE/chua-ky/tsulich_${V}_android-universal.apk"
+          flutter build appbundle --release --flavor play
+          aab="$GITHUB_WORKSPACE/chua-ky-play/tsulich_${V}_google-play.aab"
+          cp build/app/outputs/bundle/playRelease/app-play-release.aab "$aab"
+          # Gradle ký sẵn bằng khoá debug; Play từ chối gói có hai chữ ký nên gỡ trước khi job `ky` ký.
+          zip -qd "$aab" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/MANIFEST.MF'
 
       - name: Quyền, lõi lịch và dung lượng
         run: |
           set -euo pipefail
-          ./scripts/check-android-permissions.sh
+          ./scripts/check-android-permissions.sh --kenh tructiep
+          ./scripts/check-android-permissions.sh --kenh play
           for f in chua-ky/*.apk; do ./scripts/check-apk-has-core.sh "$f"; done
           # Ngân sách 25 MB mỗi ABI (LANGUAGE_SELECTION.md 5.1); universal chứa ba ABI nên không áp.
           co=$(stat -c %s "chua-ky/tsulich_${V}_android-arm64.apk")
@@ -147,11 +154,19 @@ jobs:
         run: |
           set -euo pipefail
           { echo 'bam<<HET_BAM'; sha256sum -- *.apk; echo HET_BAM; } | tee -a "$GITHUB_OUTPUT"
+          echo "bam_play=$(sha256sum "../chua-ky-play/tsulich_${V}_google-play.aab" | cut -d' ' -f1)" | tee -a "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: chua-ky
           path: chua-ky/*
+          if-no-files-found: error
+          retention-days: 1
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: chua-ky-play
+          path: chua-ky-play/*
           if-no-files-found: error
           retention-days: 1
 
@@ -176,6 +191,11 @@ jobs:
           name: chua-ky
           path: chua-ky
 
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: chua-ky-play
+          path: chua-ky-play
+
       # Chữ ký là lời bảo đảm của dự án: chỉ ký đúng app này, đúng bản này, không phải bản gỡ lỗi.
       - name: APK đúng là bản cần ký
         env:
@@ -194,6 +214,17 @@ jobs:
               || { echo "::error::$arch: sai tên gói hoặc phiên bản: $(head -1 <<<"$tt")"; exit 1; }
             if grep -q '^application-debuggable' <<<"$tt"; then echo "::error::$arch là bản gỡ lỗi"; exit 1; fi
           done
+
+      - name: Gói Google Play đúng là bản cần ký
+        env:
+          BAM_PLAY: ${{ needs.dung.outputs.bam_play }}
+        run: |
+          set -euo pipefail
+          f="tsulich_${V}_google-play.aab"
+          [ "$(cd chua-ky-play && find . -mindepth 1)" = "./$f" ] || { echo "::error::Cần đúng một tệp $f"; exit 1; }
+          echo "$BAM_PLAY  chua-ky-play/$f" | sha256sum --strict -c - \
+            || { echo "::error::AAB khác bản job dựng đã tạo - KHÔNG ký"; exit 1; }
+          python3 -I packaging/tools/kiem_aab.py "chua-ky-play/$f" --version "$V"
 
       # Chứng thư PHẢI trùng tệp ghim, cũng là tệp Gradle nhúng vào app. Lệch thì mọi máy
       # hiện "Phiên bản không chính thức".
@@ -233,6 +264,18 @@ jobs:
           done
           rm -f dist/*.idsig
 
+          # Gói nộp Google Play: chỉ để artifact của lượt chạy, không vào Release. Người dùng
+          # không cài được .aab, và Play mới là nơi phát nó.
+          mkdir dist-play
+          aab="dist-play/tsulich_${V}_google-play.aab"
+          jarsigner -keystore "$kho" -storetype PKCS12 -storepass:env STORE_PASSWORD \
+            -signedjar "$aab" "chua-ky-play/tsulich_${V}_google-play.aab" "$KEY_ALIAS" >/dev/null
+          kq=$(LC_ALL=C jarsigner -verify "$aab")
+          grep -q '^jar verified' <<<"$kq" || { echo "::error::Chữ ký AAB không hợp lệ"; exit 1; }
+          vt=$(LC_ALL=C keytool -printcert -jarfile "$aab" | sed -nE 's/^[[:space:]]*SHA256: ([0-9A-F:]+)$/\1/p' \
+            | tr -d ':' | tr 'A-F' 'a-f' | sort -u)
+          [ "$vt" = "$ghim" ] || { echo "::error::AAB ký ra vân tay [$vt], ghim là $ghim"; exit 1; }
+
       - name: Sinh và ký mô tả gói cập nhật
         env:
           TSULICH_UPDATER_KEY: ${{ secrets.TSULICH_UPDATER_KEY }}
@@ -250,6 +293,13 @@ jobs:
           name: da-ky
           path: dist/*
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: google-play
+          path: dist-play/*
+          if-no-files-found: error
+          retention-days: 30
 
   # Job riêng, chỉ đọc: action của bên thứ ba không được đứng cùng chỗ với gói đã ký.
   sbom:

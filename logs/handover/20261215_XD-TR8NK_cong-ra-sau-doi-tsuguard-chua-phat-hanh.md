@@ -4,7 +4,7 @@
 - **Từ**: agent-tsulich (phiên rà sâu định kỳ, dự án `tsumind/app-lich`)
 - **Đến**: phiên điều phối bộ quy ước
 - **Thời điểm**: 19:55 15/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (25/12/2026)
 - **Bản quy ước đối chiếu**: `13.95.2` (`ref=main`)
 
 ## 1. Hiện tượng
@@ -58,3 +58,8 @@ Repo `app-lich` không tự chọn được hướng nào vì cả ba đều s�
 
 Không lách cổng, không nới ngưỡng, không bỏ `--cong`. Dòng nhật ký giữ nguyên con số 1 và lý do
 thật. Nhật ký mới tạo ở `logs/RA_QUET.md` (trước phiên này chưa tồn tại).
+
+## Kết quả
+
+- 25/12/2026: hết xung đột. `tsuguard` đã có bản phát hành và đã cài ở `~/.cargo/bin` của máy `dell`. Rà sâu chạy đủ công
+  cụ: `tsuguard scan --history --all` 0 phát hiện. Phiên nào thấy `tsuguard=-` thì kiểm `PATH` có `~/.cargo/bin` chưa.

@@ -186,7 +186,7 @@ jobs:
       # Bộ test này chạy trên JVM, không cần thiết bị hay giả lập.
       - name: Test đơn vị Kotlin
         working-directory: apps/mobile/android
-        run: ./gradlew :app:testDebugUnitTest --console=plain
+        run: ./gradlew :app:testTructiepDebugUnitTest :app:testPlayDebugUnitTest --console=plain
 
       # Chạy TRƯỚC khi dựng: cổng này trả lời trong một giây, còn cổng APK ở
       # dưới chỉ trả lời sau cả lượt dựng. Cả hai bắt cùng một lỗi (tên gói Rust
@@ -201,7 +201,15 @@ jobs:
         run: flutter build apk --debug
 
       - name: Quyền Android đúng như đã khai
-        run: ./scripts/check-android-permissions.sh
+        run: ./scripts/check-android-permissions.sh --kenh tructiep
+
+      # Bản Google Play không được có quyền cài gói. Gộp manifest và biên dịch là đủ,
+      # không cần dựng thêm một APK.
+      - name: Biến thể Google Play không có quyền cài gói
+        working-directory: apps/mobile/android
+        run: |
+          ./gradlew :app:processPlayDebugMainManifest --console=plain
+          ../../../scripts/check-android-permissions.sh --kenh play
 
       # `flutter build apk` thoát 0 ngay cả khi lõi Rust không được chép vào
       # APK; lúc đó app sập ở lần gọi lõi đầu tiên. Cổng này là chỗ duy nhất

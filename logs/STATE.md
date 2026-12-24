@@ -7,8 +7,8 @@
 > và quyền Claude GitHub App (chưa cài). Environment `production` siết từ `protected_branches` về đúng nhánh `main` (API, 18/12/2026).
 > Lưu ý: App có quyền `workflows` thì repo này TRƯỢT (deploy `production` không bắt buộc người duyệt) ⇒ không gắn. Chưa có cloud task nào.
 
-> Rà sâu gần nhất: **19:10 15/12/2026**, nhật ký ở `logs/RA_QUET.md`. Một vi phạm ngưỡng, là
-> thiếu `tsuguard` trên máy, không tự xử được - phiếu `XD-TR8NK`.
+> Rà sâu gần nhất: **25/12/2026**, nhật ký ở `logs/RA_QUET.md`. Một vi phạm ngưỡng: hai cảnh báo Scorecard ở 👤 31.
+> `tsuguard` nằm ở `~/.cargo/bin`; thiếu thư mục đó trong `PATH` thì rà sâu báo thiếu oan.
 
 - [x] ~~**P11**~~ - **xong 15/12/2026**: sổ tay ghi chú mã hoá bằng Android Keystore, lời nhắc
       người dùng tự đặt lặp theo cả âm lẫn dương lịch, chấm ghi chú trên lưới lịch tháng. Chính
@@ -432,6 +432,10 @@
 33. 👤 **Nối điện thoại ngày 24/12/2026** để thử `26.12.2305`: cập nhật từ `26.12.2304-beta.1`, và cài mới từ
    `lich.tsumind.com/tai-ve`. Bản này công bố khi **chưa quét VirusTotal** (thiếu `VT_API_KEY`, điểm 24).
 
+34. 🟠 **P10 phần mã xong 25/12/2026, việc còn lại ở `docs/PLAN.md` "Phase P10b"**. Chờ `XD-0098` (trang quyền riêng tư
+   trên tsumind.com) và 👤 đăng nhập Play Console, sớm nhất 26/12/2026. Khi bật Play App Signing `MUST` chọn khoá có sẵn
+   (`docs/ARCHITECTURE.md` mục 13).
+
 ## Đang thực hiện
 
 | Task | Agent | Bắt đầu |
@@ -445,6 +449,9 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 25/12/2026 - **P10 phần mã: hai biến thể phân phối.** `tructiep` giữ nguyên cập nhật một chạm; `play` không có quyền và mã
+  cài gói, nút cập nhật mở Google Play, nghe kênh `play` của bản kê. Workflow phát hành ký thêm gói `.aab`. Đóng `HD-0248`,
+  `XD-TR8NK`; sửa trường tác giả trong `Cargo.toml` theo `HD-0243`. Gộp PR #67.
 - 23/12/2026 - **Công bố `26.12.2305`, bản chính thức đầu tiên**, chủ dự án cho phép. Bản kê: `latest` = `26.12.2305`.
   Website triển khai lại (lượt 51345018768), `/tai-ve` có nút tải. Tải cả hai APK và `SHA256SUMS.txt` qua
   `lich.tsumind.com`: mã băm khớp. Vân tay ký và chứng thực nguồn gốc đạt. Phiếu `WEB-0047` đã gửi website chính.

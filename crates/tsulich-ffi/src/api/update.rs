@@ -7,13 +7,14 @@
 
 use tsulich_integrity::gate::{self, Signed};
 use tsulich_integrity::package::{self, Arch, PackageError};
-use tsulich_integrity::{keys, version::Version};
+use tsulich_integrity::{Channel, keys, version::Version};
 
 /// Quyết định cho bản đang chạy, dạng JSON
 /// `{"required": string|null, "behind": int, "store_fresh": bool}`.
 ///
 /// `fresh_*` là bản kê vừa tải, `cached_*` là bản đệm; thiếu cái nào thì truyền
-/// `None`. Không bao giờ lỗi: không biết thì không khoá.
+/// `None`. `channel_name` là `github` hoặc `play`. Không bao giờ lỗi: không biết
+/// thì không khoá, kể cả tên kênh lạ.
 #[flutter_rust_bridge::frb(sync)]
 #[must_use]
 pub fn update_decision_json(
@@ -23,14 +24,18 @@ pub fn update_decision_json(
     cached_signature: Option<Vec<u8>>,
     now_seconds: i64,
     current_version: &str,
+    channel_name: &str,
 ) -> String {
-    let outcome = gate::evaluate(
-        signed(fresh_body.as_deref(), fresh_signature.as_deref()),
-        signed(cached_body.as_deref(), cached_signature.as_deref()),
-        now_seconds,
-        current_version,
-        keys::MANIFEST,
-    );
+    let outcome = Channel::parse(channel_name).map_or_else(gate::Outcome::default, |channel| {
+        gate::evaluate(
+            signed(fresh_body.as_deref(), fresh_signature.as_deref()),
+            signed(cached_body.as_deref(), cached_signature.as_deref()),
+            now_seconds,
+            current_version,
+            channel,
+            keys::MANIFEST,
+        )
+    });
     serde_json::json!({
         "required": outcome.decision.required,
         "behind": outcome.decision.behind,

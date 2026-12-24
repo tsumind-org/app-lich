@@ -2,7 +2,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <!--
-      BỐN quyền: hai cho phần nhắc việc tại chỗ, hai cho cổng phiên bản (xem
+      BA quyền: hai cho phần nhắc việc tại chỗ, một cho cổng phiên bản (xem
       hai khối ngay dưới). Xem lịch KHÔNG cần quyền nào: mọi phép tính chạy cục
       bộ, không tệp, không cảm biến (ADR-0008, docs/ARCHITECTURE.md mục 7).
 
@@ -30,17 +30,14 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!--
-      INTERNET: đọc bản kê phiên bản có chữ ký ở tsumind.com và tải gói cập nhật
-      khi người dùng bấm. Không gửi dữ liệu nào của người dùng; mọi đường mạng
-      nằm trong TaiVe.kt và network-egress.json.
+      INTERNET: đọc bản kê phiên bản có chữ ký ở tsumind.com. Không gửi dữ liệu
+      nào của người dùng; mọi đường mạng khai ở network-egress.json.
 
-      REQUEST_INSTALL_PACKAGES: giao gói cập nhật ĐÃ KIỂM CHỮ KÝ của chính app
-      cho trình cài của hệ; người dùng vẫn phải xác nhận. Google Play hạn chế
-      quyền này: bản đưa lên Play (P10) `MUST` gỡ nó.
+      Biến thể `tructiep` thêm REQUEST_INSTALL_PACKAGES để tự cài bản cập nhật,
+      ở src/tructiep/AndroidManifest.xml. Biến thể `play` không có quyền đó.
       Chi tiết: docs/ARCHITECTURE.md mục 12.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:label="TsuLich"
@@ -112,27 +109,6 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-            </intent-filter>
-        </receiver>
-
-        <!--
-          Nhận kết quả phiên cài bản cập nhật. `exported="false"`: chỉ
-          PendingIntent do chính app tạo mở được nó.
-        -->
-        <activity
-            android:name=".KetQuaCaiActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-
-        <!-- Báo "đã cập nhật" khi Android không cho app tự mở lại. -->
-        <receiver
-            android:name=".DaThayGoiReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
 

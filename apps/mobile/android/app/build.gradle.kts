@@ -53,6 +53,14 @@ android {
         buildConfigField("String", "VAN_TAY_CHUNG_THU", "\"$vanTayChungThu\"")
     }
 
+    // Hai kênh phân phối, cùng tên gói và cùng khoá ký (docs/ARCHITECTURE.md mục 13).
+    // `tructiep` là mặc định, khai ở `default-flavor` của pubspec.yaml.
+    flavorDimensions += "kenh"
+    productFlavors {
+        create("tructiep") { dimension = "kenh" }
+        create("play") { dimension = "kenh" }
+    }
+
     buildFeatures {
         buildConfig = true
     }

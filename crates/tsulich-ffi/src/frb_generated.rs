@@ -298,6 +298,7 @@ fn wire__crate__api__update__update_decision_json_impl(
             let api_cached_signature = <Option<Vec<u8>>>::sse_decode(&mut deserializer);
             let api_now_seconds = <i64>::sse_decode(&mut deserializer);
             let api_current_version = <String>::sse_decode(&mut deserializer);
+            let api_channel_name = <String>::sse_decode(&mut deserializer);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
                 let output_ok = Ok::<_, ()>(crate::api::update::update_decision_json(
@@ -307,6 +308,7 @@ fn wire__crate__api__update__update_decision_json_impl(
                     api_cached_signature,
                     api_now_seconds,
                     &api_current_version,
+                    &api_channel_name,
                 ))?;
                 std::result::Result::Ok(output_ok)
             })())
