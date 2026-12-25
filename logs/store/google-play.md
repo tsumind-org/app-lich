@@ -21,14 +21,13 @@ Mỗi mục lưu xong đều tải lại trang và đọc lại giá trị.
 | Ứng dụng của chính phủ | Không | Đã lưu |
 | Tính năng tài chính, sức khoẻ | Không có | Đã lưu |
 | Tư cách người bán | Có, theo tài khoản | Đã lưu |
-| An toàn dữ liệu | Không thu thập, không chia sẻ | **Nháp**: Google đòi địa chỉ quyền riêng tư |
-| Chính sách quyền riêng tư | - | **Trống**: chờ `XD-0099` |
+| An toàn dữ liệu | Không thu thập, không chia sẻ | Đã lưu |
+| Chính sách quyền riêng tư | `https://tsumind.com/privacy/tsulich` | Đã lưu |
+| Khoá ký ứng dụng | Khoá có sẵn của TsuLich, vân tay trùng tệp ghim | Đã đổi, trước lần tải gói đầu tiên |
 
 Còn lại, theo thứ tự:
 
-1. Điền địa chỉ quyền riêng tư khi trang trả 200, rồi lưu tờ An toàn dữ liệu.
-2. Trước khi gửi: xem Workers Logs của `tsumind` trên Cloudflare đang tắt (`STORE_SUBMISSION.md` mục 4.1.1 bước 2).
-3. Đổi khoá ký sang khoá có sẵn, rồi mới tải gói `.aab`.
-4. Thử kín với ít nhất 12 người trong 14 ngày.
+1. Trước khi gửi: xem Workers Logs của `tsumind` trên Cloudflare đang tắt (`STORE_SUBMISSION.md` mục 4.1.1 bước 2).
+2. Thử kín với ít nhất 12 người trong 14 ngày.
 
 "Chế độ xuất bản có quản lý" đang tắt: duyệt xong là thay đổi tự lên. Cân nhắc bật trước lần gửi đầu.

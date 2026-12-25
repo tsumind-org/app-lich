@@ -423,13 +423,13 @@
    (`docs/store/google-play.md` mục 9). Còn chờ:
    - `v26.12.2501-beta.1` đã ký và tự công bố 25/12/2026 sau khi VirusTotal quét sạch. Artifact `google-play`: chữ ký hợp lệ, vân tay
      khớp tệp ghim.
-   - Khoá ký cho Play App Signing: `.github/workflows/khoa-play.yml`, thẻ `v-khoa-play-1`, 👤 duyệt Environment `release`. Play nhận khoá
-     xong thì `MUST` gỡ workflow này khỏi `main`.
+   - Play App Signing dùng khoá có sẵn từ 25/12/2026, vân tay trên Play trùng `data/android/apk-signing-cert.sha256`. Workflow đưa khoá
+     (PR #77, lượt `51715917140`) đã gỡ, artifact đã xoá. `MUST NOT` duyệt lại lượt đó: chạy lại vẫn dùng được workflow cũ.
    - 👤 Tìm lại hoặc tạo lại bản sao lưu hai khoá ký (điểm 32): ngày 25/12/2026 chưa xác định được nơi cất.
-   - `XD-0099`: trang quyền riêng tư trên tsumind.com. Phiếu lên `main` của repo `tsumind` ngày 25/12/2026 (PR #816).
-   - Play Console: app đã tạo và điền ngày 25/12/2026, chưa gửi (`logs/store/google-play.md`). Tên nhà phát triển đã đổi thành TsuMIND.
-   - 👤 Khoảng tháng 02/2027 đưa danh sách ít nhất 12 người thử kín. Khi bật Play App Signing `MUST` dùng khoá có sẵn, đổi **trước**
-     lần tải gói đầu tiên (`docs/ARCHITECTURE.md` mục 13).
+   - Trang quyền riêng tư chạy từ 25/12/2026 (`XD-0099`), đã điền vào Play.
+   - Play Console: mọi tờ khai đã hoàn tất 25/12/2026, chưa gửi duyệt (`logs/store/google-play.md`). Tên nhà phát triển đã đổi thành
+     TsuMIND.
+   - 👤 Khoảng tháng 02/2027 đưa danh sách ít nhất 12 người thử kín.
 
 ## Đang thực hiện
 
