@@ -1,4 +1,4 @@
-# API_ACCESS.md - Cấp quyền API để agent tự động thao tác nền tảng (v1.1.0)
+# API_ACCESS.md - Cấp quyền API để agent tự động thao tác nền tảng (v1.2.0)
 
 > Phiếu KN-0044 (tsutmylink, chủ dự án giao 09/12/2026). Bổ sung, không thay thế:
 > [ADR-0003](adr/0003-pham-vi-token-theo-tai-khoan-nhom-quyen.md) (token theo tài khoản × nhóm quyền, `SECURITY_BASELINE.md` mục 12.6) và
@@ -19,6 +19,8 @@
 3. `MUST NOT` dùng token quyền rộng (Global API Key, PAT classic `repo`+`admin:org`, Owner) hay đăng nhập trình duyệt bằng tài khoản chủ dự án
    để agent làm thay: lộ một khoá = mất cả hệ (12.4).
 4. Production deploy ưu tiên CI tầng 0 (Environment secret từng repo, OIDC khi nền tảng có). Token máy agent là tầng 1-3.
+5. Tạo hoặc hướng dẫn tạo token dùng trên máy: `MUST` nhắc điền IP hợp lệ khi nền tảng hỗ trợ; IP thật chỉ nằm trong kho, `MUST NOT` ghi vào repo hay hội thoại
+   ([ADR-0053](adr/0053-loc-ip-cho-token-dung-tren-may.md)).
 
 ## 1. Quy trình chung (chủ dự án)
 
@@ -26,7 +28,7 @@
 2. Dán giá trị **TRỰC TIẾP** vào Bitwarden Secrets Manager (không qua chat/terminal): tên `<BO>__<BIEN>`, ghi chú `quyền tóm tắt; han=YYYY-MM-DD`,
    project theo tầng - `tsumind-doc` (chỉ đọc) · `tsumind-ghi` (tầng 1/2) · `tsumind-dieu-phoi` (DNS, WAF, Access, ruleset, IAM). Chi tiết:
    `scripts/kv/README.md` mục 1.2.
-3. Ghi sổ hạn: `python3 ~/.claude/hooks/so-han.py them ...` (hook nhắc trước 14 ngày). Hạn: ghi production <= 30 ngày, còn lại <= 90 ngày.
+3. Ghi sổ hạn: `python3 ~/.claude/hooks/so-han.py them ...` (phiên điều phối nhắc từ 3 ngày trước hạn, `AGENT_PROTOCOL.md` mục 7.5). Hạn: ghi production <= 30 ngày, còn lại <= 90 ngày.
    Nền tảng không đặt được hạn (Telegram, khoá JSON Google không có Organization) ⇒ vẫn ghi sổ 90 ngày để xoay.
 4. Báo agent **tên bó**. Agent dùng `tsu-kv [--tai-khoan <tk>] chay <bo> -- <lệnh>`, chạy bước chỉ đọc (`--kiem`, kế hoạch) trước mọi lệnh ghi.
 
@@ -36,7 +38,7 @@
 | --- | --- | --- |
 | Tạo/xoay token con khi nền tảng đã có token gốc | CÓ | ADR-0031, mục 8; token gốc do chủ dự án tạo/gia hạn |
 | Tạo/gia hạn chính token gốc | KHÔNG (theo thiết kế) | Chủ dự án làm trên web; agent báo khi hết hạn/thiếu quyền (ADR-0031 mục 2.4) |
-| GitHub: repo, ruleset, Environment, secret, Pages, nhãn, PR | CÓ | `gh` tài khoản máy `tsumind-tsudev` (ADR-0004/0005); thiếu quyền org ⇒ PAT chi tiết (mục 3.1) |
+| GitHub: repo, ruleset, Environment, secret, Pages, nhãn, PR | CÓ | `gh` tài khoản máy `tsumind-dev` (ADR-0004/0005); thiếu quyền org ⇒ PAT chi tiết (mục 3.1) |
 | GitHub **OAuth App**: tạo/sửa | KHÔNG | GitHub không có API; agent soạn bảng giá trị, chủ dự án dán trên web (~2 phút) |
 | GitHub **App**: tạo | Gần như có | Luồng manifest: chủ dự án bấm MỘT lần "Create", agent đổi `code` lấy thông tin xác thực (mục 3.2) |
 | Google: màn hình đồng ý OAuth, OAuth client ID, xác minh thương hiệu | KHÔNG | Chỉ trên Console; xác minh do Google duyệt tay |
@@ -49,7 +51,7 @@
 
 ### 3.1. Tự động hoá repo/org
 
-- Mặc định: `GH_TOKEN=$(gh auth token --user tsumind-tsudev) <lệnh>` - không cần token mới.
+- Mặc định: `GH_TOKEN=$(gh auth token --user tsumind-dev) <lệnh>` - không cần token mới.
 - Thiếu quyền ⇒ **fine-grained PAT do org sở hữu**: Settings › Developer settings › Fine-grained tokens › Resource owner `tsumind-org`;
   chỉ chọn repo cần; quyền theo việc (ruleset: Administration Read and write; secret: Secrets Read and write; Environment: Environments Read
   and write); hạn <= 90 ngày (<= 30 nếu chạm production). Bó: `github-tsumind-<nhom>`, biến `GH_TOKEN`.
@@ -114,13 +116,15 @@ ADR-0008: sản phẩm dữ liệu-ở-thiết-bị KHÔNG có tài khoản/đă
 
 ## 8. Token gốc theo nền tảng (ADR-0031, 10/12/2026)
 
+Máy TSUMIND-DEV, laptop DELL và laptop LM nối kho với quyền như nhau, mỗi máy access token riêng ([ADR-0052](adr/0052-ba-may-agent-cung-quyen.md)).
+
 Chủ dự án tạo một token gốc cho mỗi nền tảng và dán vào kho, project `tsumind-ghi`, bó `<nen-tang>-<tai-khoan>-tao-token`, ghi chú
 `quyền tóm tắt; han=YYYY-MM-DD`. Hạn <= 30 ngày, lọc IP máy khi nền tảng hỗ trợ. Agent ghi sổ hạn `so-han.py them kho:<bo> ...` rồi tự làm
 mọi việc còn lại. Mẫu tạo token con không lộ giá trị: `scripts/kv/README.md` mục 4.
 
 | Nền tảng | Token gốc (phạm vi nhỏ nhất) | Bó | Trạng thái |
 | --- | --- | --- | --- |
-| Cloudflare | Account API token, đúng một quyền `Account API Tokens: Edit` | `cloudflare-tsumind-tao-token` | Có, hạn 09/01/2027 |
+| Cloudflare | Account API token, đúng một quyền `Account API Tokens: Edit` | `cloudflare-tsumind-tao-token` | Có, hạn 16/01/2027 (đọc từ Cloudflare 24/12/2026) |
 | GitHub | Fine-grained PAT, Resource owner `tsumind-org`, mọi repo; Secrets, Environments, Variables: Read and write (Administration CHỈ thêm khi cần ruleset/cài đặt repo) | `github-tsumind-tao-token` | Chưa - 👤 khi cần |
 | Vercel | Team token phạm vi đúng team TsuMIND (Vercel không có quyền hẹp hơn) | `vercel-tsumind-tao-token` | Chưa - 👤 khi cần |
 | Render | API key (phủ cả tài khoản - Render không có phạm vi hẹp, không đặt được hạn) | `render-tsumind-tao-token` | Chưa - 👤 khi cần |

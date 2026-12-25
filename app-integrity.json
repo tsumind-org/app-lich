@@ -10,6 +10,10 @@
       "icons": "apps/mobile/assets/update-badge",
       "test": "apps/mobile/test/features/cap_nhat_test.dart"
     },
+    "no_skip_test": {
+      "test": "apps/mobile/test/features/cap_nhat_test.dart",
+      "case": "đúng câu chữ, đúng hai nút, che app bên dưới"
+    },
     "silent_test": "apps/mobile/test/features/cap_nhat_test.dart",
     "unofficial_test": "apps/mobile/test/features/cap_nhat_test.dart",
     "relaunch": {

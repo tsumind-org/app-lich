@@ -59,14 +59,14 @@ package name không khớp chứng chỉ, URL chính sách quyền riêng tư kh
 | Mô tả ngắn vi / en | ≤ 80 ký tự, không từ ngữ quảng cáo ("số 1", "tốt nhất") | |
 | Android `applicationId` | `com.tsumind.<ma>` - chữ thường, không gạch nối; **không bao giờ đổi** sau lần nộp đầu (mã đã nộp `com.tsudev.<ma>` giữ nguyên) | `com.tsumind.qulythuchi` |
 | iOS / macOS bundle ID | trùng `applicationId` | |
-| MSIX Identity Name / Publisher display | `tsumind.<Ma>` (mã đã nộp giữ nguyên) / tên Publisher đã đăng ký ở Partner Center (cấp Publisher CN - chép đúng; đổi tên hiển thị theo Phase TM9) | |
+| MSIX Identity Name / Publisher / PublisherDisplayName | `TsuMIND.<Tên app>` do Partner Center cấp khi giữ tên, chép đúng, không tự đặt (mã đã nộp giữ nguyên) / `CN=73A4CFD0-5AA5-4866-B790-5964A41C0691` / `TsuMIND`. Dùng chung mọi app (KN-0074); tên giữ chỗ chỉ được 3 tháng nên giữ khi sắp nộp | |
 | winget `PackageIdentifier` | `tsumind.<TenChuan>`; mã đã công bố (ví dụ `tsudev.SWICO`) chuyển theo `PACKAGING.md` mục 2.3 | |
 | Scoop / Homebrew / APT tên gói | `tsu<ma>` hoặc tên đã công bố trong `PACKAGING.md` | |
 | Trang chủ / chính sách quyền riêng tư / điều khoản | `https://<x>.tsumind.com`, `https://tsumind.com/privacy/<ma>`, `https://tsumind.com/terms` | Nộp cửa hàng dùng địa chỉ trên `tsumind.com`; trang `/privacy/` của website sản phẩm (`URL_AND_UI_TERMS.md`) không thay địa chỉ này |
 | Email hỗ trợ công khai | hộp thư chung của hệ (không email cá nhân) | |
 | Danh mục, xếp hạng nội dung (đáp án IARC), đối tượng | chọn một lần, dùng cho mọi cửa hàng | |
 | Tờ khai dữ liệu | sinh từ bảng dữ liệu thật trong `docs/threat-model.md` / mã (SDK, quyền) | |
-| Thanh toán | `tsudev_pro` gói `nam`; `ung_ho_20k` … `ung_ho_200k` (`PRODUCT_POLICY.md` 7.4) | |
+| Thanh toán | Không: miễn phí, không mua trong app, không nhận tiền (`PRODUCT_POLICY.md` mục 3) | |
 
 Phiên nộp `MUST` chạy kiểm chéo trước khi điền: mọi giá trị trong `docs/store/*.md` khớp `IDENTITY.md`, khớp mã
 (`applicationId` trong Gradle, `Identity` trong `Package.appxmanifest`, manifest winget) và khớp trang web công khai.
@@ -77,7 +77,7 @@ Lệch ⇒ sửa nguồn rồi mới điền.
 **Công cụ:** trình duyệt do agent điều khiển được (tiện ích Claude in Chrome, hoặc Playwright/Chrome DevTools MCP chạy
 hồ sơ trình duyệt riêng). Trên máy Windows + WSL của TsuMIND, trình duyệt mặc định cho phiên nộp là
 **Microsoft Edge** với **hồ sơ riêng** (`--user-data-dir` trỏ thư mục `tsudev-edge-nop-duyet`, không dùng hồ sơ cá
-nhân của 👤): agent mở Edge có cổng gỡ lỗi từ xa và điều khiển bằng Playwright `connectOverCDP` (hoặc Playwright
+nhân của 👤; thư mục này là ngoại lệ có điều kiện của `SECURITY_BASELINE.md` mục 12.14: nộp xong thì đăng xuất và xoá): agent mở Edge có cổng gỡ lỗi từ xa và điều khiển bằng Playwright `connectOverCDP` (hoặc Playwright
 `channel: "msedge"`). Cách nối đã kiểm chứng (cổng, chế độ mạng WSL) ghi vào AKB `dieu-phoi` ngay phiên đầu tiên làm
 được, các phiên sau `akb search "edge cdp"`. Phiên nộp chạy **một kênh, một sản phẩm** để vừa ngữ cảnh.
 
@@ -129,7 +129,7 @@ Lý do từ chối nhận được ⇒ chép nguyên văn vào `logs/store/<kenh
   dụng**, **Quảng cáo** (= Không), **Xếp hạng nội dung** (bảng hỏi IARC), **Đối tượng mục tiêu**, **An toàn dữ liệu**,
   tuyên bố ứng dụng chính phủ / tính năng tài chính / sức khoẻ (thường = Không), danh mục, thông tin liên hệ.
 - **Không mua hàng trong ứng dụng** (từ bộ quy ước v13.73.0, [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md)): không tạo
-  sản phẩm thuê bao/tiêu hao, không hồ sơ thanh toán cho app; bản Play không có nút Đồng hành (`PRODUCT_POLICY.md` mục 3 điểm 4). App đã tạo
+  sản phẩm thuê bao/tiêu hao, không hồ sơ thanh toán cho app; không nút donate ở mọi bản (`PRODUCT_POLICY.md` mục 3.7). App đã tạo
   `tsudev_pro`/`ung_ho_*` ⇒ chuyển sang ngừng hoạt động (inactive) ở Play Console, không xoá (mã sản phẩm đã dùng không tái sử dụng được),
   rồi gỡ quyền `com.android.vending.BILLING` và thư viện Play Billing ở bản kế.
 - Đăng ký package name + chứng chỉ ký cho APK ngoài Play (xác minh nhà phát triển Android - `DISTRIBUTION_TRUST.md`
@@ -151,6 +151,12 @@ quyền truy cập cho người duyệt) sai với bản mới - gom một đợ
    `network-egress.json`, manifest gộp của bản release (vd. `processReleaseMainManifest`: không quyền `INTERNET` ⇒ An toàn dữ liệu
    "không thu thập, không chia sẻ"). Đọc trang trợ giúp chính thức của Google cho mỗi mục khai trong chính phiên đó, ghi ngày đọc
    vào cột "Ngày đối chiếu chính sách". Khai báo `MUST` khớp hành vi thật của đúng bản gửi, không theo trí nhớ hay hồ sơ cũ.
+   **Câu hỏi chung: tải bản kê phiên bản từ `tsumind.com` có để lại dữ liệu người dùng không?** (đọc mã `main` của `tsumind` ngày 24/12/2026,
+   DP-0010). App chỉ gửi yêu cầu `GET` tới bản kê, không kèm định danh; app có gửi header
+   `X-Tsu-App` (`APP_INTEGRITY.md` I5) thì header đó chỉ gồm sản phẩm, phiên bản, kênh, nền tảng. Mã phục vụ (`pages/api/versions`, `content-service`) không đọc, không ghi và
+   không chuyển tiếp địa chỉ IP hay định danh; cấu hình Worker `tsumind` không bật ghi log hay đẩy log. Cloudflare vẫn thấy địa chỉ IP khi truyền dữ
+   liệu, như mọi dịch vụ mạng. Trước khi khai: đọc lại định nghĩa "thu thập" trên trang của Google, và xem trên trang quản trị Cloudflare rằng Workers Logs
+   của `tsumind` đang tắt (mã không cho biết thiết lập bật tay).
 3. **Mở trình duyệt** (mục 2 "Công cụ"), 👤 tự đăng nhập. Agent `MUST NOT` lưu cookie/phiên/hồ sơ đăng nhập ra tệp trong repo hay
    ngoài hồ sơ trình duyệt riêng, không chụp màn hình có thông tin tài khoản vào repo.
 4. **Điền**: agent tự điền/sửa/xoá/thêm từng trường theo bảng bước 2; mỗi màn lưu xong thì đọc lại giá trị trên trang và đối chiếu.
