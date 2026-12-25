@@ -419,9 +419,13 @@
 33. 👤 **Nối điện thoại ngày 24/12/2026** để thử `26.12.2305`: cập nhật từ `26.12.2304-beta.1`, và cài mới từ
    `lich.tsumind.com/tai-ve`. Bản này công bố khi **chưa quét VirusTotal** (thiếu `VT_API_KEY`, điểm 24).
 
-34. 🟠 **P10 phần mã xong 25/12/2026, việc còn lại ở `docs/PLAN.md` "Phase P10b"**. Chờ `XD-0099` (trang quyền riêng tư
-   trên tsumind.com) và 👤 đăng nhập Play Console, sớm nhất 26/12/2026. Khi bật Play App Signing `MUST` chọn khoá có sẵn
-   (`docs/ARCHITECTURE.md` mục 13).
+34. 🟠 **P10b, 25/12/2026**: bản Play mở `tsumind.com/privacy/tsulich` (PR #72); hồ sơ đã đối chiếu chính sách Google
+   (`docs/store/google-play.md` mục 9). Còn chờ:
+   - 👤 Duyệt bước ký của `v26.12.2501-beta.1`, lượt `51698563722`: nút "Review deployments", Environment `release`. Ký xong thì
+     kiểm artifact `google-play`, rồi công bố Release nháp bằng tay (thiếu `VT_API_KEY`, điểm 24).
+   - `XD-0099`: trang quyền riêng tư trên tsumind.com. Phiếu lên `main` của repo `tsumind` ngày 25/12/2026 (PR #816).
+   - 👤 Đăng nhập Play Console, sớm nhất 26/12/2026; cho biết loại và ngày tạo tài khoản, xác nhận nhóm tuổi. Khi bật Play App
+     Signing `MUST` dùng khoá có sẵn, đổi **trước** lần tải gói đầu tiên (`docs/ARCHITECTURE.md` mục 13).
 
 ## Đang thực hiện
 
