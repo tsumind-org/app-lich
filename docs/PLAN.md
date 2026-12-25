@@ -29,14 +29,14 @@ Thứ tự bám ADR-0009: **website trước Android**. Không đảo.
 
 Quy trình ở `STORE_SUBMISSION.md` mục 4.1.1. Chủ dự án cho phép điền hồ sơ từ 25/12/2026.
 
-- [ ] `https://tsumind.com/privacy/tsulich` trả 200 (phiếu `XD-0099`, repo website chính).
+- [x] `https://tsumind.com/privacy/tsulich` trả 200 (phiếu `XD-0099`, repo website chính): 25/12/2026.
 - [x] Bản Play trỏ liên kết Quyền riêng tư sang địa chỉ trên, vì menu của `lich.tsumind.com` có trang Tải về.
-- [ ] Một lượt phát hành **bản thử** sau khi biến thể `play` vào `main`: bước ký `.aab` chưa chạy thật lần nào, hỏng thì cả lượt
-  dừng. Gói ở artifact `google-play` của lượt đó.
+- [x] Một lượt phát hành **bản thử** sau khi biến thể `play` vào `main`: `v26.12.2501-beta.1`, lượt `51698563722`. Gói ở artifact
+  `google-play` của lượt đó.
 - [x] Đối chiếu `docs/store/google-play.md` với trang chính sách của Google: 25/12/2026, mục 9 của tệp đó.
 - [x] Tạo app và điền hồ sơ: 25/12/2026, `logs/store/google-play.md`.
-- [ ] Điền địa chỉ quyền riêng tư, lưu chính thức tờ An toàn dữ liệu (đang là nháp).
-- [ ] 👤 Bật Play App Signing bằng **khoá có sẵn**, tự tải khoá lên, trước lần tải gói đầu tiên.
+- [x] Điền địa chỉ quyền riêng tư, lưu chính thức tờ An toàn dữ liệu: 25/12/2026.
+- [x] Play App Signing bằng **khoá có sẵn**, trước lần tải gói đầu tiên: 25/12/2026, vân tay đã đối chiếu.
 - [ ] Thử kín với ít nhất 12 người trong 14 ngày liên tục, rồi xin phát hành chính thức. 👤 đưa danh sách khoảng tháng 02/2027.
 - [ ] Bản đã duyệt: nâng kênh `play` trong bản kê, thêm `play` vào `channels` của `app-integrity.json`.
 
