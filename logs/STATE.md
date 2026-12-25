@@ -429,6 +429,7 @@
    - Trang quyền riêng tư chạy từ 25/12/2026 (`XD-0099`), đã điền vào Play.
    - Play Console: mọi tờ khai đã hoàn tất 25/12/2026, chưa gửi duyệt (`logs/store/google-play.md`). Tên nhà phát triển đã đổi thành
      TsuMIND.
+   - Bản nháp thử kín `26122501` đã nằm ở kênh Alpha, quốc gia Việt Nam, không còn lỗi.
    - 👤 Khoảng tháng 02/2027 đưa danh sách ít nhất 12 người thử kín.
 
 ## Đang thực hiện

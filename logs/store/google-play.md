@@ -24,6 +24,7 @@ Mỗi mục lưu xong đều tải lại trang và đọc lại giá trị.
 | An toàn dữ liệu | Không thu thập, không chia sẻ | Đã lưu |
 | Chính sách quyền riêng tư | `https://tsumind.com/privacy/tsulich` | Đã lưu |
 | Khoá ký ứng dụng | Khoá có sẵn của TsuLich, vân tay trùng tệp ghim | Đã đổi, trước lần tải gói đầu tiên |
+| Thử kín, kênh Alpha | `26122501 (26.12.2501-beta.1)`, Việt Nam, ghi chú phát hành tiếng Việt | **Nháp**: không có lỗi, cảnh báo duy nhất là chưa có người thử |
 
 Còn lại, theo thứ tự:
 
