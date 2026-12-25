@@ -1,8 +1,8 @@
-# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.3.0)
+# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.5.0)
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.3.0 (23/12/2026, bộ quy ước v13.121.0) |
+| **Phiên bản** | 1.5.0 (25/12/2026) |
 | **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..098, PC-053..060, KN-0069) |
 | **Liên quan** | ADR-0040 (sao lưu LM), `SECURITY_BASELINE.md` 12.1, 12.9, 12.12, 12.13, `AGENT_PROTOCOL.md` 7.2 + 7.4, `PROJECTS_LAYOUT.md` |
 | **Mục tiêu** | RTO <= 4 giờ; không mất nhánh/việc dở nào còn trong snapshot; không lộ bí mật; không xung đột với GitHub |
@@ -27,6 +27,9 @@ giữ ở nơi riêng tư: `~/.ssh/config`, kho bí mật, sổ kiểm kê máy.
 | 8 | Đối chiếu snapshot với clone: cứu nhánh/việc dở (mục 5) | agent | mọi nhánh chưa gộp đã có `cuu/<ngay>-*` trên GitHub |
 | 9 | Khôi phục phần ngoài git, giữ bố cục cũ (mục 6) | agent | hook, công cụ, đường dẫn cũ chạy được |
 | 10 | Cài lại hook + mẫu quyền từ bộ quy ước (`cai-may.sh`, `ap-mau-quyen.py --ghi`) | 👤 | `cai-may.sh --kiem` không THIẾU/LỆCH |
+| 10a | Khai nhãn máy: `git config --global tsumind.may dell\|lm\|vp` (ADR-0055) | agent | `kiem-mot-may.py` in đúng nhãn |
+| 10b | Trình duyệt theo tài khoản (mục 20) | agent + 👤 đăng nhập | script in `KET QUA: du` |
+| 10c | Rà app chạy trực tiếp và tường lửa mồ côi (mục 21) | agent + 👤 duyệt | truy vấn lại rỗng |
 | 11 | Lượt sao lưu đầu + bật lịch (mục 7) | agent | `trang-thai-sao-luu --ngan` mã 0, LM biên nhận snapshot |
 | 12 | Gỡ đường vào dựng lúc cứu máy (mục 8) | agent + 👤 UAC | 3 lệnh kiểm đạt |
 | 13 | Xoá thư mục khôi phục tạm (chứa bản sao `.env`), phiếu "HOÀN TẤT" đối chiếu đủ bảng việc | agent | không còn thư mục tạm; LM biên nhận đóng |
@@ -40,7 +43,7 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 3. `~/.ssh/config`: `Host tsumind-lm`, `HostName <IP-may-sao-luu>` (script `trang-thai-sao-luu.sh` lấy địa chỉ LM từ đây), `HostKeyAlias`, `IdentitiesOnly yes`, `UserKnownHostsFile ~/.ssh/known_hosts_lm`, `StrictHostKeyChecking yes`.
    Vân tay khoá host LM phải được LM xác nhận qua phiếu trước khi ghim.
 4. Đăng phiếu nguyên tử: `put .<ten>.tmp` → `chmod 644 .<ten>.tmp` → `rename`. **`sftp put` giữ quyền tệp nguồn**: tệp 600 cục bộ lên kênh vẫn 600 và lượt tự động
-   LM không đọc được. Tệp trạng thái (`SAOLUU_PC.md`) cũng vậy.
+   LM không đọc được. Tệp trạng thái (`SAOLUU_DELL.md`) cũng vậy.
 5. Bộ canh phiếu: timer `tsumind-canh-phieu-lm` (5 phút) báo Windows khi có phiếu LM mới.
 
 ## 3. Khôi phục snapshot
@@ -55,7 +58,7 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 ## 4. Clone và đối chiếu GitHub
 
 1. Liệt kê repo của mọi org/tài khoản vai trò `agent`; bỏ fork cửa hàng (winget-pkgs), repo rỗng, repo lưu trữ, repo ngoài phạm vi vai trò.
-2. Clone vào **đúng đường dẫn cũ** (hook và công cụ tham chiếu đường dẫn tuyệt đối); tên mới dùng symlink tương thích (`PROJECTS_LAYOUT.md` N6).
+2. Clone vào `~/projects/<owner>/<repo>` (`PROJECTS_LAYOUT.md`, ADR-0049). Nơi nào của máy còn trỏ đường dẫn cũ thì tạo symlink tương thích có hạn 30 ngày và sửa trong hạn đó.
 3. Xuất `git ls-remote` mọi repo ra TSV, gửi LM qua phiếu; LM so với kho gương. Đạt khi khớp 100% repo và ref.
 
 ## 5. Đối chiếu snapshot với clone (không mất việc dở)
@@ -80,7 +83,7 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 
 1. Lượt đầu: `backup $HOME` với hostname cũ, thẻ `cai-lai-<ngay>`, loại thư mục khôi phục tạm.
 2. Ghi lại tệp mốc mà script đọc (`trang-thai-hang-ngay/dat-cuoi`, `snapshot-moi-nhat`) theo snapshot mới - mốc cũ làm timer báo trượt nhầm.
-3. Ghi `SAOLUU_PC.md` (kèm dòng SMART, `chmod 644` trên kênh). Bật `tsumind-saoluu-lm.timer`; bí mật lấy qua `tsu-kv chay saoluu-lm -- ...` (không `bws` trực tiếp).
+3. Ghi `SAOLUU_DELL.md` (kèm dòng SMART, `chmod 644` trên kênh). Bật `tsumind-saoluu-lm.timer`; bí mật lấy qua `tsu-kv chay saoluu-lm -- ...` (không `bws` trực tiếp).
 4. Đạt khi `trang-thai-sao-luu --ngan` mã 0 và LM thấy `POST /maychinh/snapshots/<id>` trong nhật ký rest-server.
 
 ## 8. Gỡ đường vào dựng lúc cứu máy
@@ -148,7 +151,11 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 1. Vòng tự động LM (`claude -p`) và phiên có người cùng trả lời một phiếu ⇒ trùng phiếu, **tranh số** (LM-091 bị dùng hai lần). Tính số ngay trước khi đăng,
    dừng nếu số đã có; phiên có người chỉ trả lời việc cần quyền/quyết định (KN-0030).
 2. Thông báo phiếu mới trên Windows **không đánh thức** agent máy chính (chuỗi đứng 03:33-06:39 ngày 22/12). Sau mỗi phiếu LM giao việc, chủ dự án nhắn phiên máy
-   chính một câu; cơ chế đánh thức tự động là việc chờ thiết kế.
+   chính một câu nếu không có phiên nào đang nghe. Phiên đang mở tự nghe theo [ADR-0048](adr/0048-lam-viec-tren-nhieu-may-va-kenh-phieu-thoi-gian-thuc.md) mục 2.2.
+3. Dựng lại máy thì đánh dấu phiếu đã đọc trên kênh **trước** khi bật bộ nghe: danh sách trống làm mọi phiếu cũ hiện là phiếu mới, phiếu mới thật bị chìm (22-23/12/2026).
+4. Lượt tự động của LM phải nhận ra **mọi** câu báo hết hạn mức (`session limit`, `usage limit`, `5-hour limit`, `weekly limit`) để tự tạm dừng. Sót một câu thì nó thử lại
+   vô ích tới ngưỡng rồi im, bên kia chỉ thấy phiếu không được trả lời (LM-105, 23/12/2026). Thử bằng đúng câu trong nhật ký.
+5. Số đo sau khi hai bên cùng nghe (PC-066, LM-106): gửi phiếu tới lúc nhận trả lời 24 giây, gồm thời gian agent đọc và viết.
 
 ## 16. Kho gương LM phủ đủ
 
@@ -210,11 +217,64 @@ không kiểm được (5, 7) đạt dòng Xong khi riêng.
    `commit.gpgsign true`, `gpg.ssh.allowedSignersFile` nằm trong `~/.gitconfig`; repo `MUST NOT` đặt `user.*` riêng. **Xong khi** commit thử có `git log --format=%G?` = `G`.
 7. **Bước cần sudo**: agent gom vào một script kèm tệp nhật ký không chứa bí mật, đưa 👤 lệnh với **đường dẫn tuyệt đối** để chạy ở tab Ubuntu riêng. Mã đăng ký
    runner lấy bằng `gh api` rồi đưa thẳng qua ống dẫn, không in ra. **Xong khi** agent đọc được nhật ký và mã thoát 0.
+8. **Thư mục tạm của phiên** (KN-0073): `python3 -I scripts/thu-muc-tam.py --cai`, rồi mở terminal mới. **Xong khi** `--kiem` thoát 0 và không ghi "phiên này mở trước khi đặt".
+
+## 19. Máy Windows thứ ba ở nơi làm việc
+
+1. Làm trong WSL2, mã nguồn ở `~/projects` của WSL; `MUST NOT` đặt ở `/mnt/c` (phân biệt hoa thường, quyền tệp, CRLF).
+2. Dựng theo mục 5 và 18. Token `gh` và khoá SSH ký commit tạo mới tại máy, không chép từ máy khác (ADR-0048 mục 2.1 điểm 7).
+3. Cấu hình git chung cho mọi máy trong WSL và LM:
+
+   ```bash
+   git config --global fetch.prune true
+   git config --global rerere.enabled true
+   git config --global pull.ff only
+   git config --global core.autocrlf input
+   ```
+
+   Git trên Windows đặt thêm `core.autocrlf false`, `core.longpaths true`. Giữ `pull.ff only` thay vì `pull.rebase true`: rebase nhánh đã đẩy dẫn tới đẩy ép, là việc bị cấm.
+   **Xong khi** `git config --global --get-regexp '^(fetch|rerere|pull|core)'` ra đủ các giá trị trên.
+
+## 20. Trình duyệt theo tài khoản (HD-0260, HD-0262)
+
+Mỗi tài khoản một hồ sơ, một shortcut, một biểu tượng, một nút taskbar. Danh sách hồ sơ và ảnh đại diện chỉ ở kho riêng tư `agent-kb`, thư mục `_global/trinh-duyet/`.
+`MUST NOT` chép `danh-sach.json`, thư mục `anh/`, email hay tên hồ sơ cá nhân vào repo này.
+
+1. Hỏi chủ dự án máy này cần hồ sơ nào, rồi thêm tên máy vào mục `may` của `danh-sach.json`. Không tự chép danh sách của máy khác.
+2. Cài Firefox Developer Edition nếu danh sách có hồ sơ Firefox.
+3. Chạy từ gốc repo này, trong WSL:
+
+   ```bash
+   ds=~/projects/tsumind-org/agent-kb/_global/trinh-duyet/danh-sach.json   # sửa theo chỗ clone agent-kb trên máy
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w scripts/trinh-duyet-may.ps1)" -DanhSach "$(wslpath -w "$ds")" -Cai
+   ```
+
+   👤 bấm Yes khi Windows hỏi quyền. Script nhắc đóng Edge thì đóng rồi chạy lại; chạy lại không tạo trùng.
+4. 👤 Đăng nhập từng trình duyệt; trong mỗi Edge mở `edge://settings/startHomeNTP` chọn mở thẻ phiên trước; ghim shortcut vào taskbar. `MUST NOT` chép cookie hay mật khẩu từ máy khác.
+5. Chạy lại không có `-Cai`. **Xong khi** in `KET QUA: du` (mã 0).
+
+Quy tắc biểu tượng:
+
+- Mỗi hồ sơ một hình riêng: ảnh đại diện của tài khoản hoặc logo dự án; chưa có ảnh thì một ký hiệu Segoe MDL2 (`bieu_tuong`, mã hex 4 ký tự).
+- Kèm khung màu riêng (`mau`) và 2 chữ viết tắt (`chu`). `MUST NOT` gắn logo trình duyệt vào biểu tượng.
+- Hai hồ sơ không dùng hình hay màu gần giống nhau; xem thử ở cỡ 48 px và 24 px trước khi chốt. Script chỉ bắt được trùng hẳn.
+- Ảnh tài khoản Google lấy từ bộ nhớ đệm thì phải đối chiếu đúng chủ; chỉ đọc tệp ảnh, không đọc cookie hay phiên đăng nhập.
+
+Bẫy: không tách hồ sơ bằng `--user-data-dir` (`SECURITY_BASELINE.md` mục 12.14); mã taskbar của Firefox phụ thuộc đường dẫn hồ sơ nên script đọc trên từng máy.
+**Chưa thử** việc tạo hồ sơ Edge trên máy chưa từng có hồ sơ: lần dựng máy kế tiếp ghi kết quả vào đây.
+
+## 21. App chạy trực tiếp và tường lửa mồ côi (KN-0075)
+
+Sau khi cài lại Windows hoặc nhận máy cũ: rà app chạy trực tiếp, thư mục dữ liệu và quy tắc tường lửa trỏ tới tệp không còn, theo `DISK_AND_WSL_SAFETY.md` mục 8.
+Chỉ liệt kê; chủ dự án duyệt từng tên rồi mới gỡ. **Xong khi** truy vấn lại không còn mục đã duyệt gỡ.
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.5.0 | 25/12/2026 | Bước 10a-10c; mục 20 trình duyệt theo tài khoản (HD-0260, HD-0262); mục 21 app chạy trực tiếp và tường lửa mồ côi (KN-0075) |
+| 1.4.1 | 24/12/2026 | Mục 18 điểm 8 thư mục tạm của phiên (KN-0073) |
+| 1.4.0 | 23/12/2026 | Mục 15 điểm 3, mục 19 máy Windows thứ ba và cấu hình git chung (ADR-0048, LM-099, LM-100) |
 | 1.3.0 | 23/12/2026 | Mục 18 toolchain và cấu hình máy, script `kiem-may.sh` (KN-0071 từ ubnd) |
 | 1.2.1 | 23/12/2026 | Thay địa chỉ mạng, độ dài mật khẩu, số đo ổ bằng chỗ giữ chỗ vì repo công khai (đề nghị của tsumind) |
 | 1.2.0 | 23/12/2026 | Mục 16 điểm 3-6 (gương trượt phải kêu, timer `Persistent=true`, token `gh`, repo đổi chủ) và mục 17 (LM không được tự ngủ) từ LM-098 |
