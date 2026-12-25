@@ -123,7 +123,11 @@ class SettingsView extends StatelessWidget {
               title: Text(strings.settingsPrivacy),
               subtitle: Text(strings.settingsPrivacySubtitle),
               trailing: const Icon(Icons.open_in_new, size: 18),
-              onTap: () => _moTrang(context, 'lich.tsumind.com/privacy'),
+              // Trang của website sản phẩm có menu dẫn tới trang tải APK.
+              onTap: () => _moTrang(
+                context,
+                cong.quaCuaHang ? 'tsumind.com/privacy/tsulich' : 'lich.tsumind.com/privacy',
+              ),
             ),
             // Trang chủ có nút tải APK: bản Google Play không được dẫn tới đó.
             if (!cong.quaCuaHang)
