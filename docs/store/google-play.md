@@ -38,7 +38,7 @@ chứng minh giá trị đó đúng. Phiên nộp duyệt đi lần lượt theo
 | Video giới thiệu | **chưa có** - P9, cần `ffmpeg` và nơi tự lưu trữ | tuỳ chọn |
 | Email liên hệ | `lienhe@tsumind.com` | `apps/web/src/layouts/Base.astro` chân trang |
 | Website | `https://lich.tsumind.com` | `docs/ARCHITECTURE.md` mục 10 |
-| Chính sách quyền riêng tư | `https://tsumind.com/privacy/tsulich` - **chưa có trang** (`XD-0099`) | `STORE_SUBMISSION.md` mục 3; nội dung theo `apps/web/src/pages/privacy.astro` |
+| Chính sách quyền riêng tư | `https://tsumind.com/privacy/tsulich` (đang chạy từ 25/12/2026, `XD-0099`) | `STORE_SUBMISSION.md` mục 3; nội dung theo `apps/web/src/pages/privacy.astro` |
 
 ### 2.1. Mô tả đầy đủ (bản soạn)
 
