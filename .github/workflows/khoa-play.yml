@@ -1,0 +1,96 @@
+# DÙNG MỘT LẦN, gỡ khỏi main ngay sau khi Google Play nhận khoá (Phase P10b).
+#
+# Đưa khoá ký có sẵn của TsuLich cho Play App Signing (docs/ARCHITECTURE.md mục 13). Khoá chỉ ra khỏi job ở dạng đã mã
+# hoá bằng khoá công khai của Google Play: chỉ Google giải mã được. Environment `release` vẫn đòi người duyệt.
+name: Khoá ký cho Google Play
+
+on:
+  push:
+    tags: ['v-khoa-play-1']
+
+permissions:
+  contents: read
+
+jobs:
+  ma-hoa:
+    name: Mã hoá khoá ký cho Google Play (chờ duyệt)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Thẻ nằm trên main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      # Chạy trước bước có bí mật. pepk.jar là công cụ của Google, ghim mã băm.
+      - name: Chuẩn bị công cụ và khoá công khai của Google
+        env:
+          PEPK_SHA256: aaccc0774b240aa5304bdad2a49865e92f229ca73209ecb6eaafe75dc858e24e
+          KHOA_GOOGLE: |
+            -----BEGIN PUBLIC KEY-----
+            MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAteePCzbwuQ8Ydk0VzieM
+            kDW9iCupgPlgPv2Xbobqa5coFJv7rRXw6b1Ld8tI6DfpHwqm7wVaTqjFp5366zZV
+            kj0lxrGTMRF6xR+Cq1O7w5PE6uJ15T/V1pNCfwzFq3IzU+Pg3964dBmmxg1sQCPM
+            UEbxyPT+yhwCR0wSh6hlkNfD+LwaVVDWnCIxfroHwJ8jQaTH/dWjso+6mQ5s1jUT
+            1c6LysdZV1414eorqAjBct3QE2ThU6zEVz3RHCPPj9nr9vyVhukJx2a/F25+1rWp
+            K+bHLi1yITxpdN3F30LBh2h1PKBR+/VkGfEa9VCywu7jkuaTtDLfrQ5LYO6wLPLj
+            v4SvV+pC2TBC52nfvywwPfGAnqSGa7zqMGZddQ0XlmW6J1UH5WgbA8UbXMxQhTEZ
+            itxUlUeeBCs+jDX2it2JmjQzH7GUA+LgE4YUbANtLnB0oECdCnTIAMxoZyb5R6/o
+            hpGM/ih70vXUEtGiIR41VNUpp5vAITSLfKZP/LHF4y71AgMBAAE=
+            -----END PUBLIC KEY-----
+          MA_JAVA: |
+            import com.google.wireless.android.vending.developer.signing.tools.extern.export.*;
+            import java.nio.file.Paths;
+            import java.util.Optional;
+
+            // Gọi PEPK với mật khẩu từ biến môi trường, không qua tham số lệnh. Tham số: keystore, khoá công khai, tệp ra.
+            class Xuat {
+              public static void main(String[] a) throws Exception {
+                java.security.Security.addProvider(new org.bouncycastle.jce.provider.BouncyCastleProvider());
+                char[] mk = System.getenv("KHO_MK").toCharArray();
+                new ExportEncryptedPrivateKeyTool().run(true, a[1], a[2],
+                    new KeystoreKey(Paths.get(a[0]), System.getenv("KHO_ALIAS"), mk, mk), Optional.empty(), true);
+              }
+            }
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/play" && cd "$RUNNER_TEMP/play"
+          curl -fsSL --retry 3 --connect-timeout 10 --max-time 40 -o pepk.jar https://www.gstatic.com/play-apps-publisher-rapid/signing-tool/prod/pepk.jar
+          echo "$PEPK_SHA256  pepk.jar" | sha256sum --strict -c -
+          printf '%s' "$KHOA_GOOGLE" > google.pem
+          printf '%s' "$MA_JAVA" > Xuat.java
+          mkdir lop && javac -cp pepk.jar -d lop Xuat.java
+
+      - name: Đối chiếu vân tay ghim rồi mã hoá
+        env:
+          STORE: ${{ secrets.TSULICH_APK_STORE }}
+          KHO_MK: ${{ secrets.TSULICH_APK_STORE_PASSWORD }}
+          KHO_ALIAS: ${{ secrets.TSULICH_APK_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [ -n "$STORE" ] || { echo "::error::Thiếu TSULICH_APK_STORE ở Environment release"; exit 1; }
+          ghim=$(tr -d '[:space:]' < data/android/apk-signing-cert.sha256)
+          [[ "$ghim" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Vân tay ghim sai khuôn"; exit 1; }
+          p="$RUNNER_TEMP/play"; kho="$RUNNER_TEMP/kho-apk"
+          trap 'rm -f "$kho"' EXIT
+          printf '%s' "$STORE" | base64 -d > "$kho"
+          vt=$(keytool -exportcert -keystore "$kho" -storetype PKCS12 -storepass:env KHO_MK -alias "$KHO_ALIAS" \
+            2>/dev/null | sha256sum | cut -d' ' -f1) || { echo "::error::Không đọc được chứng thư"; exit 1; }
+          [ "$vt" = "$ghim" ] || { echo "::error::Kho khoá khác vân tay ghim"; exit 1; }
+          mkdir "$p/ra"
+          java -cp "$p/pepk.jar:$p/lop" Xuat "$kho" "$p/google.pem" "$p/ra/tsulich-khoa-ma-hoa.zip" >/dev/null 2>&1 \
+            || { echo "::error::PEPK lỗi"; exit 1; }
+          [ "$(unzip -Z1 "$p/ra/tsulich-khoa-ma-hoa.zip" | sort | tr '\n' ' ')" = "certificate.pem encryptedPrivateKey " ] \
+            || { echo "::error::Tệp ra sai cấu trúc"; exit 1; }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: khoa-play
+          path: ${{ runner.temp }}/play/ra/tsulich-khoa-ma-hoa.zip
+          if-no-files-found: error
+          retention-days: 1
