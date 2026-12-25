@@ -63,7 +63,7 @@ jobs:
           echo "$PEPK_SHA256  pepk.jar" | sha256sum --strict -c -
           printf '%s' "$KHOA_GOOGLE" > google.pem
           printf '%s' "$MA_JAVA" > Xuat.java
-          mkdir lop && javac -cp pepk.jar -d lop Xuat.java
+          mkdir lop && javac -encoding UTF-8 -cp pepk.jar -d lop Xuat.java
 
       - name: Đối chiếu vân tay ghim rồi mã hoá
         env:
