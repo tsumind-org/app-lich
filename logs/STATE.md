@@ -35,7 +35,7 @@
       Ghi lại một điều đáng biết: ngay sau khi bản ghi DNS xuất hiện, trang trả **522** vài phút -
       đó là quãng Cloudflare cấp chứng thư, **không phải hỏng**. Đừng đi sửa gì trong quãng đó.
 
-> **Phiên sau bắt đầu từ đây (25/12/2026)**: `docs/PLAN.md` mục "Phase P10b", rồi điểm 33 và 34 bên dưới. Máy ghi chính là
+> **Phiên sau bắt đầu từ đây (25/12/2026)**: `docs/PLAN.md` mục "Phase P10b", rồi điểm 34 bên dưới. Máy ghi chính là
 > `dell`. Các phiếu bàn giao cũ đã đóng, chỉ đọc khi cần tra: `BG-TQ5WN` mục 4.2 (luồng tự mở lại), `BG-TJ7RD` (cách đo lõi
 > lịch), `BG-TN5HJ` (dòng `MUST` Android), `BG-TSQG3` (17 dòng `MUST NOT` khi triển khai).
 
@@ -417,8 +417,9 @@
 32. ✅ ~~**[OWNER] Sao lưu hai khoá ký**~~ - **khép 23/12/2026**. Chủ dự án đã chạy `scripts/sao-luu-khoa-ky.sh`, giải
    mã thử đạt, có bản mã hoá ngoài máy. Nơi cất không ghi ở đây vì repo công khai.
 
-33. 👤 **Nối điện thoại ngày 24/12/2026** để thử `26.12.2305`: cập nhật từ `26.12.2304-beta.1`, và cài mới từ
-   `lich.tsumind.com/tai-ve`. Bản này công bố khi **chưa quét VirusTotal** (thiếu `VT_API_KEY`, điểm 24).
+33. ✅ **Thử `26.12.2305` trên Galaxy M32** (25/12/2026): cài đè từ `26.12.2304-beta.1` và cài mới từ `lich.tsumind.com/tai-ve` đều đạt
+   (`docs/ARCHITECTURE.md` mục 12.7, có ghi phần chưa thử). Bản này công bố khi **chưa quét VirusTotal** (thiếu `VT_API_KEY` lúc đó, điểm 24).
+   Bẫy: `adb` của WSL đang chạy thì `adb.exe` không thấy điện thoại, vì chung cổng 5037. Chạy `adb kill-server` ở WSL trước.
 
 34. 🟠 **P10b, 25/12/2026**: bản Play mở `tsumind.com/privacy/tsulich` (PR #72); hồ sơ đã đối chiếu chính sách Google
    (`docs/store/google-play.md` mục 9). Còn chờ:

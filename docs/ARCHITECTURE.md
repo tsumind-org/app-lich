@@ -969,6 +969,17 @@ Cùng máy, `26.12.2303-beta.1` lên `26.12.2304-beta.1`, là lượt đầu có
 
 Hai ca đầu cho cùng kết quả trên máy ảo Android 16.
 
+Bản chính thức `26.12.2305` trên cùng máy, 25/12/2026:
+
+| Ca | Kết quả |
+| --- | --- |
+| Cài đè lên `26.12.2304-beta.1` bằng `adb install -r` | Lên bản mới, mở thẳng vào lịch, không khoá |
+| Gỡ app, tải từ `lich.tsumind.com/tai-ve` bằng Edge rồi cài | Cài và mở được; SHA-256 của tệp trên máy khớp bản phát hành. Edge cảnh báo "Tệp có thể có hại" trước khi tải |
+| Khởi động nguội, 3 lần mỗi ca | Cài đè: 1425, 916, 858 ms. Cài mới: 703, 641, 687 ms |
+
+Chưa thử ở lượt này: nút "Cập nhật ngay" (bản thử được mời lên `26.12.2501-beta.1`, không lên `26.12.2305`), và ghi chú còn đủ sau khi
+cài đè (sổ tay trống sau khi cài, không xem được trước đó vì app đang khoá).
+
 Tài liệu trước đây ghi Android 14 trở xuống tự mở được. Phép đo này bác bỏ điều đó với Android 13; Android 14 chưa đo.
 
 Cùng ngày, máy ảo Android 16 với bản ký thật: cập nhật trọn vẹn, cài đặt giữ nguyên.
