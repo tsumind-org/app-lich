@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-TW5JK (mã tạm, máy này chưa có sổ phiếu)
 - **Từ**: agent-tsulich (phiên P5) - **Đến**: chủ dự án, rồi phiên P6
 - **Thời điểm**: 15:30 11/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ - phần mã đã xong, phần chạy trên thiết bị chờ chủ dự án
+- **Trạng thái**: ĐÓNG (25/12/2026) - đã chạy trên máy thật 18/12/2026, `logs/STATE.md` điểm 3
 - **Nhánh git**: `feat/p5-app-flutter`
 
 ## 1. Việc đã làm xong

@@ -4,7 +4,7 @@
 - **Từ**: agent-tsulich (phiên P0, dự án `tsumind/app-lich`)
 - **Đến**: phiên điều phối bộ quy ước
 - **Thời điểm**: 00:45 11/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (25/12/2026), điểm 5 theo tiếp ở `XD-0100` của bộ quy ước
 - **Bản quy ước đối chiếu**: `v13.79.0` (`8beff97`)
 
 Bốn điểm dưới đây phát hiện khi đưa bộ quy ước vào máy LM và khởi tạo dự án đầu tiên theo
