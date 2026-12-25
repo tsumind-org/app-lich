@@ -32,7 +32,8 @@ TsuLich, nút đổi khoá ký bị khoá, không xem được danh sách ngư�
 
 Còn lại, theo thứ tự:
 
-1. Trước khi gửi: xem Workers Logs của `tsumind` trên Cloudflare đang tắt (`STORE_SUBMISSION.md` mục 4.1.1 bước 2).
+1. ✅ Workers Logs của `tsumind` đang tắt: đọc qua API Cloudflare 25/12/2026, `observability` rỗng, `logpush` là `false`, không có Tail Worker
+   (`STORE_SUBMISSION.md` mục 4.1.1 bước 2). Đọc lại ngay trước lần gửi duyệt, vì thiết lập này bật tay được.
 2. Thử kín với ít nhất 12 người trong 14 ngày.
 
 "Chế độ xuất bản có quản lý" đang tắt: duyệt xong là thay đổi tự lên. Cân nhắc bật trước lần gửi đầu.
