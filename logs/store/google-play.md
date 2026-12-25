@@ -26,6 +26,10 @@ Mỗi mục lưu xong đều tải lại trang và đọc lại giá trị.
 | Khoá ký ứng dụng | Khoá có sẵn của TsuLich, vân tay trùng tệp ghim | Đã đổi, trước lần tải gói đầu tiên |
 | Thử kín, kênh Alpha | `26122501 (26.12.2501-beta.1)`, Việt Nam, ghi chú phát hành tiếng Việt | **Nháp**: không có lỗi, cảnh báo duy nhất là chưa có người thử |
 
+**Tài khoản agent** (phiếu `HD-0271`): mời ngày 25/12/2026, chỉ app TsuLich, quyền hết hạn **25/03/2027**. Được xem thông tin app, phát hành lên kênh thử, quản
+lý kênh và người thử, sửa trang cửa hàng, sửa tờ khai chính sách. Không có quyền quản trị, tài chính, phát hành công khai, khoá ký. Đã đăng nhập thử: chỉ thấy
+TsuLich, nút đổi khoá ký bị khoá, không xem được danh sách người dùng.
+
 Còn lại, theo thứ tự:
 
 1. Trước khi gửi: xem Workers Logs của `tsumind` trên Cloudflare đang tắt (`STORE_SUBMISSION.md` mục 4.1.1 bước 2).
