@@ -434,6 +434,8 @@
      TsuMIND.
    - Agent thao tác Play Console bằng tài khoản riêng, quyền hết hạn 25/03/2027 (`logs/store/google-play.md`). Tài khoản chủ sở hữu đã gỡ khỏi Edge của agent.
    - Bản nháp thử kín `26122501` đã nằm ở kênh Alpha, quốc gia Việt Nam, không còn lỗi.
+   - ✅ Workers Logs, Logpush và Tail của Worker `tsumind` đều tắt, đọc qua API 25/12/2026. Token `cloudflare-tsumind-chi-doc` không đọc
+     được thiết lập Worker (403); dùng `cloudflare-tsumind-workers`, chỉ gọi `GET`.
    - 👤 Khoảng tháng 02/2027 đưa danh sách ít nhất 12 người thử kín.
 
 ## Đang thực hiện
