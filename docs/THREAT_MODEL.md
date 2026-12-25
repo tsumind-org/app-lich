@@ -92,9 +92,10 @@ phiên bản, tải gói) và `REQUEST_INSTALL_PACKAGES` (cài gói đã kiểm,
 
 ## 8. Cảnh báo quét mã đang mở, có lý do
 
-Rà sâu 22/12/2026 báo hai cảnh báo Scorecard mức cao mở quá 7 ngày. Cả hai không sửa bằng mã được:
+Các cảnh báo Scorecard mức cao đang mở quá 7 ngày, đối chiếu 25/12/2026. Không cảnh báo nào sửa bằng mã được:
 
 | Cảnh báo | Vì sao còn mở | Khi nào hết |
 | --- | --- | --- |
 | `MaintainedID` | Scorecard chấm 0 cho repo dưới 90 ngày tuổi; repo tạo 13/12/2026 | sau 13/03/2027 |
 | `BinaryArtifactsID` | `gradle-wrapper.jar` nằm trong repo có chủ đích: CI chạy thẳng `./gradlew`. `scripts/check-gradle-wrapper.sh` trong CI so checksum với bản Gradle công bố | còn mở chừng nào còn commit wrapper |
+| `BranchProtectionID` | Scorecard chấm 8/10 vì `main` chỉ đòi một người duyệt và không đòi code owner. Repo có một chủ sở hữu; ruleset vẫn bắt PR, người duyệt khác người đẩy cuối và mọi check xanh | khi có thêm người bảo trì |

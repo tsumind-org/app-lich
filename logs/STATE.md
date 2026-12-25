@@ -7,7 +7,7 @@
 > và quyền Claude GitHub App (chưa cài). Environment `production` siết từ `protected_branches` về đúng nhánh `main` (API, 18/12/2026).
 > Lưu ý: App có quyền `workflows` thì repo này TRƯỢT (deploy `production` không bắt buộc người duyệt) ⇒ không gắn. Chưa có cloud task nào.
 
-> Rà sâu gần nhất: **25/12/2026**, nhật ký ở `logs/RA_QUET.md`. Một vi phạm ngưỡng: hai cảnh báo Scorecard ở 👤 31.
+> Rà sâu gần nhất: **25/12/2026**, nhật ký ở `logs/RA_QUET.md`. Một vi phạm ngưỡng: cảnh báo Scorecard, lý do ở `docs/THREAT_MODEL.md` mục 8.
 > `tsuguard` nằm ở `~/.cargo/bin`; thiếu thư mục đó trong `PATH` thì rà sâu báo thiếu oan.
 
 - [x] ~~**P11**~~ - **xong 15/12/2026**: sổ tay ghi chú mã hoá bằng Android Keystore, lời nhắc
@@ -271,8 +271,9 @@
    tài liệu quy ước từ bản sao đó**), và `~/projects/tsudev` đứng trên nhánh từ 29/10 mà PR của nó
    đã gộp.
 
-20. 🔸 **Cập nhật 25/12/2026**: máy `dell` đã có `tsu-phieu` và `akb`, lớp bản sắc tạm đã gỡ. **Còn làm được ngay**: đổi các
-   phiếu mang mã tạm sang mã chính thức bằng `tsu-phieu chinh-thuc`, PR riêng. Số đo cũ giữ để tra:
+20. 🔸 **Cập nhật 25/12/2026**: máy `dell` đã có `tsu-phieu` và `akb`, lớp bản sắc tạm đã gỡ. **Không
+   đổi mã tạm của phiếu cũ**: chúng đều đã đóng, và đổi tên làm `tsu-phieu don` tính lại 30 ngày từ đầu. Phiếu trong
+   `gui-di/` là bản sao, bản gốc ở repo nhận. Từ giữa tháng 01/2027 chạy `tsu-phieu don --kiem` để dọn. Số đo cũ giữ để tra:
    **Đo lại 16/12/2026: bốn việc chờ công cụ của phiếu `BG-TN5HJ` vẫn chờ nguyên.** Để phiên
    sau khỏi quét lại. `tsu-phieu` **không có** trên máy (15 phiếu giữ mã tạm), `akb` **không có**,
    `grep -c tsulich .standards/tokens/products.css` vẫn **0** (chưa tới lượt - `MUST NOT` xoá lớp

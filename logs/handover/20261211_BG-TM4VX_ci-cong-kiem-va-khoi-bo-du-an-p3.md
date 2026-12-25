@@ -4,7 +4,7 @@
   `tsu-phieu chinh-thuc` khi phiên điều phối dựng sổ)
 - **Từ**: agent-tsulich (phiên P3) - **Đến**: chủ dự án, rồi phiên P4
 - **Thời điểm**: 03:40 11/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ - phần tệp đã xong, phần GitHub chờ chủ dự án
+- **Trạng thái**: ĐÓNG (25/12/2026) - phần GitHub đã xong 13/12/2026, `logs/STATE.md` điểm 1
 - **Nhánh git**: `feat/p3-ci-va-cong-kiem` (repo cục bộ, chưa có remote)
 
 ## 1. Việc đã làm xong
