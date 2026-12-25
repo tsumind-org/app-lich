@@ -4,7 +4,8 @@ Tệp này là **bản soạn trước** của mọi trường trong Play Consol
 `.standards/docs/STORE_SUBMISSION.md` mục 2 điểm 1: mỗi trường một dòng, có **nguồn trong repo**
 chứng minh giá trị đó đúng. Phiên nộp duyệt đi lần lượt theo bảng này, không nghĩ lại từ đầu.
 
-> **Chưa nộp.** Phase P10. `MUST NOT` thao tác trên Play Console trước **26/12/2026** (`STORE_SUBMISSION.md` mục 4.1.1).
+> **Đã tạo app và điền ngày 25/12/2026, chưa gửi duyệt.** Chủ dự án cho phép điền trước mốc 26/12/2026 cho riêng TsuLich.
+> Giá trị đã khai và phần còn thiếu: `logs/store/google-play.md`.
 > Gói nộp là artifact `google-play` của lượt phát hành, biến thể `play` (`docs/ARCHITECTURE.md` mục 13).
 >
 > **Khoá ký**: ở bước Play App Signing chọn **dùng khoá có sẵn**, 👤 tự tải khoá lên. Để Google tạo khoá mới thì app cài từ
@@ -19,7 +20,8 @@ chứng minh giá trị đó đúng. Phiên nộp duyệt đi lần lượt theo
 | Tên ứng dụng (30 ký tự) | `TsuLich - Lịch âm dương` (23) | `docs/ARCHITECTURE.md` mục 1; `apps/mobile/android/app/src/main/AndroidManifest.xml` `android:label` |
 | Tên gói | `com.tsumind.tsulich` | `apps/mobile/android/app/build.gradle.kts` `applicationId` |
 | Ngôn ngữ mặc định | `Tiếng Việt (vi-VN)` | ADR-0021; app có đúng một locale `vi` (`apps/mobile/lib/app.dart`) |
-| Danh mục | `Công cụ` (Tools) | sản phẩm là tiện ích lịch, không có nội dung giải trí |
+| Danh mục | `Năng suất` (Productivity) | Google xếp thẻ "Lịch" và "Sổ tay" ở danh mục này |
+| Thẻ | Lịch, Sổ tay, Năng suất, Công cụ | tính năng thật của app |
 | Loại | Ứng dụng (không phải trò chơi) | - |
 | Miễn phí hay trả phí | **Miễn phí** | ADR-0030: hệ không bán gì |
 
@@ -27,7 +29,7 @@ chứng minh giá trị đó đúng. Phiên nộp duyệt đi lần lượt theo
 
 | Trường | Giá trị | Giới hạn |
 | --- | --- | --- |
-| Mô tả ngắn | `Lịch âm dương Việt Nam: đổi ngày, can chi, tiết khí, ngày lễ. Không cần mạng.` | 80 ký tự (dùng 78) |
+| Mô tả ngắn | `Lịch âm dương Việt Nam: đổi ngày, can chi, tiết khí, ngày lễ. Không cần mạng.` | 80 ký tự (dùng 77) |
 | Mô tả đầy đủ | xem mục 2.1 | 4000 ký tự |
 | Biểu tượng ứng dụng | `assets/store/play/icon-512.png` (512x512, nền đặc) | `BRAND_ASSETS.md` mục 12.1 |
 | Ảnh nổi bật | `assets/store/play/anh-noi-bat-1024x500.png` | 1024x500, bắt buộc |
@@ -51,6 +53,7 @@ LÀM ĐƯỢC GÌ
 - Cả năm âm lịch trong một màn: ngày Tết, có tháng nhuận hay không, số ngày, đủ 24 tiết khí.
 - Widget màn hình chính: ngày âm của hôm nay ngay trên màn hình chính.
 - Nhắc trước ngày mùng 1, ngày rằm và ngày lễ Việt Nam.
+- Sổ tay ghi chú mã hoá trong máy, có lời nhắc lặp theo ngày âm hoặc ngày dương.
 
 LỊCH ÂM VIỆT NAM, KHÔNG PHẢI LỊCH ÂM TRUNG QUỐC
 Hai lịch dùng cùng bộ quy tắc nhưng cắt ngày theo hai múi giờ khác nhau: Việt Nam UTC+7
@@ -171,7 +174,7 @@ Trang trợ giúp ở `support.google.com/googleplay/android-developer/answer/<m
 | 9866151 | Icon 512x512 PNG 32-bit, tối đa 1 MB; ảnh nổi bật 1024x500 không alpha; 2-8 ảnh chụp, cạnh dài không quá 2,3 lần cạnh ngắn | Đạt. Icon đang là PNG 24-bit: Play không nhận thì xuất lại có kênh alpha |
 | 9898842 | Tên tối đa 30 ký tự; không emoji, không khoe thứ hạng, không lời khen ẩn danh | Đạt |
 | 9859455 | Khai: chính sách, quảng cáo, quyền truy cập app, đối tượng, xếp hạng nội dung, an toàn dữ liệu | Mục 3, 5, 6 và bảng dưới |
-| 14151465 | Tài khoản **cá nhân** tạo sau 13/11/2023: thử kín ít nhất 12 người, liên tục 14 ngày, rồi mới xin phát hành chính thức | 👤 xác nhận loại và ngày tạo tài khoản |
+| 14151465 | Tài khoản **cá nhân** tạo sau 13/11/2023: thử kín ít nhất 12 người, liên tục 14 ngày, rồi mới xin phát hành chính thức | **Áp dụng**: trang tổng quan của app ghi đòi 12 người, 14 ngày |
 | 9842756 | Đổi khoá ký trước khi có bản ở kênh thử mở hoặc chính thức. Google khuyên khoá tải lên khác khoá ký | Đổi khoá **trước** lần tải gói đầu tiên |
 
 Các tờ khai mục 1-6 chưa có:
@@ -179,9 +182,12 @@ Các tờ khai mục 1-6 chưa có:
 | Tờ khai | Trả lời |
 | --- | --- |
 | Quảng cáo | Không |
-| Đối tượng | Đề xuất 13-15, 16-17, 18 trở lên. Chọn nhóm dưới 13 thì phải theo chính sách Gia đình. 👤 xác nhận |
+| Đối tượng | 13-15, 16-17, 18 trở lên. Chọn nhóm dưới 13 thì phải theo chính sách Gia đình |
+| Tư cách người bán | Có, kế thừa từ tài khoản. Ô điều khoản dịch vụ để trống |
+| Thành phần do AI tạo (17262077) | "Không gắn nhãn": ảnh chụp là app thật, biểu tượng và ảnh nổi bật do script trong repo vẽ |
+| Tự động bảo vệ | Tắt: tính năng này chèn mã của Google vào app |
 | Tính năng tài chính (13849271) | "Ứng dụng của tôi không cung cấp tính năng tài chính nào" |
 | Tính năng sức khoẻ (14738291) | "Ứng dụng của tôi không cung cấp tính năng sức khoẻ nào" |
 | ID quảng cáo (6048248) | Không dùng; gói không có quyền `AD_ID` |
 
-Chưa đối chiếu được trên trang trợ giúp: tờ khai tin tức và ứng dụng của cơ quan nhà nước. Câu trả lời là "không" cho cả hai.
+Ứng dụng của chính phủ: "Không". Play Console không hiện tờ khai tin tức cho app này.
