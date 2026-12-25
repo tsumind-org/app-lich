@@ -22,4 +22,6 @@ age -d -i "$mo" -o "$t/goi.tar" "$goi" || dung "không mở được (sai cụm 
 mkdir "$t/x"
 tar -C "$t/x" -xf "$t/goi.tar"
 bash "$(dirname "${BASH_SOURCE[0]}")/kiem-goi-khoa.sh" "$t/x"
+echo "Chép CẢ HAI tệp sau ra ngoài máy (USB hoặc đám mây), cụm mật khẩu cất nơi khác:"
+printf '  %s\n' "$mo" "$goi"
 echo "Nhắn agent: đã mở thử bản sao lưu"

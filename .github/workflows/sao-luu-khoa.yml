@@ -12,8 +12,24 @@ permissions:
   contents: read
 
 jobs:
+  # Không có bí mật: cho người duyệt thấy bản sao lưu sẽ được mã hoá cho ai, trước khi bấm duyệt.
+  nguoi-nhan:
+    name: Khoá công khai sẽ nhận bản sao lưu
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          nn=$(tr -d '[:space:]' < data/android/nguoi-nhan-sao-luu.txt)
+          [[ "$nn" =~ ^age1[0-9a-z]{50,}$ ]] || { echo "::error::Người nhận age sai khuôn"; exit 1; }
+          echo "Chỉ duyệt khi chuỗi này trùng khoá công khai của chủ dự án: \`$nn\`" | tee -a "$GITHUB_STEP_SUMMARY"
+
   sao-luu:
     name: Mã hoá bản sao lưu khoá ký (chờ duyệt)
+    needs: nguoi-nhan
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     environment: release

@@ -9,6 +9,7 @@ dung() { echo "TRƯỢT: $*"; exit 1; }
 ct=$(openssl pkcs12 -in "$g/kho-apk" -passin "file:$g/mat-khau-kho" -nokeys -clcerts 2>/dev/null) || dung "không mở được kho khoá APK"
 vt=$(openssl x509 -outform DER <<<"$ct" | sha256sum | cut -d' ' -f1)
 [ "$vt" = "$(tr -d '[:space:]' < "$r/data/android/apk-signing-cert.sha256")" ] || dung "chứng thư APK khác vân tay ghim"
+grep -qxF "    friendlyName: $(cat "$g/ten-khoa")" <<<"$ct" || dung "tên khoá khác tên trong kho"
 ck=$(openssl pkcs12 -in "$g/kho-apk" -passin "file:$g/mat-khau-kho" -nocerts -nodes 2>/dev/null | openssl pkey -pubout 2>/dev/null) \
   || dung "kho không có khoá riêng APK"
 [ -n "$ck" ] && [ "$ck" = "$(openssl x509 -noout -pubkey <<<"$ct")" ] || dung "khoá riêng APK khác chứng thư"

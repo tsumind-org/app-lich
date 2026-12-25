@@ -8,6 +8,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 age=$1 ra=$2
 dung() { echo "::error::$*"; exit 1; }
 for b in STORE KHO_MK KHO_ALIAS UPDATER; do [ -n "${!b:-}" ] || dung "Thiếu $b ở Environment release"; done
+[[ "$KHO_MK$KHO_ALIAS" != *[$'\r\n']* ]] || dung "Mật khẩu hoặc tên khoá có ký tự xuống dòng"
 # Khoá công khai của chủ dự án: chỉ khoá mở tương ứng mới đọc được bản sao lưu.
 nn=$(tr -d '[:space:]' < data/android/nguoi-nhan-sao-luu.txt)
 [[ "$nn" =~ ^age1[0-9a-z]{50,}$ ]] || dung "Người nhận age sai khuôn"
