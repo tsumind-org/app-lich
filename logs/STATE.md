@@ -425,7 +425,9 @@
      khớp tệp ghim.
    - Play App Signing dùng khoá có sẵn từ 25/12/2026, vân tay trên Play trùng `data/android/apk-signing-cert.sha256`. Workflow đưa khoá
      (PR #77, lượt `51715917140`) đã gỡ, artifact đã xoá. `MUST NOT` duyệt lại lượt đó: chạy lại vẫn dùng được workflow cũ.
-   - 👤 Tìm lại hoặc tạo lại bản sao lưu hai khoá ký (điểm 32): ngày 25/12/2026 chưa xác định được nơi cất.
+   - ✅ Đã tạo lại bản sao lưu hai khoá ký 25/12/2026 (thay bản ở điểm 32): mã hoá age, khớp khoá công khai trong repo, chủ dự án đã
+     mở thử đạt và chép ra ngoài máy. Mở thử lại: `scripts/mo-thu-sao-luu-khoa.sh`. Workflow một lần (PR #80, lượt `51799169905`) đã
+     gỡ, artifact đã xoá. `MUST NOT` duyệt lại lượt đó.
    - Trang quyền riêng tư chạy từ 25/12/2026 (`XD-0099`), đã điền vào Play.
    - Play Console: mọi tờ khai đã hoàn tất 25/12/2026, chưa gửi duyệt (`logs/store/google-play.md`). Tên nhà phát triển đã đổi thành
      TsuMIND.
