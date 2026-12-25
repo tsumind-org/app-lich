@@ -4,6 +4,8 @@ Theo `.standards/docs/VERSIONING.md` mục 3. Ngày ghi dạng DD/MM/YYYY.
 
 ## [Chưa phát hành]
 
+## [26.12.2501-beta.1] - 25/12/2026
+
 ### Thêm
 
 - Chuẩn bị bản cho Google Play: bản này cập nhật qua Google Play, không có quyền cài ứng dụng.

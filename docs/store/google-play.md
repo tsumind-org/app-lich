@@ -10,8 +10,7 @@ chứng minh giá trị đó đúng. Phiên nộp duyệt đi lần lượt theo
 > **Khoá ký**: ở bước Play App Signing chọn **dùng khoá có sẵn**, 👤 tự tải khoá lên. Để Google tạo khoá mới thì app cài từ
 > Play tự báo "Phiên bản không chính thức".
 >
-> **Ngày đối chiếu chính sách Play**: chưa đối chiếu. Phiên nộp `MUST` mở lại trang chính sách của
-> Google, đối chiếu từng dòng và ghi ngày vào cột cuối trước khi điền.
+> **Ngày đối chiếu chính sách Play**: 25/12/2026, kết quả ở mục 9. Phiên nộp `MUST` mở lại các trang đó và ghi ngày mới.
 
 ## 1. Định danh ứng dụng
 
@@ -37,7 +36,7 @@ chứng minh giá trị đó đúng. Phiên nộp duyệt đi lần lượt theo
 | Video giới thiệu | **chưa có** - P9, cần `ffmpeg` và nơi tự lưu trữ | tuỳ chọn |
 | Email liên hệ | `lienhe@tsumind.com` | `apps/web/src/layouts/Base.astro` chân trang |
 | Website | `https://lich.tsumind.com` | `docs/ARCHITECTURE.md` mục 10 |
-| Chính sách quyền riêng tư | `https://lich.tsumind.com/privacy` | `apps/web/src/pages/privacy.astro` |
+| Chính sách quyền riêng tư | `https://tsumind.com/privacy/tsulich` - **chưa có trang** (`XD-0099`) | `STORE_SUBMISSION.md` mục 3; nội dung theo `apps/web/src/pages/privacy.astro` |
 
 ### 2.1. Mô tả đầy đủ (bản soạn)
 
@@ -147,7 +146,7 @@ Chọn: "Toàn bộ hoặc một phần app bị hạn chế" ⇒ **Không**.
       thanh trạng thái ở chế độ trình diễn (đồng hồ 10:00, pin đầy, không thông báo).
 - [ ] Mô tả **không hứa tính năng chưa có**: bản soạn ở mục 2.1 chỉ kể tính năng đã chạy thật. Có
       bỏ tính năng nào trước khi phát hành thì `MUST` sửa cả mô tả.
-- [ ] Chính sách quyền riêng tư tại `lich.tsumind.com/privacy` phải **trỏ được** và khớp mục 3.
+- [ ] `https://tsumind.com/privacy/tsulich` trả 200 và khớp mục 3. Bản Play mở đúng địa chỉ này từ Cài đặt.
 - [ ] Ngôn ngữ hồ sơ chỉ tiếng Việt, mặc định `vi-VN` (ADR-0021).
 - [ ] Không có câu chữ hay lựa chọn "do AI thực hiện"; người khai là chủ dự án
       (`STORE_SUBMISSION.md` mục 3).
@@ -158,3 +157,31 @@ Chọn: "Toàn bộ hoặc một phần app bị hạn chế" ⇒ **Không**.
 
 Ghi vào `logs/store/google-play.md` khi nộp: ngày, mã hồ sơ, phiên bản, trạng thái. Lý do từ chối
 (nếu có) chép **nguyên văn** kèm cách sửa, để phiên sau không lặp lỗi.
+
+## 9. Đối chiếu chính sách của Google (25/12/2026)
+
+Trang trợ giúp ở `support.google.com/googleplay/android-developer/answer/<mã>`.
+
+| Mã trang | Google đòi | TsuLich |
+| --- | --- | --- |
+| 10787469 | "Thu thập" là gửi dữ liệu người dùng ra khỏi máy; dữ liệu chỉ xử lý trong máy không phải khai. App không thu thập vẫn phải nộp tờ khai và có chính sách. IP phải khai khi dùng để suy ra vị trí | Khớp mục 3: không thu thập, không chia sẻ. Bản kê không dùng IP |
+| 10144311 | Chính sách ở địa chỉ công khai, không phải PDF, có liên kết trong app; nêu tên app hoặc nhà phát triển, đầu mối liên hệ, cách giữ và xoá dữ liệu | Nội dung đủ. **Còn thiếu**: trang trên `tsumind.com` |
+| 9888379 | Không tự cập nhật ngoài Play, không tải mã chạy từ nơi khác | Biến thể `play` không có mã tải và cài gói (`ARCHITECTURE.md` mục 13) |
+| 11926878 | App mới nhắm API 36 trở lên từ 31/08/2026 | `targetSdk` 36 (mặc định của Flutter 3.50.3) |
+| 9866151 | Icon 512x512 PNG 32-bit, tối đa 1 MB; ảnh nổi bật 1024x500 không alpha; 2-8 ảnh chụp, cạnh dài không quá 2,3 lần cạnh ngắn | Đạt. Icon đang là PNG 24-bit: Play không nhận thì xuất lại có kênh alpha |
+| 9898842 | Tên tối đa 30 ký tự; không emoji, không khoe thứ hạng, không lời khen ẩn danh | Đạt |
+| 9859455 | Khai: chính sách, quảng cáo, quyền truy cập app, đối tượng, xếp hạng nội dung, an toàn dữ liệu | Mục 3, 5, 6 và bảng dưới |
+| 14151465 | Tài khoản **cá nhân** tạo sau 13/11/2023: thử kín ít nhất 12 người, liên tục 14 ngày, rồi mới xin phát hành chính thức | 👤 xác nhận loại và ngày tạo tài khoản |
+| 9842756 | Đổi khoá ký trước khi có bản ở kênh thử mở hoặc chính thức. Google khuyên khoá tải lên khác khoá ký | Đổi khoá **trước** lần tải gói đầu tiên |
+
+Các tờ khai mục 1-6 chưa có:
+
+| Tờ khai | Trả lời |
+| --- | --- |
+| Quảng cáo | Không |
+| Đối tượng | Đề xuất 13-15, 16-17, 18 trở lên. Chọn nhóm dưới 13 thì phải theo chính sách Gia đình. 👤 xác nhận |
+| Tính năng tài chính (13849271) | "Ứng dụng của tôi không cung cấp tính năng tài chính nào" |
+| Tính năng sức khoẻ (14738291) | "Ứng dụng của tôi không cung cấp tính năng sức khoẻ nào" |
+| ID quảng cáo (6048248) | Không dùng; gói không có quyền `AD_ID` |
+
+Chưa đối chiếu được trên trang trợ giúp: tờ khai tin tức và ứng dụng của cơ quan nhà nước. Câu trả lời là "không" cho cả hai.

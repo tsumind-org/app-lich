@@ -247,12 +247,22 @@ void main() {
       expect(find.textContaining('Không mở được Google Play'), findsNothing);
     });
 
-    testWidgets('Cài đặt không có mục Website, vẫn có Quyền riêng tư', (
+    testWidgets('Cài đặt không có mục Website, Quyền riêng tư mở trang trên tsumind.com', (
       WidgetTester tester,
     ) async {
-      await dungApp(tester, congGia(quaCuaHang: true), tabDau: 4);
+      final CauGia cau = CauGia();
+      await dungApp(tester, congGia(cau: cau, quaCuaHang: true), tabDau: 4);
       expect(find.text('lich.tsumind.com'), findsNothing);
-      expect(find.text('Quyền riêng tư'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Quyền riêng tư'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.text('Quyền riêng tư'));
+      await tester.pumpAndSettle();
+      await tester.tap(nut('Mở'));
+      await tester.pumpAndSettle();
+      expect(cau.goi.last, 'moLienKet https://tsumind.com/privacy/tsulich');
     });
 
     testWidgets('bản không chính thức: chữ và nút đều dẫn tới Play, giữ chữ đang gõ', (
