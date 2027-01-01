@@ -325,7 +325,7 @@
   "@settingsPrivacy": {
     "description": "Nhãn dòng mở chính sách quyền riêng tư"
   },
-  "settingsPrivacySubtitle": "Không tài khoản, không quảng cáo, không thu thập dữ liệu.",
+  "settingsPrivacySubtitle": "Không tài khoản, không thu thập dữ liệu.",
   "@settingsPrivacySubtitle": {
     "description": "Mô tả ngắn chính sách quyền riêng tư"
   },

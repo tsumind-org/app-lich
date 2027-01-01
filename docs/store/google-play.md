@@ -44,7 +44,7 @@ chứng minh giá trị đó đúng. Phiên nộp duyệt đi lần lượt theo
 
 ```
 TsuLich là lịch âm dương Việt Nam. Mọi phép tính chạy ngay trong máy bạn: không cần mạng,
-không tài khoản, không quảng cáo, không thu thập dữ liệu.
+không tài khoản, không thu thập dữ liệu.
 
 LÀM ĐƯỢC GÌ
 - Lịch tháng âm dương: mỗi ô có ngày dương lớn, ngày âm nhỏ bên dưới, ngày lễ in đỏ.
@@ -65,11 +65,11 @@ Toàn bộ dải 1900-2100 đã được đối chiếu với một thuật toá
 ngày, và đối chiếu tay với ngày Tết in trên lịch Việt Nam từ 1960 đến 2030.
 
 QUYỀN RIÊNG TƯ
-TsuLich không có tài khoản, không quảng cáo, không bán gì. App không gửi dữ liệu nào của bạn ra ngoài.
+TsuLich không có tài khoản, không bán gì. App không gửi dữ liệu nào của bạn ra ngoài.
 Quyền hiện thông báo và quyền đặt lại lời nhắc sau khi khởi động lại máy chỉ phục vụ phần nhắc
 việc. Quyền mạng chỉ để kiểm có bản mới. Không quyền nào đọc dữ liệu của bạn.
 
-Mã nguồn mở, giấy phép AGPL-3.0. Thuộc hệ sinh thái TsuMIND.
+Giấy phép AGPL-3.0. Thuộc hệ sinh thái TsuMIND.
 ```
 
 Nguồn từng con số: `docs/ARCHITECTURE.md` mục 5 (múi giờ, các năm lệch),
