@@ -95,7 +95,7 @@ def ve():
     )
     but.text(
         (80, 412),
-        "Tính ngay trong máy bạn, không tài khoản, không quảng cáo",
+        "Tính ngay trong máy bạn, không tài khoản",
         font=phong["mo_ta"],
         fill="#8F8F8F",
     )

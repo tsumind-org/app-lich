@@ -151,7 +151,7 @@ class SettingsView extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(Spacing.x4),
               child: Text(
-                'Thuộc hệ sinh thái TsuMIND. Không quảng cáo, không tài khoản, '
+                'Thuộc hệ sinh thái TsuMIND. Không tài khoản, '
                 'không thu thập dữ liệu.',
                 style: theme.textTheme.bodySmall,
               ),

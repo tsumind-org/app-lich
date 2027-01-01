@@ -119,7 +119,7 @@ const platforms = [
 
 const description =
   'Lịch âm dương Việt Nam: xem lịch tháng, đổi ngày âm dương 1900-2100, can chi, tiết khí, ' +
-  'ngày lễ và giờ hoàng đạo. Tính ngay trong máy bạn, không tài khoản, không quảng cáo.';
+  'ngày lễ và giờ hoàng đạo. Tính ngay trong máy bạn, không tài khoản.';
 
 const jsonLd = JSON.stringify({
   '@context': 'https://schema.org',
@@ -138,8 +138,6 @@ const jsonLd = JSON.stringify({
     'https://lich.tsumind.com/anh/sang-1-hom-nay.png',
   ],
   inLanguage: 'vi-VN',
-  isAccessibleForFree: true,
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'VND' },
   author: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
   publisher: { '@type': 'Organization', name: 'TsuMIND', url: 'https://tsumind.com' },
   license: 'https://opensource.org/license/agpl-3-0',
@@ -266,7 +264,7 @@ const jsonLd = JSON.stringify({
     <div class="shell">
       <h2>Quyền riêng tư</h2>
       <p>
-        TsuLich không có tài khoản, không quảng cáo, không bán gì. Trang web này không dùng cookie
+        TsuLich không có tài khoản, không bán gì. Trang web này không dùng cookie
         theo dõi, không gọi script hay phông chữ của bên thứ ba, và không có biểu mẫu gửi dữ liệu
         nào.
       </p>

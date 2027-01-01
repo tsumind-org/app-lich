@@ -10,7 +10,7 @@
 ## 1. Sản phẩm là gì
 
 Công cụ xem lịch Việt Nam: lịch dương (Gregorian) và lịch âm, chạy **hoàn toàn trên thiết bị**,
-không tài khoản, không quảng cáo, không bán gì. Bản sau bổ sung sổ tay ghi chú gắn theo ngày.
+không tài khoản, không bán gì. Bản sau bổ sung sổ tay ghi chú gắn theo ngày.
 
 Chủ dự án chốt phạm vi 11/12/2026: **lõi lịch trước, sổ tay ghi chú ở phase sau**.
 

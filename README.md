@@ -10,7 +10,7 @@
 
 **TsuLich** (tên đầy đủ: *Lịch Việt âm dương*) cho xem ngày, tháng, năm theo cả lịch dương và lịch
 âm Việt Nam, kèm can chi, tiết khí và ngày lễ. Toàn bộ phép tính chạy trên thiết bị, không cần
-mạng, không tài khoản, không quảng cáo. Dự án thuộc hệ sinh thái **TsuMIND**.
+mạng, không tài khoản. Dự án thuộc hệ sinh thái **TsuMIND**.
 
 Lịch âm trong TsuLich tính theo múi giờ Việt Nam (UTC+7 từ năm 1968, UTC+8 trước đó), nên ngày Tết
 và ngày nhuận khớp với lịch dùng ở Việt Nam - không phải lịch âm theo múi giờ Bắc Kinh.
@@ -82,7 +82,7 @@ Xem [`.standards/docs/NAMING_CONVENTION.md`](.standards/docs/NAMING_CONVENTION.m
 **TsuLich** (full name *Lịch Việt âm dương*, "Vietnamese lunisolar calendar") shows any date in both
 the Gregorian and the Vietnamese lunar calendar, together with the sexagenary cycle (can chi), the
 24 solar terms (tiết khí), Vietnamese holidays and the auspicious hours. Everything is computed on
-the device and works offline; the app goes online only to check for and download signed updates. No account, no advertising, no telemetry. It is part of the TsuMIND
+the device and works offline; the app goes online only to check for and download signed updates. No account, no telemetry. It is part of the TsuMIND
 ecosystem.
 
 The lunar calendar is computed in Vietnamese local time (UTC+7 since 1968, UTC+8 before that), so
