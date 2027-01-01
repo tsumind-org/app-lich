@@ -48,10 +48,8 @@ Future<FakeCalendarService> dungApp(WidgetTester tester) async {
 ///
 /// `find.text('Năm')` một mình là mơ hồ: chuỗi đó còn là nhãn dòng can chi năm
 /// trong thẻ chi tiết ngày.
-Finder tab(String nhan) => find.descendant(
-  of: find.byType(NavigationBar),
-  matching: find.text(nhan),
-);
+Finder tab(String nhan) =>
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(nhan));
 
 void main() {
   testWidgets('mở app vào tab lịch tháng, có đủ năm tab', (
@@ -71,7 +69,9 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
 
     // Màn mở đầu là lịch tháng: tiêu đề của nó phải có mặt.
-    expect(find.text('Tháng 12/2026'), findsOneWidget);
+    // App mở theo giờ máy, nên tính tháng lúc chạy thay vì ghi cứng.
+    final DateTime nay = DateTime.now();
+    expect(find.text('Tháng ${nay.month}/${nay.year}'), findsOneWidget);
   });
 
   testWidgets('đi được sang tab hôm nay và tab năm', (
@@ -106,20 +106,21 @@ void main() {
     expect(service.monthInfoCalls, 1);
   });
 
-  testWidgets('màn cài đặt không có mục tài khoản và không có mục đổi giao diện', (
-    WidgetTester tester,
-  ) async {
-    await dungApp(tester);
-    await tester.tap(tab('Cài đặt'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'màn cài đặt không có mục tài khoản và không có mục đổi giao diện',
+    (WidgetTester tester) async {
+      await dungApp(tester);
+      await tester.tap(tab('Cài đặt'));
+      await tester.pumpAndSettle();
 
-    // ADR-0008: sản phẩm không có tài khoản.
-    expect(find.textContaining('Đăng nhập'), findsNothing);
-    expect(find.textContaining('Tài khoản'), findsNothing);
-    // PRODUCT_POLICY mục 1: giao diện đi theo hệ điều hành, không có nút đổi.
-    expect(find.textContaining('Giao diện'), findsNothing);
-    expect(find.textContaining('Chủ đề'), findsNothing);
-  });
+      // ADR-0008: sản phẩm không có tài khoản.
+      expect(find.textContaining('Đăng nhập'), findsNothing);
+      expect(find.textContaining('Tài khoản'), findsNothing);
+      // PRODUCT_POLICY mục 1: giao diện đi theo hệ điều hành, không có nút đổi.
+      expect(find.textContaining('Giao diện'), findsNothing);
+      expect(find.textContaining('Chủ đề'), findsNothing);
+    },
+  );
 
   testWidgets('bấm liên kết ngoài phải qua modal xác nhận', (
     WidgetTester tester,
@@ -150,7 +151,11 @@ void main() {
     // Chỉ màn lịch tháng được dựng, và nó gọi lõi đúng một lần cho cả tháng
     // rồi tra bảng cho từng ô - không gọi `dayInfo` cho từng ngày.
     expect(service.monthInfoCalls, 1);
-    expect(service.dayInfoCalls, 0, reason: 'màn lịch tháng tra bảng, không gọi từng ngày');
+    expect(
+      service.dayInfoCalls,
+      0,
+      reason: 'màn lịch tháng tra bảng, không gọi từng ngày',
+    );
     expect(service.lunarYearInfoCalls, 0, reason: 'màn năm chưa mở');
     expect(service.solarTermDaysCalls, 0, reason: 'màn năm chưa mở');
 
